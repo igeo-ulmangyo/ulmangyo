@@ -56,6 +56,7 @@
 - [x] YouTube 업로드 실호출 성공 (2026-12-04, 샘플 영상 비공개 업로드 — upload/youtube.mjs 검증됨)
 - [ ] 쇼츠 업로드 실키 검증 (Instagram·TikTok) — 문서 기반. **YouTube·TikTok 은 감사(audit) 전엔 비공개로만 올라감** → 감사 신청 필요. Instagram 은 개발 모드(본인 계정 테스터)로 가능할 것
 - [x] 링크 페이지 공개 (GitHub Pages)
+- [ ] YouTube API 감사 신청 (12/4 양식 작성·증빙 첨부 완료: `docs/audit/` 이미지, 이용약관 `docs/terms.html`) → 사용자가 이름·주소·서약 체크 후 제출
 
 ## 사용자가 직접 할 초기 세팅
 1. ~~쓰레드 부계정 생성~~ ✅ **@igeo.ulmangyo** (표시 이름: 이거 얼만교? | 알리·쿠팡 최저가 비교, 본계정과 계정센터 분리)

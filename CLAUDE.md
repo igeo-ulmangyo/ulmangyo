@@ -62,7 +62,7 @@
 ## 사용자가 직접 할 초기 세팅
 1. ~~쓰레드 부계정 생성~~ ✅ **@igeo.ulmangyo** (표시 이름: 이거 얼만교? | 알리·쿠팡 최저가 비교, 본계정과 계정센터 분리)
 2. ~~네이버 검색 API 키~~ (발급 완료했으나 쇼핑 API 종료로 미사용)
-3. (12/4 신원확인 단계에서 중단 → 여권으로 제출 예정, Affiliates individual / Korea) 알리익스프레스 포털 가입 + Open Platform 앱 (`ALI_APP_KEY/SECRET/TRACKING_ID`)
+3. ✅ 12/4 포털 신청 제출 (여권, Affiliates individual / Korea, site1 Threads·site2 YouTube) → ⏳ 승인 대기. 승인 후 Open Platform(openservice.aliexpress.com) 앱 + 포털 Tracking ID 알리익스프레스 포털 가입 + Open Platform 앱 (`ALI_APP_KEY/SECRET/TRACKING_ID`)
 4. 쿠팡 파트너스 가입 → API 키 (발급 조건은 공식 사이트 확인)
 5. (12/4 시도 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
 6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`

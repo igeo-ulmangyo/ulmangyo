@@ -1,0 +1,67 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { autoPost, saleOn } from '../src/auto.mjs';
+import { buildScript } from '../src/video/script.mjs';
+import { clean } from '../src/video/render.mjs';
+import { renderPage, linksOf } from '../src/links.mjs';
+
+const at = (d) => new Date(`${d}T20:00:00+09:00`);
+const week = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+const SALES = { sales: [{ name: '알리 11.11', type: 'fixed', from: '11-08', to: '11-11' }, { name: '블프', type: 'blackfriday' }], dates: [{ name: '특가', from: '2027-03-25', to: '2027-03-27' }] };
+
+test('세일 기간: 11.11, 블프(넷째 금요일 ±3일), 직접 넣은 날짜', () => {
+  assert.equal(saleOn(at('2026-11-11'), SALES), '알리 11.11');
+  assert.equal(saleOn(at('2026-11-12'), SALES), null);
+  assert.equal(saleOn(at('2026-11-24'), SALES), '블프'); // 2026 블프 = 11/27
+  assert.equal(saleOn(at('2026-11-30'), SALES), '블프');
+  assert.equal(saleOn(at('2026-12-01'), SALES), null);
+  assert.equal(saleOn(at('2027-11-23'), SALES), '블프'); // 2027 블프 = 11/26
+  assert.equal(saleOn(at('2027-03-26'), SALES), '특가');
+});
+
+test('모든 요일 형식이 쇼츠 대본으로 바뀐다 (장면 3개 이상, 제목 90자 이내)', async () => {
+  for (const d of week) {
+    const r = await autoPost({}, { mock: true, now: at(d), history: [] });
+    const s = buildScript(r, { now: at(d) });
+    assert.ok(s.scenes.length >= 3, `${r.format} 장면 수`);
+    assert.ok([...s.title].length <= 90);
+    assert.ok(s.scenes.every((sc) => sc.lines.length && sc.say), `${r.format} 빈 장면`);
+  }
+});
+
+test('쇼츠 설명: 링크 있으면 대가성 문구가 첫 줄, 퀴즈는 링크·문구 없음', async () => {
+  const cmp = buildScript(await autoPost({}, { mock: true, now: at('2026-12-07'), history: [] }), { now: at('2026-12-07') });
+  assert.match(cmp.description.split('\n')[0], /^이 포스팅은 .*수수료/);
+  assert.ok(cmp.linked);
+  const quiz = buildScript(await autoPost({}, { mock: true, now: at('2026-12-09'), history: [] }), { now: at('2026-12-09') });
+  assert.ok(!quiz.linked);
+  assert.doesNotMatch(quiz.description, /수수료|http/);
+});
+
+test('대본에 사용 경험 표현이 없다', async () => {
+  for (const d of week) {
+    const r = await autoPost({}, { mock: true, now: at(d), history: [] });
+    const all = JSON.stringify(buildScript(r, { now: at(d) }).scenes);
+    assert.doesNotMatch(all, /써봤|써 봤|사용해 ?보니|직접 써|내돈내산|후기/);
+  }
+});
+
+test('화면 글자: 폰트에 없는 이모지 제거', () => {
+  assert.equal(clean('최저가 링크는 👆'), '최저가 링크는');
+  assert.equal(clean('✔ 배송비'), '· 배송비');
+});
+
+test('링크 페이지: 대가성 문구, 링크는 sponsored, 퀴즈는 빠짐, HTML 이스케이프', async () => {
+  const h = [];
+  for (const d of ['2026-12-07', '2026-12-09']) {
+    const r = await autoPost({}, { mock: true, now: at(d), history: [] });
+    h.push({ at: at(d).toISOString(), format: r.format, keyword: r.keyword, data: r.data });
+  }
+  h.push({ at: at('2026-12-10').toISOString(), format: 'single', keyword: '<b>x</b>', data: { picks: { aliexpress: { price: 1000, affiliateUrl: 'https://a' } } } });
+  const html = renderPage(h);
+  assert.match(html, /수수료를 제공받습니다/);
+  assert.match(html, /rel="sponsored nofollow noopener"/);
+  assert.doesNotMatch(html, /실리콘 냄비받침/); // 퀴즈(링크 없음)
+  assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.equal(linksOf(h[1]).length, 0);
+});

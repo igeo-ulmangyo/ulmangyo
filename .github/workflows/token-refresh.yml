@@ -1,6 +1,6 @@
-# Threads 장기 토큰(60일)을 매주 월요일 연장해 저장소 시크릿에 다시 넣는다.
+# 60일짜리 토큰(Threads, Instagram)을 매주 월요일 연장해 저장소 시크릿에 다시 넣는다.
 # 시크릿 GH_PAT(이 저장소 Secrets 쓰기 권한이 있는 fine-grained 토큰)가 있어야 동작한다.
-name: threads-token-refresh
+name: token-refresh
 on:
   schedule:
     - cron: '0 0 * * 1'
@@ -17,12 +17,19 @@ jobs:
       - name: 토큰 연장 → 시크릿 갱신
         env:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
         run: |
           set -euo pipefail
           if [ -z "$GH_TOKEN" ]; then echo "GH_PAT 시크릿이 없어 건너뜀"; exit 0; fi
-          t="$(node src/cli.mjs token refresh --stdout)"
-          echo "::add-mask::$t"
-          if [ -z "$t" ]; then echo "새 토큰이 비어 있음"; exit 1; fi
-          printf '%s' "$t" | gh secret set THREADS_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY"
-          echo "토큰 갱신 완료"
+          refresh() { # $1=시크릿 이름 $2=token 하위 명령
+            t="$(node src/cli.mjs token "$2" --stdout)"
+            echo "::add-mask::$t"
+            if [ -z "$t" ]; then echo "$1: 새 토큰이 비어 있음"; return 1; fi
+            printf '%s' "$t" | gh secret set "$1" --repo "$GITHUB_REPOSITORY"
+            echo "$1 갱신 완료"
+          }
+          status=0
+          if [ -n "$THREADS_ACCESS_TOKEN" ]; then refresh THREADS_ACCESS_TOKEN refresh || status=1; fi
+          if [ -n "$IG_ACCESS_TOKEN" ]; then refresh IG_ACCESS_TOKEN ig-refresh || status=1; fi
+          exit $status

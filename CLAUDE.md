@@ -7,7 +7,9 @@
 - 카테고리 우선순위: 스마트폰 액세서리 = PC 주변기기·데스크테리어 > 공산품 = 자취·생활 꿀템 > 차량용품 = SNS 유행템(알리 인기상품 API 로 발굴)
 - 수익: 제휴 링크(쿠팡 파트너스, 알리 어필리에이트)
 - **네이버 제외 (2026-12-04)**: 네이버 검색 API 의 쇼핑 검색(shop.json)이 2026-07-31 종료(모든 키 SE05), 데이터랩도 신규 등록 불가(API HUB 이관 중). 가격 비교·트렌드 모두 네이버 없이 간다. `providers/naver.mjs`·`config/naver-links.json` 은 대체 API 가 생길 때를 위해 남겨 두되 CLI 에선 안 씀. 네이버 키는 `.env` 에 있음(블로그 검색 등은 동작)
-- 쇼츠(이미지+자막+AI 음성)는 2단계 — 반응 좋은 글만 변환
+- 쇼츠(이미지+자막+AI 음성): 매일 글을 영상으로 만들어 **YouTube Shorts·Instagram 릴스·TikTok** 에 올림 (2026-12-04 결정). **네이버 클립은 공식 업로드 API 가 없어 제외** (앱 자동화는 공식 API 규칙 위반)
+- 쇼츠 설명란 링크는 안 눌림 → 프로필에 **링크 페이지**(`docs/index.html`, GitHub Pages)를 건다
+- 대형 세일 기간(`config/sales.json`: 알리 11.11, 블프 ±3일, 연말)엔 그날 글이 세일 특집(알리 인기 TOP3)으로 바뀜
 
 ## 편성 (하루 1개, 일요일 휴식/재활용)
 | 요일 | 형식 | 카테고리 |
@@ -37,7 +39,10 @@
 - `src/threads.mjs` — 텍스트 게시(컨테이너 → publish, 댓글은 reply_to_id 로 줄줄이), 토큰 교환·연장·확인
 - `src/cli.mjs` — `auto [--date]`, `preview|post "<키워드>" --format …`, `token check|exchange|refresh`. 게시 기록 `data/posted.jsonl`(git 에 저장 — Actions 가 이어서 씀)
 - `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
-- `.github/workflows/daily.yml` 매일 20시 KST, 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. `token-refresh.yml` 매주 토큰 연장(시크릿 `GH_PAT` 필요)
+- `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. TTS 키 없으면 무음
+- `src/upload/{youtube,instagram,tiktok}.mjs` — 플랫폼별 업로드, 하나 실패해도 나머지 진행. YouTube 는 유료 PPL 표시, TikTok 은 공개일 때 브랜디드 콘텐츠 표시
+- `src/links.mjs` — 최근 14개 제휴 글 링크 페이지 (퀴즈 제외, rel=sponsored)
+- `.github/workflows/daily.yml` 매일 20시 KST (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
 - 의존성 없음 (Node 20+). 테스트: `npm test`
 
 ## 진행 상황
@@ -47,7 +52,9 @@
 - [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
 - [ ] 실제 키로 첫 호출 검증 — 알리 서명·hotproduct 파라미터·쿠팡 CEA 서명은 문서 기반이라 **실키 검증 필요**
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
-- [ ] 2단계: 쇼츠 변환
+- [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)
+- [ ] 쇼츠 업로드 실키 검증 — 전부 문서 기반. **YouTube·TikTok 은 감사(audit) 전엔 비공개로만 올라감** → 감사 신청 필요. Instagram 은 개발 모드(본인 계정 테스터)로 가능할 것
+- [ ] 링크 페이지 공개: 무료 GitHub Pages 는 공개 저장소만 가능 → 저장소 공개 여부 결정 필요
 
 ## 사용자가 직접 할 초기 세팅
 1. ~~쓰레드 부계정 생성~~ ✅ **@igeo.ulmangyo** (표시 이름: 이거 얼만교? | 알리·쿠팡 최저가 비교, 본계정과 계정센터 분리)
@@ -55,4 +62,8 @@
 3. (12/4 신원확인 단계에서 중단 → 주말에 운전면허증으로 제출 예정, Affiliates individual / Korea) 알리익스프레스 포털 가입 + Open Platform 앱 (`ALI_APP_KEY/SECRET/TRACKING_ID`)
 4. 쿠팡 파트너스 가입 → API 키 (발급 조건은 공식 사이트 확인)
 5. (12/4 시도 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
+6. (쇼츠) Instagram 부계정을 프로페셔널(크리에이터) 계정으로 전환 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
+7. (쇼츠) YouTube 채널 + Google Cloud 프로젝트: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
+8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기
+9. (자동 실행) GitHub 저장소 생성 → 시크릿 등록, 변수 `AUTO_PUBLISH=true`, `GH_PAT`
 키는 `.env.example` 를 `.env` 로 복사해 채운다 (`.env` 는 git 제외)

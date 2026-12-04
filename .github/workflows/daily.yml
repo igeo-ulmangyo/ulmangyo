@@ -1,4 +1,5 @@
-# 매일 20시(KST) 요일 편성대로 1개. 저장소 변수 AUTO_PUBLISH 가 'true' 일 때만 실제 게시, 아니면 미리보기만.
+# 매일 20시(KST) 요일 편성대로 1개: Threads 글 → 쇼츠 영상 → YouTube·Instagram·TikTok(키 있는 곳만) → 링크 페이지 갱신
+# 저장소 변수 AUTO_PUBLISH 가 'true' 일 때만 실제 게시, 아니면 미리보기만.
 # Actions 예약은 몇 분~수십 분 늦게 돌 수 있다. 같은 날 두 번 돌아도 data/posted.jsonl 로 중복 게시를 막는다.
 name: daily-post
 on:
@@ -21,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: 영상 도구 설치 (ffmpeg, 한글 폰트)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
       - name: 글 만들기 / 게시
         env:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
@@ -30,19 +33,43 @@ jobs:
           COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           THREADS_USER_ID: me
+          THREADS_HANDLE: ${{ vars.THREADS_HANDLE }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+          TOKEN_OUT_DIR: ${{ runner.temp }}/tokens
         run: |
+          mkdir -p "$TOKEN_OUT_DIR"
           if [ "${{ vars.AUTO_PUBLISH }}" = "true" ]; then
             node src/cli.mjs auto --publish
           else
             echo "AUTO_PUBLISH 가 꺼져 있어 미리보기만 합니다"
             node src/cli.mjs auto
           fi
-      - name: 게시 기록 저장
+      - name: 바뀐 토큰을 시크릿에 저장 (TikTok refresh token 등)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          TOKEN_OUT_DIR: ${{ runner.temp }}/tokens
         run: |
-          if [ -n "$(git status --porcelain data)" ]; then
+          shopt -s nullglob
+          for f in "$TOKEN_OUT_DIR"/*; do
+            if [ -z "$GH_TOKEN" ]; then echo "::warning::$(basename "$f") 가 바뀌었는데 GH_PAT 이 없어 저장 못 함"; continue; fi
+            gh secret set "$(basename "$f")" --repo "$GITHUB_REPOSITORY" < "$f"
+            echo "$(basename "$f") 갱신"
+          done
+      - name: 게시 기록·링크 페이지 저장
+        run: |
+          if [ -n "$(git status --porcelain data docs)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data
+            git add data docs
             git commit -m "게시 기록 $(TZ=Asia/Seoul date +%F)"
             git push
           fi

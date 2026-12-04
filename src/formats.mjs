@@ -134,7 +134,7 @@ export function composeQuiz(keyword, picks, { now = new Date() } = {}) {
 }
 
 // ⑤ 유행템: 알리 인기 상품 TOP3 (+ 쿠팡에 비슷한 상품이 있으면 최저가)
-export function composeTrending(keyword, hotItems, picks, { now = new Date() } = {}) {
+export function composeTrending(keyword, hotItems, picks, { now = new Date(), sale = null } = {}) {
   const top = hotItems.slice(0, 3);
   if (!top.length) return { skip: '인기 상품 없음' };
   const coupang = picks.coupang;
@@ -144,8 +144,8 @@ export function composeTrending(keyword, hotItems, picks, { now = new Date() } =
   ];
   const body = lines(
     disclosure(linkedPlatforms), linkedPlatforms.length ? '' : null,
-    `요즘 알리에서 많이 팔리는 '${keyword}' TOP${top.length}`,
-    `(${kstStamp(now)} 기준 · 최근 판매량순)`,
+    sale ? `🔥 ${sale} 기간, 알리에서 많이 팔리는 '${keyword}' TOP${top.length}` : `요즘 알리에서 많이 팔리는 '${keyword}' TOP${top.length}`,
+    `(${kstStamp(now)} 기준 · 최근 판매량순${sale ? ' · 세일가는 시간대별로 바뀔 수 있어요' : ''})`,
     '',
     ...top.map((t, i) => `${i + 1}. ${short(t.title)}\n   ${won(t.price)}${t.sold ? ` · 판매 ${t.sold.toLocaleString('ko-KR')}개` : ''}`),
     coupang ? `\n🟦 쿠팡 비슷한 상품 최저 ${won(coupang.price)}${coupang.shipping ? ' · ' + coupang.shipping : ''}` : null,

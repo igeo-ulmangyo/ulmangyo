@@ -1,19 +1,31 @@
 #!/usr/bin/env node
 // 사용법:
-//   node src/cli.mjs auto [--mock] [--publish] [--date 2026-12-07]   오늘(또는 그 날짜) 요일 편성대로 1개
-//   node src/cli.mjs preview "<키워드>" [--format compare|single|betrayal|quiz|trending] [--mock]
+//   node src/cli.mjs auto [--mock] [--publish] [--no-shorts] [--date 2026-12-07]   오늘(또는 그 날짜) 요일 편성대로 1개
+//   node src/cli.mjs shorts [--mock] [--date …]        오늘 글을 쇼츠 영상으로만 만들어 본다 (업로드 안 함)
+//   node src/cli.mjs preview "<키워드>" [--format compare|single|betrayal|quiz|trending] [--mock] [--video]
 //   node src/cli.mjs preview "<테마 이름>" --format basket [--mock]   (config/baskets.json 의 테마)
 //   node src/cli.mjs post    "<키워드>" [--format …] [--publish]
-//   node src/cli.mjs token check|exchange|refresh [--update-env | --stdout]
+//   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
+//   node src/cli.mjs token check|exchange|refresh|ig-refresh [--update-env | --stdout]
+//   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
 // --publish 가 없으면 미리보기만 한다. --mock(샘플 데이터)은 게시할 수 없다.
-import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
+// 게시 순서: Threads → 쇼츠 렌더 → 키가 있는 플랫폼(YouTube·Instagram·TikTok)에 업로드 → 기록 → 링크 페이지 갱신
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadEnv } from './env.mjs';
-import { autoPost, buildPost, buildBasket, readHistory } from './auto.mjs';
+import { autoPost, buildPost, buildBasket, readHistory, kstDate } from './auto.mjs';
+import { kstStamp } from './compose.mjs';
 import * as threads from './threads.mjs';
+import { buildScript } from './video/script.mjs';
+import { render } from './video/render.mjs';
+import * as youtube from './upload/youtube.mjs';
+import * as instagram from './upload/instagram.mjs';
+import * as tiktok from './upload/tiktok.mjs';
+import { writePage } from './links.mjs';
 
 const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket'];
+const UPLOADERS = [youtube, instagram, tiktok];
 const flagValue = (flags, name) => {
   const i = flags.indexOf(name);
   return i >= 0 ? flags[i + 1] : undefined;
@@ -23,35 +35,79 @@ function show(r, mock) {
   (r.notes || []).forEach((n) => console.error(`· ${n}`));
   if (r.skip || r.post?.skip) { console.error(`· 건너뜀: ${r.skip || r.post.skip}`); return false; }
   if (mock) console.log('==================== [샘플 데이터 — 실제 가격 아님, 게시 불가] ====================');
-  console.log(`[${r.format}] ${r.keyword}`);
+  console.log(`[${r.format}${r.sale ? ` · ${r.sale}` : ''}] ${r.keyword}`);
   console.log('---------- 본문 ----------\n' + r.post.body);
   r.post.replies.forEach((t, i) => console.log(`---------- 댓글 ${i + 1} ----------\n${t}`));
   return true;
 }
 
-async function publish(r, mock) {
+// .env 의 한 줄을 바꾼다 (없으면 추가)
+function setEnv(name, value) {
+  const file = join(ROOT, '.env');
+  const src = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const re = new RegExp(`^${name}=.*$`, 'm');
+  writeFileSync(file, re.test(src) ? src.replace(re, `${name}=${value}`) : `${src.trimEnd()}\n${name}=${value}\n`);
+}
+
+async function makeVideo(r, mock, now = new Date()) {
+  const script = buildScript(r, { now });
+  const dir = join(ROOT, 'data', 'shorts', `${kstDate(now)}-${r.format}`);
+  const file = await render(script, dir, process.env, {
+    footer: mock ? '샘플 데이터 · 실제 가격 아님' : `${kstStamp(now)} 기준 · 가격은 바뀔 수 있어요`,
+  });
+  return { script, file };
+}
+
+// 플랫폼별로 따로 시도: 하나가 실패해도 나머지는 올린다
+async function uploadShorts(r) {
+  const targets = UPLOADERS.filter((u) => u.enabled(process.env));
+  if (!targets.length) return { skipped: '쇼츠 업로드 키 없음' };
+  let video;
+  try { video = await makeVideo(r, false); } catch (e) { return { error: `렌더 실패: ${e.message.slice(0, 300)}` }; }
+  console.log(`🎬 쇼츠: ${video.file}`);
+  const results = {};
+  for (const u of targets) {
+    try {
+      const res = await u.upload(video.file, video.script, process.env);
+      if (res.newRefreshToken) saveRotatedToken('TIKTOK_REFRESH_TOKEN', res.newRefreshToken);
+      delete res.newRefreshToken;
+      results[u.id] = res;
+      console.log(`  ✅ ${u.id}: ${res.url || res.id}${res.privacy ? ` (${res.privacy})` : ''}`);
+    } catch (e) {
+      results[u.id] = { error: e.message.slice(0, 300) };
+      console.error(`  ✗ ${u.id}: ${e.message.slice(0, 300)}`);
+    }
+  }
+  return results;
+}
+
+// 바뀐 토큰 저장: Actions 에서는 TOKEN_OUT_DIR 파일로(다음 단계가 시크릿 갱신), 로컬에서는 .env
+function saveRotatedToken(name, value) {
+  if (process.env.TOKEN_OUT_DIR) writeFileSync(join(process.env.TOKEN_OUT_DIR, name), value);
+  else setEnv(name, value);
+}
+
+async function publish(r, mock, { shorts = true } = {}) {
   if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
   if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
   const postId = await threads.postText(r.post.body, process.env);
   // 댓글은 줄줄이 답글로 (첫 댓글은 본문에, 다음 댓글은 앞 댓글에)
   const replyIds = [];
   for (const text of r.post.replies) replyIds.push(await threads.postText(text, process.env, replyIds.at(-1) || postId));
-  mkdirSync(join(ROOT, 'data'), { recursive: true });
-  const rec = { at: new Date().toISOString(), format: r.format, keyword: r.keyword, postId, replyIds, data: r.data };
-  appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify(rec) + '\n');
-  console.log(`\n✅ 게시 완료: ${postId}${replyIds.length ? ` (댓글 ${replyIds.length}개)` : ''}`);
-}
+  console.log(`\n✅ Threads 게시 완료: ${postId}${replyIds.length ? ` (댓글 ${replyIds.length}개)` : ''}`);
 
-function updateEnvToken(token) {
-  const file = join(ROOT, '.env');
-  const src = readFileSync(file, 'utf8');
-  const next = /^THREADS_ACCESS_TOKEN=.*$/m.test(src)
-    ? src.replace(/^THREADS_ACCESS_TOKEN=.*$/m, `THREADS_ACCESS_TOKEN=${token}`)
-    : `${src.trimEnd()}\nTHREADS_ACCESS_TOKEN=${token}\n`;
-  writeFileSync(file, next);
+  const shortsResult = shorts ? await uploadShorts(r) : { skipped: '--no-shorts' };
+  mkdirSync(join(ROOT, 'data'), { recursive: true });
+  const rec = { at: new Date().toISOString(), format: r.format, keyword: r.keyword, sale: r.sale || undefined, postId, replyIds, shorts: shortsResult, data: r.data };
+  appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify(rec) + '\n');
+  writePage(readHistory(), { handle: process.env.THREADS_HANDLE });
 }
 
 async function token(sub, flags) {
+  if (sub === 'ig-refresh') {
+    if (!instagram.enabled(process.env)) throw new Error('IG_ACCESS_TOKEN 이 없습니다');
+    return emitToken('IG_ACCESS_TOKEN', await instagram.refreshToken(process.env), flags);
+  }
   if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
   if (sub === 'check') {
     const me = await threads.whoami(process.env);
@@ -60,28 +116,38 @@ async function token(sub, flags) {
   }
   if (sub === 'exchange' && !process.env.THREADS_APP_SECRET) throw new Error('THREADS_APP_SECRET 이 없습니다');
   const fn = { exchange: threads.exchangeToken, refresh: threads.refreshToken }[sub];
-  if (!fn) throw new Error('token check|exchange|refresh');
-  const { token: t, expiresInDays } = await fn(process.env);
-  // 토큰 값은 화면에 찍지 않는다. --stdout 은 파이프(gh secret set)용
+  if (!fn) throw new Error('token check|exchange|refresh|ig-refresh');
+  return emitToken('THREADS_ACCESS_TOKEN', await fn(process.env), flags);
+}
+
+// 토큰 값은 화면에 찍지 않는다. --stdout 은 파이프(gh secret set)용
+function emitToken(name, { token: t, expiresInDays }, flags) {
   if (flags.includes('--stdout')) process.stdout.write(t);
-  else if (flags.includes('--update-env')) { updateEnvToken(t); console.log(`✅ 새 토큰을 .env 에 저장 (${expiresInDays}일 유효)`); }
+  else if (flags.includes('--update-env')) { setEnv(name, t); console.log(`✅ 새 ${name} 를 .env 에 저장 (${expiresInDays}일 유효)`); }
   else console.log(`✅ 새 토큰 발급됨 (${expiresInDays}일 유효). 저장하려면 --update-env`);
 }
 
 async function main() {
   const [cmd, arg, ...rest] = process.argv.slice(2);
-  const flags = cmd === 'auto' ? [arg, ...rest].filter(Boolean) : rest;
+  const noArg = ['auto', 'shorts', 'links'].includes(cmd);
+  const flags = noArg ? [arg, ...rest].filter(Boolean) : rest;
   const mock = flags.includes('--mock');
   loadEnv();
 
   if (cmd === 'token') return token(arg, rest);
+  if (cmd === 'auth' && arg === 'youtube') {
+    setEnv('YT_REFRESH_TOKEN', await youtube.authorize(process.env));
+    console.log('✅ YT_REFRESH_TOKEN 을 .env 에 저장했습니다');
+    return;
+  }
+  if (cmd === 'links') { console.log(`✅ ${writePage(readHistory(), { handle: process.env.THREADS_HANDLE })}`); return; }
 
   let r;
-  if (cmd === 'auto') {
-    const date = flagValue(flags, '--date');
-    // --date 는 그날 20시(KST)로 가정해 편성 확인용
-    const now = date ? new Date(`${date}T20:00:00+09:00`) : new Date();
-    r = await autoPost(process.env, { mock, now, history: date ? readHistory().filter((h) => !h.at.startsWith(date)) : readHistory() });
+  const date = flagValue(flags, '--date');
+  // --date 는 그날 20시(KST)로 가정해 편성 확인용
+  const now = date ? new Date(`${date}T20:00:00+09:00`) : new Date();
+  if (cmd === 'auto' || cmd === 'shorts') {
+    r = await autoPost(process.env, { mock, now, history: date || cmd === 'shorts' ? readHistory().filter((h) => kstDate(new Date(h.at)) !== kstDate(now)) : readHistory() });
   } else if (['preview', 'post'].includes(cmd) && arg) {
     const format = flagValue(flags, '--format') || 'compare';
     if (!FORMATS.includes(format)) throw new Error(`--format 은 ${FORMATS.join('|')}`);
@@ -92,12 +158,17 @@ async function main() {
       r = await buildBasket(theme, process.env, { mock });
     } else r = await buildPost(format, arg, process.env, { mock });
   } else {
-    console.error('사용법: node src/cli.mjs auto [--publish] | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | token check|exchange|refresh');
+    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | links | token … | auth youtube');
     process.exit(2);
   }
 
-  if (!show(r, mock)) process.exit(cmd === 'auto' ? 0 : 1); // 자동 실행에서 "건너뜀"은 정상 종료
-  if (flags.includes('--publish') && cmd !== 'preview') await publish(r, mock);
+  if (!show(r, mock)) process.exit(noArg ? 0 : 1); // 자동 실행에서 "건너뜀"은 정상 종료
+  if (cmd === 'shorts' || flags.includes('--video')) {
+    const { file, script } = await makeVideo(r, mock, now);
+    console.log(`\n🎬 ${script.title}\n${file}`);
+    return;
+  }
+  if (flags.includes('--publish') && cmd !== 'preview') await publish(r, mock, { shorts: !flags.includes('--no-shorts') });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

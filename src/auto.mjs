@@ -24,6 +24,30 @@ export const PLAN = {
 };
 
 const kst = (d) => new Date(d.getTime() + 9 * 3600 * 1000);
+
+// 11월 넷째 금요일 (UTC 날짜 객체, 연도 y)
+function blackFriday(y) {
+  const first = new Date(Date.UTC(y, 10, 1)).getUTCDay(); // 0=일
+  return new Date(Date.UTC(y, 10, 1 + ((5 - first + 7) % 7) + 21));
+}
+
+// 오늘(KST)이 대형 세일 기간이면 세일 이름, 아니면 null
+export function saleOn(now, config = readJson(join(ROOT, 'config', 'sales.json'))) {
+  const today = kstDate(now);
+  const y = Number(today.slice(0, 4));
+  const day = (d) => d.toISOString().slice(0, 10);
+  for (const s of config.sales || []) {
+    let from, to;
+    if (s.type === 'fixed') { from = `${y}-${s.from}`; to = `${y}-${s.to}`; }
+    else if (s.type === 'blackfriday') {
+      const bf = blackFriday(y).getTime();
+      from = day(new Date(bf - 3 * 86400000)); to = day(new Date(bf + 3 * 86400000));
+    } else continue;
+    if (today >= from && today <= to) return s.name;
+  }
+  for (const d of config.dates || []) if (today >= d.from && today <= d.to) return d.name;
+  return null;
+}
 export const kstDate = (d) => kst(d).toISOString().slice(0, 10);
 export const kstDay = (d) => kst(d).getUTCDay();
 const weekIndex = (d) => Math.floor((kst(d).getTime() / 86400000 + 3) / 7); // 월요일 시작 주 번호
@@ -64,6 +88,9 @@ export async function gather(keyword, env, { mock = false } = {}) {
   return { picks, stats, notes };
 }
 
+// 세일 특집은 요일 카테고리(없으면 전체)에서 키워드를 고른다
+const allKeywords = (kw) => Object.entries(kw).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v);
+
 async function hotItems(keyword, env, { mock }) {
   if (mock) return aliexpress.normalize(readJson(join(ROOT, 'fixtures', 'aliexpress-hot.json')));
   if (!aliexpress.enabled(env)) return [];
@@ -71,7 +98,7 @@ async function hotItems(keyword, env, { mock }) {
 }
 
 // 한 키워드로 해당 형식의 글을 만든다. 데이터가 부족하면 { skip }
-export async function buildPost(format, keyword, env, { mock = false, now = new Date() } = {}) {
+export async function buildPost(format, keyword, env, { mock = false, now = new Date(), sale = null } = {}) {
   const notes = [];
   if (format === 'trending') {
     let hot = [];
@@ -82,7 +109,7 @@ export async function buildPost(format, keyword, env, { mock = false, now = new 
       notes.push(...g.notes);
       picks = g.picks;
     }
-    if (hot.length) return { format, keyword, post: composeTrending(keyword, hot, picks, { now }), data: { hot: hot.slice(0, 3), picks }, notes };
+    if (hot.length) return { format, keyword, sale, post: composeTrending(keyword, hot, picks, { now, sale }), data: { hot: hot.slice(0, 3), picks }, notes };
     notes.push('인기상품 없음 → ① 비교로 대체');
     format = 'compare';
   }
@@ -119,8 +146,10 @@ export async function buildBasket(theme, env, { mock = false, now = new Date() }
 export async function autoPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
   const today = kstDate(now);
   if (history.some((h) => kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 이미 게시함` };
-  const plan = PLAN[kstDay(now)];
+  let plan = PLAN[kstDay(now)];
   if (!plan) return { skip: '일요일 휴식' };
+  const sale = saleOn(now);
+  if (sale) plan = { format: 'trending', category: plan.category, sale };
 
   if (plan.format === 'basket') {
     const { themes } = readJson(join(ROOT, 'config', 'baskets.json'));
@@ -128,11 +157,12 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
     return buildBasket(theme, env, { mock, now });
   }
 
-  const keywords = readJson(join(ROOT, 'config', 'keywords.json'))[plan.category];
+  const kwConfig = readJson(join(ROOT, 'config', 'keywords.json'));
+  const keywords = plan.category ? kwConfig[plan.category] : allKeywords(kwConfig);
   const tried = [];
   // 상품을 못 찾으면 다음 키워드로 (최대 3번)
   for (const kw of orderKeywords(keywords, history, now).slice(0, 3)) {
-    const r = await buildPost(plan.format, kw, env, { mock, now });
+    const r = await buildPost(plan.format, kw, env, { mock, now, sale: plan.sale || null });
     if (!r.post.skip) return { ...r, notes: [...tried, ...r.notes] };
     tried.push(...r.notes, `'${kw}': ${r.post.skip} → 다음 키워드`);
   }

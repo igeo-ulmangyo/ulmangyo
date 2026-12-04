@@ -62,7 +62,7 @@
 3. (12/4 신원확인 단계에서 중단 → 주말에 운전면허증으로 제출 예정, Affiliates individual / Korea) 알리익스프레스 포털 가입 + Open Platform 앱 (`ALI_APP_KEY/SECRET/TRACKING_ID`)
 4. 쿠팡 파트너스 가입 → API 키 (발급 조건은 공식 사이트 확인)
 5. (12/4 시도 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
-6. (쇼츠) Instagram 부계정을 프로페셔널(크리에이터) 계정으로 전환 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
+6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
 7. (쇼츠) YouTube 채널 + Google Cloud 프로젝트: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
 8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기
 9. (자동 실행) GitHub 저장소 생성 → 시크릿 등록, 변수 `AUTO_PUBLISH=true`, `GH_PAT`

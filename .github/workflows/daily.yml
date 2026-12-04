@@ -24,6 +24,17 @@ jobs:
           node-version: 20
       - name: 영상 도구 설치 (ffmpeg, 한글 폰트)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+      - name: 캐릭터(호멍이) 그림 풀기
+        env:
+          MASCOT_KEY: ${{ secrets.MASCOT_KEY }}
+        run: |
+          if [ -n "$MASCOT_KEY" ] && [ -f assets/homeong.tar.enc ]; then
+            mkdir -p "$RUNNER_TEMP/homeong"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MASCOT_KEY -in assets/homeong.tar.enc | tar -C "$RUNNER_TEMP/homeong" -xf -
+            echo "MASCOT_DIR=$RUNNER_TEMP/homeong" >> "$GITHUB_ENV"
+          else
+            echo "MASCOT_KEY 없음 → 캐릭터 없이 만듭니다"
+          fi
       - name: 글 만들기 / 게시
         env:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}

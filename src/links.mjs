@@ -47,6 +47,7 @@ a{display:flex;gap:8px;align-items:center;background:#1e293b;color:inherit;text-
 <p class="sub">알리·쿠팡 검색 상위 상품 최저가 모음</p>
 ${programs.length ? `<p class="ad">이 페이지의 링크는 ${esc(programs.join(', '))} 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</p>` : ''}
 ${cards || '<p class="sub">아직 게시물이 없어요.</p>'}
+<p class="sub" style="margin-top:32px;font-size:12px"><a href="privacy.html" style="display:inline;background:none;padding:0;color:#94a3b8">개인정보처리방침 · Privacy Policy</a></p>
 </main></body></html>
 `;
 }

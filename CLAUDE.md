@@ -66,7 +66,7 @@
 4. ✅ 12/4 쿠팡 파트너스 가입 (개인, 채널 5개 등록: Threads·YouTube·Instagram·TikTok·링크 페이지). ⏳ 최종 승인은 실적 + 파트너스 링크 게시 스크린샷(마이페이지) 필요 → 그 뒤 API 키
 5. (12/4 두 번 시도, 둘 다 막힘 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
 6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
-7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). TTS 는 결제 카드 필요해 보류. 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
+7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 체험판 끝나기 전 유료 전환 시 예산 알림 설정할 것. 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
 8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기
 9. (자동 실행) ✅ GitHub 부계정 **igeo-ulmangyo**, 공개 저장소 `igeo-ulmangyo/ulmangyo`, Pages = main /docs → https://igeo-ulmangyo.github.io/ulmangyo/ (링크 페이지, privacy.html). 커밋 작성자는 부계정 noreply (본계정 노출 금지). ⏳ 시크릿 등록, 변수 `AUTO_PUBLISH=true`, `GH_PAT`
 키는 `.env.example` 를 `.env` 로 복사해 채운다 (`.env` 는 git 제외)

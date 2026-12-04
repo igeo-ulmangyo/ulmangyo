@@ -15,9 +15,14 @@ export function tokens(keyword) {
 // 호환 기기를 줄줄이 붙여서, 제목 전체를 보면 휴대폰 거치대가 '노트북 거치대'로 잡힌다 (2026-12-04 실데이터)
 export const head = (title) => [...title.split(/[,(\[]/)[0]].slice(0, 35).join('');
 
+// 키워드에 이 단어가 있으면, 제목 앞부분에 오른쪽 단어가 있는 상품은 다른 물건으로 본다
+// (예: '노트북 거치대' 검색에 '폰/태블릿/노트북 거치대' = 휴대폰 거치대가 최저가로 뽑힘, 2026-12-04)
+const EXCLUDE = { 노트북: ['폰', 'phone'], 모니터: ['폰', 'phone'] };
+
 export function relevance(title, keyword) {
   const t = head(title).toLowerCase().replace(/\s+/g, '');
   const toks = tokens(keyword);
+  if (toks.some((k) => (EXCLUDE[k] || []).some((x) => t.includes(x)))) return 0;
   const hit = toks.filter((k) => t.includes(k) || (SYNONYMS[k] || []).some((s) => t.includes(s)));
   return hit.length / toks.length;
 }

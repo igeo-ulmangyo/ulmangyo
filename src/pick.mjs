@@ -22,11 +22,16 @@ const median = (xs) => {
   return s.length ? s[Math.floor(s.length / 2)] : 0;
 };
 
-export function pickCheapest(items, keyword, { minRelevance = 0.6, outlierRatio = 0.25 } = {}) {
+export function pickCheapest(items, keyword, opts) {
+  return summarize(items, keyword, opts)?.pick || null;
+}
+
+// 최저가 + 관련 상품의 중간 가격·개수 (⑥ 최저가의 배신, 단독 글에 쓴다)
+export function summarize(items, keyword, { minRelevance = 0.6, outlierRatio = 0.25 } = {}) {
   const relevant = items.filter((p) => relevance(p.title, keyword) >= minRelevance);
   if (!relevant.length) return null;
+  const mid = median(relevant.map((p) => p.price));
   // 부품·옵션 미끼 상품(예: 교체용 링 1,200원) 제거: 중앙값의 25% 미만은 버린다
-  const floor = median(relevant.map((p) => p.price)) * outlierRatio;
-  const sane = relevant.filter((p) => p.price >= floor);
-  return sane.reduce((a, b) => (b.price < a.price ? b : a));
+  const sane = relevant.filter((p) => p.price >= mid * outlierRatio);
+  return { pick: sane.reduce((a, b) => (b.price < a.price ? b : a)), median: mid, count: relevant.length };
 }

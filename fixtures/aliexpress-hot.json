@@ -1,0 +1,9 @@
+{
+  "_note": "샘플 데이터 — 형식 확인용, 실제 가격·판매량 아님",
+  "aliexpress_affiliate_hotproduct_query_response": { "resp_result": { "result": { "products": { "product": [
+    { "product_title": "휴대용 손난로 충전식 보조배터리 겸용 5000mAh 양면 발열", "target_sale_price": "8900.00", "product_main_image_url": "", "product_detail_url": "https://www.aliexpress.com/item/hot1.html", "promotion_link": "https://s.click.aliexpress.com/e/_HOT1", "lastest_volume": 5200 },
+    { "product_title": "미니 손난로 USB 충전 귀여운 캐릭터", "target_sale_price": "4300.00", "product_main_image_url": "", "product_detail_url": "https://www.aliexpress.com/item/hot2.html", "promotion_link": "https://s.click.aliexpress.com/e/_HOT2", "lastest_volume": 3100 },
+    { "product_title": "손난로 핫팩 충전식 3단 온도조절", "target_sale_price": "11200.00", "product_main_image_url": "", "product_detail_url": "https://www.aliexpress.com/item/hot3.html", "promotion_link": "https://s.click.aliexpress.com/e/_HOT3", "lastest_volume": 1800 },
+    { "product_title": "손난로 파우치", "target_sale_price": "1500.00", "product_main_image_url": "", "product_detail_url": "https://www.aliexpress.com/item/hot4.html", "promotion_link": "https://s.click.aliexpress.com/e/_HOT4", "lastest_volume": 900 }
+  ] } } } }
+}

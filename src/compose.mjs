@@ -4,10 +4,10 @@ export const PLATFORM = {
   aliexpress: { mark: '🟥', name: '알리', program: '알리익스프레스 어필리에이트' },
   naver: { mark: '🟩', name: '네이버', program: '네이버 쇼핑 커넥트' },
 };
-const ORDER = ['coupang', 'aliexpress', 'naver'];
+export const ORDER = ['coupang', 'aliexpress', 'naver'];
 export const THREADS_LIMIT = 500;
 
-const won = (n) => n.toLocaleString('ko-KR') + '원';
+export const won = (n) => n.toLocaleString('ko-KR') + '원';
 // 받침 유무로 이/가
 const ga = (word) => {
   const c = word.charCodeAt(word.length - 1);
@@ -41,7 +41,15 @@ export function verdict(picks) {
   return `${c}${ga(c)} ${PLATFORM[priciest.platform].name}보다 ${won(priciest.price - cheapest.price)} 저렴`;
 }
 
-const len = (s) => [...s].length;
+export const len = (s) => [...s].length;
+
+// 본문·댓글 500자 검사 (넘으면 게시하지 않도록 예외)
+export function checkLimit(name, text) {
+  if (text && len(text) > THREADS_LIMIT) throw new Error(`${name}이 ${len(text)}자로 Threads 한도(${THREADS_LIMIT})를 넘음`);
+}
+
+// null/false/undefined 줄을 빼고 합친다
+export const lines = (...ls) => ls.filter((l) => l !== null && l !== false && l !== undefined).join('\n');
 
 export function composeCompare(keyword, picks, { now = new Date() } = {}) {
   const present = ORDER.filter((p) => picks[p]);
@@ -71,8 +79,7 @@ export function composeCompare(keyword, picks, { now = new Date() } = {}) {
     ? linked.map((p) => `${PLATFORM[p].mark} ${PLATFORM[p].name} ${won(picks[p].price)}\n${picks[p].affiliateUrl}`).join('\n\n')
     : null;
 
-  for (const [name, text] of [['본문', body], ['댓글', reply]]) {
-    if (text && len(text) > THREADS_LIMIT) throw new Error(`${name}이 ${len(text)}자로 Threads 한도(${THREADS_LIMIT})를 넘음`);
-  }
-  return { body, reply, linked };
+  checkLimit('본문', body);
+  checkLimit('댓글', reply);
+  return { body, reply, replies: reply ? [reply] : [], linked };
 }

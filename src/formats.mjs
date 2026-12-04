@@ -1,0 +1,200 @@
+// ① 외 글 형식: 단독(①의 1곳 대체), ② 퀴즈, ④ 5만 원 장바구니, ⑤ 유행템, ⑥ 최저가의 배신
+// 모두 { body, replies: string[], linked: string[] } 를 돌려준다. 가격·판매량은 API 값만 쓴다.
+import { PLATFORM, ORDER, won, len, lines, checkLimit, disclosure, kstStamp, THREADS_LIMIT } from './compose.mjs';
+
+const present = (picks) => ORDER.filter((p) => picks[p]);
+const linkedOf = (picks) => present(picks).filter((p) => picks[p].affiliateUrl);
+const short = (s, n = 22) => ([...s].length > n ? [...s].slice(0, n - 1).join('') + '…' : s);
+const pct = (a, b) => Math.round((1 - a / b) * 100);
+
+function finish(body, replies, linked) {
+  checkLimit('본문', body);
+  replies.forEach((r, i) => checkLimit(`댓글${i + 1}`, r));
+  return { body, replies, linked };
+}
+
+// 링크 댓글: 한 댓글이 500자를 넘으면 여러 개로 나눈다
+function packReplies(blocks) {
+  const out = [];
+  let cur = '';
+  for (const b of blocks) {
+    const next = cur ? `${cur}\n\n${b}` : b;
+    if (len(next) > THREADS_LIMIT && cur) { out.push(cur); cur = b; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+const linkReplies = (picks, linked) =>
+  packReplies(linked.map((p) => `${PLATFORM[p].mark} ${PLATFORM[p].name} ${won(picks[p].price)}\n${picks[p].affiliateUrl}`));
+
+// ①을 2곳 비교할 수 없을 때(예: 쿠팡 키 없음): 한 플랫폼 최저가 vs 검색 상위 중간 가격
+export function composeSingle(keyword, picks, stats, { now = new Date() } = {}) {
+  const [p] = present(picks);
+  if (!p) return { skip: '상품 없음' };
+  const it = picks[p];
+  const mid = stats[p]?.median;
+  const linked = linkedOf(picks);
+  const cheaper = mid && it.price < mid ? pct(it.price, mid) : 0;
+  const body = lines(
+    disclosure(linked), linked.length ? '' : null,
+    `${keyword}, ${PLATFORM[p].name}에선 얼마?`,
+    `(${kstStamp(now)} 기준 · 검색 상위 상품 최저가 · 배송비·쿠폰 제외)`,
+    '',
+    `${PLATFORM[p].mark} ${PLATFORM[p].name} 최저 ${won(it.price)}${it.shipping ? ' · ' + it.shipping : ''}`,
+    mid ? `검색 상위 ${stats[p].count}개 중간 가격은 ${won(mid)}` : null,
+    '',
+    cheaper >= 10 ? `👉 중간 가격보다 ${cheaper}% 저렴 (구성·옵션은 꼭 확인)` : '👉 구성·옵션은 꼭 확인',
+    linked.length ? '링크는 댓글에 👇' : null,
+  );
+  return finish(body, linkReplies(picks, linked), linked);
+}
+
+// ⑥ 최저가의 배신: 최저가 vs 중간 가격 + 결제 전 체크리스트
+export const CHECKLIST = [
+  '옵션 고르면 가격이 바뀌지 않는지',
+  '배송비 포함 금액 (무료배송 조건)',
+  '구성·수량이 같은지 (1개 vs 세트)',
+  '쿠폰 조건 (최소 금액·결제 수단)',
+  '해외배송은 반품 배송비가 비쌈',
+];
+
+export function composeBetrayal(keyword, picks, stats, { now = new Date() } = {}) {
+  const ps = present(picks);
+  if (!ps.length) return { skip: '상품 없음' };
+  const linked = linkedOf(picks);
+  const rows = ps.map((p) => {
+    const mid = stats[p]?.median;
+    return `${PLATFORM[p].mark} ${PLATFORM[p].name} 최저 ${won(picks[p].price)}${mid ? ` (중간 가격 ${won(mid)})` : ''}`;
+  });
+  const gaps = ps.filter((p) => stats[p]?.median).map((p) => pct(picks[p].price, stats[p].median));
+  const maxGap = gaps.length ? Math.max(...gaps) : 0;
+  const body = lines(
+    disclosure(linked), linked.length ? '' : null,
+    `${keyword}, 최저가만 보고 사면 안 되는 이유`,
+    `(${kstStamp(now)} 기준 · 검색 상위 상품 기준)`,
+    '',
+    ...rows,
+    '',
+    maxGap >= 30 ? `최저가가 중간 가격보다 ${maxGap}% 싸면 일단 의심 ✋` : '싸 보여도 결제 직전 금액은 다를 수 있어요 ✋',
+    '결제 전 체크',
+    ...CHECKLIST.map((c) => `✔ ${c}`),
+    linked.length ? '\n링크는 댓글에 👇' : null,
+  );
+  return finish(body, linkReplies(picks, linked), linked);
+}
+
+// ② 가격 맞히기 퀴즈 (링크·대가성 문구 없음). 정답은 댓글
+function rng(seedText) {
+  let h = 2166136261;
+  for (const c of seedText) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+// 오답은 정답과 끝자리를 맞춰 티가 덜 나게 한다
+export function quizOptions(price, seedText) {
+  const rand = rng(seedText);
+  const tail = price % 1000;
+  const mults = [0.45, 0.65, 1.5, 1.9, 2.6].sort(() => rand() - 0.5).slice(0, 3);
+  const set = new Set([price]);
+  for (const m of mults) {
+    let d = Math.round((price * m) / 1000) * 1000 + tail;
+    while (d <= 0 || set.has(d)) d += 1000;
+    set.add(d);
+  }
+  const opts = [...set].sort((a, b) => a - b);
+  return { opts, answer: opts.indexOf(price) };
+}
+
+const NUM = ['①', '②', '③', '④'];
+
+export function composeQuiz(keyword, picks, { now = new Date() } = {}) {
+  // 알리가 있으면 알리(가격 차이가 커서 퀴즈가 재밌음), 없으면 아무 플랫폼
+  const p = picks.aliexpress ? 'aliexpress' : present(picks)[0];
+  if (!p) return { skip: '상품 없음' };
+  const price = picks[p].price;
+  const { opts, answer } = quizOptions(price, keyword + kstStamp(now));
+  const body = lines(
+    `🤔 가격 맞히기`,
+    `${PLATFORM[p].name}에서 '${keyword}' 검색하면 최저가는 얼마일까?`,
+    '',
+    opts.map((o, i) => `${NUM[i]} ${won(o)}`).join('\n'),
+    '',
+    '댓글로 번호 남겨 주세요. 정답은 답글에 👇',
+  );
+  const reply = lines(
+    `정답은 ${NUM[answer]} ${won(price)}`,
+    `(${kstStamp(now)} 기준 ${PLATFORM[p].name} 검색 상위 상품 최저가 · 배송비·쿠폰 제외)`,
+  );
+  return finish(body, [reply], []);
+}
+
+// ⑤ 유행템: 알리 인기 상품 TOP3 (+ 쿠팡에 비슷한 상품이 있으면 최저가)
+export function composeTrending(keyword, hotItems, picks, { now = new Date() } = {}) {
+  const top = hotItems.slice(0, 3);
+  if (!top.length) return { skip: '인기 상품 없음' };
+  const coupang = picks.coupang;
+  const linkedPlatforms = [
+    ...(coupang?.affiliateUrl ? ['coupang'] : []),
+    ...(top.some((t) => t.affiliateUrl) ? ['aliexpress'] : []),
+  ];
+  const body = lines(
+    disclosure(linkedPlatforms), linkedPlatforms.length ? '' : null,
+    `요즘 알리에서 많이 팔리는 '${keyword}' TOP${top.length}`,
+    `(${kstStamp(now)} 기준 · 최근 판매량순)`,
+    '',
+    ...top.map((t, i) => `${i + 1}. ${short(t.title)}\n   ${won(t.price)}${t.sold ? ` · 판매 ${t.sold.toLocaleString('ko-KR')}개` : ''}`),
+    coupang ? `\n🟦 쿠팡 비슷한 상품 최저 ${won(coupang.price)}${coupang.shipping ? ' · ' + coupang.shipping : ''}` : null,
+    coupang ? '※ 같은 제품이라는 뜻은 아니에요. 사양·구성은 링크에서 확인' : null,
+    linkedPlatforms.length ? '\n링크는 댓글에 👇' : null,
+  );
+  const blocks = top.filter((t) => t.affiliateUrl).map((t, i) => `${i + 1}. ${won(t.price)}\n${t.affiliateUrl}`);
+  if (coupang?.affiliateUrl) blocks.push(`🟦 쿠팡 ${won(coupang.price)}\n${coupang.affiliateUrl}`);
+  return finish(body, packReplies(blocks), linkedPlatforms);
+}
+
+// ④ 5만 원 장바구니: 테마 키워드를 순서대로 담아 5만 원 안에서 몇 개 담기나
+export const BUDGET = 50000;
+
+export function fillBasket(itemsByKeyword, budget = BUDGET) {
+  const cart = [];
+  let total = 0;
+  for (const [keyword, it] of itemsByKeyword) {
+    if (it && total + it.price <= budget) { cart.push({ keyword, ...it }); total += it.price; }
+  }
+  return { cart, total };
+}
+
+// baskets: { coupang: {cart,total}, aliexpress: {cart,total} }
+export function composeBasket(theme, baskets, { now = new Date() } = {}) {
+  const ps = ORDER.filter((p) => baskets[p]?.cart.length);
+  if (!ps.length) return { skip: '담을 상품 없음' };
+  const linked = ps.filter((p) => baskets[p].cart.some((c) => c.affiliateUrl));
+  const rows = ps.flatMap((p) => [
+    `${PLATFORM[p].mark} ${PLATFORM[p].name} ${baskets[p].cart.length}개 · ${won(baskets[p].total)}`,
+    ...baskets[p].cart.map((c) => `  ${c.keyword} ${won(c.price)}`),
+  ]);
+  let verdict = null;
+  if (ps.length >= 2) {
+    const [a, b] = [...ps].sort((x, y) => baskets[y].cart.length - baskets[x].cart.length);
+    const diff = baskets[a].cart.length - baskets[b].cart.length;
+    verdict = diff > 0 ? `👉 같은 5만 원이면 ${PLATFORM[a].name}에서 ${diff}개 더` : '👉 담기는 개수는 같아요. 배송 속도로 고르기';
+  }
+  const body = lines(
+    disclosure(linked), linked.length ? '' : null,
+    `5만 원으로 ${theme} 채우기, 몇 개 담길까?`,
+    `(${kstStamp(now)} 기준 · 검색 상위 상품 최저가 · 배송비 제외)`,
+    '',
+    ...rows,
+    verdict ? '' : null,
+    verdict,
+    linked.length ? '링크는 댓글에 👇' : null,
+  );
+  const blocks = linked.flatMap((p) =>
+    baskets[p].cart.filter((c) => c.affiliateUrl).map((c) => `${PLATFORM[p].mark} ${c.keyword}\n${c.affiliateUrl}`));
+  return finish(body, packReplies(blocks), linked);
+}

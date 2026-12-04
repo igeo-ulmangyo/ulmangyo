@@ -29,21 +29,24 @@
 - 링크 글은 하루 1개 이하, 링크 없는 글을 섞어 스팸 분류 회피
 
 ## 구조
-- `src/providers/{coupang,aliexpress}.mjs` (naver 는 미사용) — 검색 + `normalize()` 로 공통 형식 `{platform,title,price,url,affiliateUrl,seller,shipping}`
-- `src/pick.mjs` — 키워드 관련도(동의어 포함) 필터 → 중앙값 25% 미만(부품 미끼) 제거 → 최저가
-- `src/compose.mjs` — ① 형식 본문 + 링크 댓글, Threads 500자 검사
-- `src/threads.mjs` — Threads API 텍스트 게시(컨테이너 → publish, 댓글은 reply_to_id)
-- `src/cli.mjs` — `preview|post "<키워드>" [--mock] [--publish]`, 게시 기록은 `data/posted.jsonl`
+- `src/providers/{coupang,aliexpress}.mjs` — 검색 + `normalize()` 로 공통 형식 `{platform,title,price,url,affiliateUrl,seller,shipping}`. 알리는 `hot()`(인기상품)도. naver 는 미사용
+- `src/pick.mjs` — 키워드 관련도(동의어 포함) 필터 → 중앙값 25% 미만(부품 미끼) 제거 → 최저가. `summarize()` 는 중간 가격·개수도
+- `src/compose.mjs` — ① 비교 + 공통 도우미(`disclosure`, `checkLimit` 500자, `kstStamp`)
+- `src/formats.mjs` — 단독(①을 1곳만 있을 때), ② 퀴즈, ④ 장바구니, ⑤ 유행템, ⑥ 최저가의 배신. 모두 `{body, replies[], linked}`. 긴 링크 댓글은 여러 개로 나눔
+- `src/auto.mjs` — 요일 편성 `PLAN`, 키워드 고르기(21일 안 쓴 것·가장 오래된 것), 플랫폼 부족 시 대체(①→단독, ⑤→①), 같은 날 중복 게시 방지
+- `src/threads.mjs` — 텍스트 게시(컨테이너 → publish, 댓글은 reply_to_id 로 줄줄이), 토큰 교환·연장·확인
+- `src/cli.mjs` — `auto [--date]`, `preview|post "<키워드>" --format …`, `token check|exchange|refresh`. 게시 기록 `data/posted.jsonl`(git 에 저장 — Actions 가 이어서 씀)
+- `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
+- `.github/workflows/daily.yml` 매일 20시 KST, 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. `token-refresh.yml` 매주 토큰 연장(시크릿 `GH_PAT` 필요)
 - 의존성 없음 (Node 20+). 테스트: `npm test`
 
 ## 진행 상황
-- [x] 1단계: 세 플랫폼 검색·비교, ① 글 생성, 미리보기, Threads 게시 코드 (샘플 데이터로 검증, 테스트 10개)
+- [x] 1단계: 비교·미리보기·Threads 게시 코드
 - [x] 네이버 실키 호출 → 쇼핑 API 종료 확인, 제외
-- [ ] 실제 키로 첫 호출 검증 — 알리 서명 방식·쿠팡 CEA 서명은 문서 기반이라 **실키 검증 필요**
-- [ ] 요일별 편성 자동 선택 (`config/keywords.json` 에서 최근 게시 안 한 키워드)
-- [ ] 형식 ②④⑤⑥ 구현
-- [ ] 예약 실행 (클라우드 예약 작업 또는 GitHub Actions — PC 꺼져 있어도 돌게)
-- [ ] Threads 장기 토큰(60일) 자동 갱신
+- [x] 요일별 편성 자동 선택, 형식 ②④⑤⑥ + 단독 대체 (샘플 데이터로 검증, 테스트 21개)
+- [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
+- [ ] 실제 키로 첫 호출 검증 — 알리 서명·hotproduct 파라미터·쿠팡 CEA 서명은 문서 기반이라 **실키 검증 필요**
+- [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [ ] 2단계: 쇼츠 변환
 
 ## 사용자가 직접 할 초기 세팅

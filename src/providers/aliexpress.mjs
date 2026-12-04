@@ -14,18 +14,18 @@ export function sign(params, secret) {
   return createHmac('sha256', secret).update(base, 'utf8').digest('hex').toUpperCase();
 }
 
-export async function search(keyword, env) {
+async function call(method, extra, env) {
   const params = {
     app_key: env.ALI_APP_KEY,
-    method: 'aliexpress.affiliate.product.query',
+    method,
     sign_method: 'sha256',
     timestamp: String(Date.now()),
-    keywords: keyword,
     target_currency: 'KRW',
     target_language: 'KO',
     ship_to_country: 'KR',
     tracking_id: env.ALI_TRACKING_ID,
     page_size: '30',
+    ...extra,
   };
   params.sign = sign(params, env.ALI_APP_SECRET);
   const res = await fetch(ENDPOINT, {
@@ -38,8 +38,16 @@ export async function search(keyword, env) {
   return normalize(json);
 }
 
+export const search = (keyword, env) => call('aliexpress.affiliate.product.query', { keywords: keyword }, env);
+
+// 인기 상품 (토요일 ⑤ 유행템). 판매량 많은 순
+export const hot = (keyword, env) =>
+  call('aliexpress.affiliate.hotproduct.query', { keywords: keyword, sort: 'LAST_VOLUME_DESC' }, env);
+
 export function normalize(raw) {
-  const list = raw?.aliexpress_affiliate_product_query_response?.resp_result?.result?.products?.product || [];
+  // product.query / hotproduct.query 응답 모두 "<메서드>_response" 아래 같은 구조
+  const key = Object.keys(raw || {}).find((k) => k.endsWith('_response'));
+  const list = raw?.[key]?.resp_result?.result?.products?.product || [];
   return list.map((it) => ({
     platform: id,
     title: it.product_title,

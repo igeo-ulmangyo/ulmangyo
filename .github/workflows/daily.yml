@@ -1,0 +1,48 @@
+# 매일 20시(KST) 요일 편성대로 1개. 저장소 변수 AUTO_PUBLISH 가 'true' 일 때만 실제 게시, 아니면 미리보기만.
+# Actions 예약은 몇 분~수십 분 늦게 돌 수 있다. 같은 날 두 번 돌아도 data/posted.jsonl 로 중복 게시를 막는다.
+name: daily-post
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 글 만들기 / 게시
+        env:
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: me
+        run: |
+          if [ "${{ vars.AUTO_PUBLISH }}" = "true" ]; then
+            node src/cli.mjs auto --publish
+          else
+            echo "AUTO_PUBLISH 가 꺼져 있어 미리보기만 합니다"
+            node src/cli.mjs auto
+          fi
+      - name: 게시 기록 저장
+        run: |
+          if [ -n "$(git status --porcelain data)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "게시 기록 $(TZ=Asia/Seoul date +%F)"
+            git push
+          fi

@@ -1,0 +1,118 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as ali from '../src/providers/aliexpress.mjs';
+import * as coupang from '../src/providers/coupang.mjs';
+import { summarize } from '../src/pick.mjs';
+import { THREADS_LIMIT } from '../src/compose.mjs';
+import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, quizOptions } from '../src/formats.mjs';
+import { orderKeywords, kstDay, kstDate, PLAN, autoPost, buildPost } from '../src/auto.mjs';
+
+const fx = (n) => JSON.parse(readFileSync(new URL(`../fixtures/${n}.json`, import.meta.url)));
+const KW = '맥세이프 차량 거치대';
+const NOW = new Date('2026-12-07T11:00:00Z'); // 월 20시 KST
+const s = (items) => summarize(items, KW);
+const aliOnly = () => {
+  const r = s(ali.normalize(fx('aliexpress')));
+  return { picks: { aliexpress: r.pick }, stats: { aliexpress: { median: r.median, count: r.count } } };
+};
+const within = (post) => [post.body, ...post.replies].every((t) => [...t].length <= THREADS_LIMIT);
+
+test('알리만 있어도 단독 글: 대가성 문구 첫 줄, 중간 가격 표시', () => {
+  const { picks, stats } = aliOnly();
+  const p = composeSingle(KW, picks, stats, { now: NOW });
+  assert.match(p.body.split('\n')[0], /^이 포스팅은 알리익스프레스 어필리에이트 활동/);
+  assert.doesNotMatch(p.body, /쿠팡/);
+  assert.match(p.body, /중간 가격은/);
+  assert.equal(p.replies.length, 1);
+  assert.ok(within(p));
+});
+
+test('⑥ 최저가의 배신: 체크리스트 포함, 500자 이내', () => {
+  const { picks, stats } = aliOnly();
+  const p = composeBetrayal(KW, picks, stats, { now: NOW });
+  assert.match(p.body, /결제 전 체크/);
+  assert.match(p.body, /✔ 배송비/);
+  assert.ok(within(p));
+});
+
+test('② 퀴즈: 링크·대가성 문구 없음, 정답은 실제 가격', () => {
+  const { picks } = aliOnly();
+  const p = composeQuiz(KW, picks, { now: NOW });
+  assert.doesNotMatch(p.body + p.replies.join(''), /http|수수료/);
+  assert.equal(p.linked.length, 0);
+  assert.match(p.replies[0], new RegExp(`${picks.aliexpress.price.toLocaleString('ko-KR')}원`));
+});
+
+test('퀴즈 보기: 4개, 서로 다름, 양수, 정답 포함, 같은 입력이면 같은 결과', () => {
+  for (const price of [900, 7400, 18900, 123000]) {
+    const { opts, answer } = quizOptions(price, 'seed');
+    assert.equal(opts.length, 4);
+    assert.equal(new Set(opts).size, 4);
+    assert.ok(opts.every((o) => o > 0));
+    assert.equal(opts[answer], price);
+    assert.deepEqual(quizOptions(price, 'seed'), { opts, answer });
+  }
+});
+
+test('⑤ 유행템: TOP3, 쿠팡 없으면 쿠팡 줄 없음', () => {
+  const hot = ali.normalize(fx('aliexpress-hot'));
+  const p = composeTrending('휴대용 손난로', hot, {}, { now: NOW });
+  assert.match(p.body, /TOP3/);
+  assert.doesNotMatch(p.body, /쿠팡/);
+  assert.match(p.body.split('\n')[0], /알리익스프레스 어필리에이트/);
+  assert.ok(within(p));
+});
+
+test('④ 장바구니: 5만 원 넘지 않게 담는다', () => {
+  const it = (price) => ({ price, affiliateUrl: 'https://x' });
+  const b = fillBasket([['a', it(30000)], ['b', it(25000)], ['c', it(15000)], ['d', it(6000)]]);
+  assert.deepEqual(b.cart.map((c) => c.keyword), ['a', 'c']);
+  assert.equal(b.total, 45000);
+  const p = composeBasket('책상', { aliexpress: b }, { now: NOW });
+  assert.ok(within(p));
+});
+
+test('링크 댓글이 길면 여러 댓글로 나뉘고 각각 500자 이내', () => {
+  const long = 'https://s.click.aliexpress.com/e/_' + 'x'.repeat(60);
+  const cart = Array.from({ length: 12 }, (_, i) => ({ keyword: `상품${i}`, price: 1000, affiliateUrl: long }));
+  const p = composeBasket('테스트', { aliexpress: { cart, total: 12000 } }, { now: NOW });
+  assert.ok(p.replies.length >= 2);
+  assert.ok(within(p));
+});
+
+test('편성: 월=비교, 수=퀴즈, 일=휴식 (KST 기준)', () => {
+  assert.equal(kstDay(NOW), 1);
+  assert.equal(PLAN[1].format, 'compare');
+  assert.equal(PLAN[3].format, 'quiz');
+  assert.equal(PLAN[0], null);
+  assert.equal(kstDate(new Date('2026-12-06T16:00:00Z')), '2026-12-07'); // UTC 일요일 16시 = KST 월요일 1시
+});
+
+test('키워드: 안 쓴 것 먼저, 21일 안에 쓴 건 뒤로', () => {
+  const history = [
+    { at: '2026-12-01T11:00:00Z', keyword: 'a' }, // 6일 전
+    { at: '2026-11-01T11:00:00Z', keyword: 'b' }, // 36일 전
+  ];
+  assert.deepEqual(orderKeywords(['a', 'b', 'c'], history, NOW), ['c', 'b', 'a']);
+});
+
+test('같은 날 두 번 게시하지 않는다', async () => {
+  const r = await autoPost({}, { mock: true, now: NOW, history: [{ at: '2026-12-07T01:00:00Z', keyword: 'x' }] });
+  assert.match(r.skip, /이미 게시/);
+});
+
+test('쿠팡 키가 없으면 ①은 단독 글로 대체 (실제 호출 없이 확인)', async () => {
+  // 알리 키만 있는 척 + 응답은 샘플: 플랫폼 1곳이면 single 로 바뀌는지 본다
+  const env = { ALI_APP_KEY: 'k', ALI_APP_SECRET: 's', ALI_TRACKING_ID: 't' };
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ json: async () => fx('aliexpress') });
+  try {
+    const r = await buildPost('compare', KW, env, { now: NOW });
+    assert.equal(r.format, 'single');
+    assert.ok(r.notes.some((n) => /coupang: 키 없음/.test(n)));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
+  assert.ok(!coupang.enabled(env));
+});

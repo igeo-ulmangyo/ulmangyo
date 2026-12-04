@@ -29,3 +29,27 @@ export async function postText(text, env, replyTo) {
     }
   }
 }
+
+// 토큰: 단기(1시간) → 장기(60일) 교환, 장기 토큰 연장(발급 24시간 뒤부터 가능, 만료 전이어야 함)
+// https://developers.facebook.com/docs/threads/get-started/long-lived-tokens
+async function tokenCall(path, params) {
+  const res = await fetch(`https://graph.threads.net/${path}?${new URLSearchParams(params)}`);
+  const json = await res.json();
+  if (!res.ok || json.error) throw new Error(`threads ${path}: ${json.error?.message || res.status}`);
+  return { token: json.access_token, expiresInDays: Math.floor(json.expires_in / 86400) };
+}
+
+export const exchangeToken = (env) =>
+  tokenCall('access_token', { grant_type: 'th_exchange_token', client_secret: env.THREADS_APP_SECRET, access_token: env.THREADS_ACCESS_TOKEN });
+
+export const refreshToken = (env) =>
+  tokenCall('refresh_access_token', { grant_type: 'th_refresh_token', access_token: env.THREADS_ACCESS_TOKEN });
+
+// 게시하지 않고 토큰이 맞는지만 확인
+export async function whoami(env) {
+  const uid = env.THREADS_USER_ID || 'me';
+  const res = await fetch(`${API}/${uid}?${new URLSearchParams({ fields: 'id,username', access_token: env.THREADS_ACCESS_TOKEN })}`);
+  const json = await res.json();
+  if (!res.ok || json.error) throw new Error(`threads whoami: ${json.error?.message || res.status}`);
+  return json;
+}

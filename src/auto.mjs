@@ -1,0 +1,140 @@
+// 요일별 편성 → 키워드 고르기 → 데이터 모으기 → 글 만들기. 플랫폼이 부족하면 가능한 형식으로 대체한다.
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT } from './env.mjs';
+import * as aliexpress from './providers/aliexpress.mjs';
+import * as coupang from './providers/coupang.mjs';
+import { summarize, relevance } from './pick.mjs';
+import { composeCompare } from './compose.mjs';
+import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket } from './formats.mjs';
+
+// 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
+export const PROVIDERS = [coupang, aliexpress];
+const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+
+// 0=일 … 6=토 (KST)
+export const PLAN = {
+  0: null,
+  1: { format: 'compare', category: '스마트폰 액세서리' },
+  2: { format: 'betrayal', category: '자취·생활 꿀템' },
+  3: { format: 'quiz', category: '공산품' },
+  4: { format: 'compare', category: 'PC 주변기기·데스크테리어' },
+  5: { format: 'basket' },
+  6: { format: 'trending', category: 'SNS 유행템' },
+};
+
+const kst = (d) => new Date(d.getTime() + 9 * 3600 * 1000);
+export const kstDate = (d) => kst(d).toISOString().slice(0, 10);
+export const kstDay = (d) => kst(d).getUTCDay();
+const weekIndex = (d) => Math.floor((kst(d).getTime() / 86400000 + 3) / 7); // 월요일 시작 주 번호
+
+export function readHistory(file = join(ROOT, 'data', 'posted.jsonl')) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
+}
+
+// 21일 안에 안 쓴 키워드 중 가장 오래전에 쓴 것(안 쓴 것 우선). 전부 최근에 썼으면 그중 가장 오래된 것
+export function orderKeywords(list, history, now, avoidDays = 21) {
+  const last = new Map();
+  for (const h of history) if (h.keyword) last.set(h.keyword, Math.max(last.get(h.keyword) || 0, Date.parse(h.at)));
+  const cutoff = now.getTime() - avoidDays * 86400000;
+  return [...list]
+    .map((k, i) => ({ k, i, t: last.get(k) || 0 }))
+    .sort((a, b) => (a.t > cutoff) - (b.t > cutoff) || a.t - b.t || a.i - b.i)
+    .map((x) => x.k);
+}
+
+export async function gather(keyword, env, { mock = false } = {}) {
+  const picks = {};
+  const stats = {};
+  const notes = [];
+  for (const p of PROVIDERS) {
+    let items;
+    if (mock) items = p.normalize(readJson(join(ROOT, 'fixtures', `${p.id}.json`)));
+    else if (!p.enabled(env)) { notes.push(`${p.id}: 키 없음 → 건너뜀`); continue; }
+    else {
+      try { items = await p.search(keyword, env); }
+      catch (e) { notes.push(`${p.id}: 오류 → 건너뜀 (${e.message.slice(0, 200)})`); continue; }
+    }
+    // 샘플 데이터는 키워드와 상관없는 고정 상품이라 관련도 검사를 끈다
+    const s = summarize(items, keyword, mock ? { minRelevance: 0 } : undefined);
+    if (s) { picks[p.id] = s.pick; stats[p.id] = { median: s.median, count: s.count }; }
+    else notes.push(`${p.id}: '${keyword}'에 맞는 상품 없음`);
+  }
+  return { picks, stats, notes };
+}
+
+async function hotItems(keyword, env, { mock }) {
+  if (mock) return aliexpress.normalize(readJson(join(ROOT, 'fixtures', 'aliexpress-hot.json')));
+  if (!aliexpress.enabled(env)) return [];
+  return (await aliexpress.hot(keyword, env)).filter((it) => relevance(it.title, keyword) >= 0.5); // 알리가 이미 키워드로 걸렀으니 기준을 조금 낮춘다
+}
+
+// 한 키워드로 해당 형식의 글을 만든다. 데이터가 부족하면 { skip }
+export async function buildPost(format, keyword, env, { mock = false, now = new Date() } = {}) {
+  const notes = [];
+  if (format === 'trending') {
+    let hot = [];
+    try { hot = await hotItems(keyword, env, { mock }); } catch (e) { notes.push(`aliexpress 인기상품 오류: ${e.message.slice(0, 200)}`); }
+    let picks = {};
+    if (coupang.enabled(env) || mock) {
+      const g = await gather(keyword, env, { mock });
+      notes.push(...g.notes);
+      picks = g.picks;
+    }
+    if (hot.length) return { format, keyword, post: composeTrending(keyword, hot, picks, { now }), data: { hot: hot.slice(0, 3), picks }, notes };
+    notes.push('인기상품 없음 → ① 비교로 대체');
+    format = 'compare';
+  }
+
+  const { picks, stats, notes: n } = await gather(keyword, env, { mock });
+  notes.push(...n);
+  const count = Object.keys(picks).length;
+  if (!count) return { format, keyword, post: { skip: '상품을 가져온 플랫폼이 없음' }, notes };
+
+  let post;
+  if (format === 'compare') {
+    if (count >= 2) post = composeCompare(keyword, picks, { now });
+    else { format = 'single'; post = composeSingle(keyword, picks, stats, { now }); }
+  } else if (format === 'betrayal') post = composeBetrayal(keyword, picks, stats, { now });
+  else if (format === 'quiz') post = composeQuiz(keyword, picks, { now });
+  else if (format === 'single') post = composeSingle(keyword, picks, stats, { now });
+  else throw new Error(`알 수 없는 형식: ${format}`);
+  return { format, keyword, post, data: { picks, stats }, notes };
+}
+
+export async function buildBasket(theme, env, { mock = false, now = new Date() } = {}) {
+  const notes = [];
+  const byPlatform = {};
+  for (const kw of theme.keywords) {
+    const g = await gather(kw, env, { mock });
+    notes.push(...g.notes);
+    for (const [p, it] of Object.entries(g.picks)) (byPlatform[p] ||= []).push([kw, it]);
+  }
+  const baskets = Object.fromEntries(Object.entries(byPlatform).map(([p, list]) => [p, fillBasket(list)]));
+  return { format: 'basket', keyword: theme.name, post: composeBasket(theme.name, baskets, { now }), data: { baskets }, notes };
+}
+
+// 오늘 올릴 글 하나. 이미 오늘 올렸거나 일요일이면 { skip }
+export async function autoPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
+  const today = kstDate(now);
+  if (history.some((h) => kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 이미 게시함` };
+  const plan = PLAN[kstDay(now)];
+  if (!plan) return { skip: '일요일 휴식' };
+
+  if (plan.format === 'basket') {
+    const { themes } = readJson(join(ROOT, 'config', 'baskets.json'));
+    const theme = themes[weekIndex(now) % themes.length];
+    return buildBasket(theme, env, { mock, now });
+  }
+
+  const keywords = readJson(join(ROOT, 'config', 'keywords.json'))[plan.category];
+  const tried = [];
+  // 상품을 못 찾으면 다음 키워드로 (최대 3번)
+  for (const kw of orderKeywords(keywords, history, now).slice(0, 3)) {
+    const r = await buildPost(plan.format, kw, env, { mock, now });
+    if (!r.post.skip) return { ...r, notes: [...tried, ...r.notes] };
+    tried.push(...r.notes, `'${kw}': ${r.post.skip} → 다음 키워드`);
+  }
+  return { skip: '쓸 수 있는 키워드 없음', notes: tried };
+}

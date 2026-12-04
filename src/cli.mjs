@@ -1,69 +1,103 @@
 #!/usr/bin/env node
 // 사용법:
-//   node src/cli.mjs preview "맥세이프 차량 거치대" [--mock]
-//   node src/cli.mjs post    "맥세이프 차량 거치대" [--publish]
-// post 는 --publish 가 없으면 미리보기만 한다. --mock(샘플 데이터)은 게시할 수 없다.
-import { readFileSync, appendFileSync, mkdirSync } from 'node:fs';
+//   node src/cli.mjs auto [--mock] [--publish] [--date 2026-12-07]   오늘(또는 그 날짜) 요일 편성대로 1개
+//   node src/cli.mjs preview "<키워드>" [--format compare|single|betrayal|quiz|trending] [--mock]
+//   node src/cli.mjs preview "<테마 이름>" --format basket [--mock]   (config/baskets.json 의 테마)
+//   node src/cli.mjs post    "<키워드>" [--format …] [--publish]
+//   node src/cli.mjs token check|exchange|refresh [--update-env | --stdout]
+// --publish 가 없으면 미리보기만 한다. --mock(샘플 데이터)은 게시할 수 없다.
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadEnv } from './env.mjs';
-import * as aliexpress from './providers/aliexpress.mjs';
-import * as coupang from './providers/coupang.mjs';
-import { pickCheapest } from './pick.mjs';
-import { composeCompare } from './compose.mjs';
+import { autoPost, buildPost, buildBasket, readHistory } from './auto.mjs';
 import * as threads from './threads.mjs';
 
-// 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 가격 비교에서 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
-const PROVIDERS = [coupang, aliexpress];
-const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket'];
+const flagValue = (flags, name) => {
+  const i = flags.indexOf(name);
+  return i >= 0 ? flags[i + 1] : undefined;
+};
 
-export async function gather(keyword, env, { mock = false } = {}) {
-  const picks = {};
-  const notes = [];
-  for (const p of PROVIDERS) {
-    let items;
-    if (mock) items = p.normalize(readJson(join(ROOT, 'fixtures', `${p.id}.json`)));
-    else if (!p.enabled(env)) { notes.push(`${p.id}: 키 없음 → 건너뜀`); continue; }
-    else {
-      try { items = await p.search(keyword, env); }
-      catch (e) { notes.push(`${p.id}: 오류 → 건너뜀 (${e.message.slice(0, 200)})`); continue; }
-    }
-    const pick = pickCheapest(items, keyword);
-    if (pick) picks[p.id] = pick;
-    else notes.push(`${p.id}: 키워드에 맞는 상품 없음`);
+function show(r, mock) {
+  (r.notes || []).forEach((n) => console.error(`· ${n}`));
+  if (r.skip || r.post?.skip) { console.error(`· 건너뜀: ${r.skip || r.post.skip}`); return false; }
+  if (mock) console.log('==================== [샘플 데이터 — 실제 가격 아님, 게시 불가] ====================');
+  console.log(`[${r.format}] ${r.keyword}`);
+  console.log('---------- 본문 ----------\n' + r.post.body);
+  r.post.replies.forEach((t, i) => console.log(`---------- 댓글 ${i + 1} ----------\n${t}`));
+  return true;
+}
+
+async function publish(r, mock) {
+  if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
+  if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
+  const postId = await threads.postText(r.post.body, process.env);
+  // 댓글은 줄줄이 답글로 (첫 댓글은 본문에, 다음 댓글은 앞 댓글에)
+  const replyIds = [];
+  for (const text of r.post.replies) replyIds.push(await threads.postText(text, process.env, replyIds.at(-1) || postId));
+  mkdirSync(join(ROOT, 'data'), { recursive: true });
+  const rec = { at: new Date().toISOString(), format: r.format, keyword: r.keyword, postId, replyIds, data: r.data };
+  appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify(rec) + '\n');
+  console.log(`\n✅ 게시 완료: ${postId}${replyIds.length ? ` (댓글 ${replyIds.length}개)` : ''}`);
+}
+
+function updateEnvToken(token) {
+  const file = join(ROOT, '.env');
+  const src = readFileSync(file, 'utf8');
+  const next = /^THREADS_ACCESS_TOKEN=.*$/m.test(src)
+    ? src.replace(/^THREADS_ACCESS_TOKEN=.*$/m, `THREADS_ACCESS_TOKEN=${token}`)
+    : `${src.trimEnd()}\nTHREADS_ACCESS_TOKEN=${token}\n`;
+  writeFileSync(file, next);
+}
+
+async function token(sub, flags) {
+  if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
+  if (sub === 'check') {
+    const me = await threads.whoami(process.env);
+    console.log(`✅ 토큰 정상: @${me.username} (id ${me.id})`);
+    return;
   }
-  return { picks, notes };
+  if (sub === 'exchange' && !process.env.THREADS_APP_SECRET) throw new Error('THREADS_APP_SECRET 이 없습니다');
+  const fn = { exchange: threads.exchangeToken, refresh: threads.refreshToken }[sub];
+  if (!fn) throw new Error('token check|exchange|refresh');
+  const { token: t, expiresInDays } = await fn(process.env);
+  // 토큰 값은 화면에 찍지 않는다. --stdout 은 파이프(gh secret set)용
+  if (flags.includes('--stdout')) process.stdout.write(t);
+  else if (flags.includes('--update-env')) { updateEnvToken(t); console.log(`✅ 새 토큰을 .env 에 저장 (${expiresInDays}일 유효)`); }
+  else console.log(`✅ 새 토큰 발급됨 (${expiresInDays}일 유효). 저장하려면 --update-env`);
 }
 
 async function main() {
-  const [cmd, keyword, ...flags] = process.argv.slice(2);
-  if (!['preview', 'post'].includes(cmd) || !keyword) {
-    console.error('사용법: node src/cli.mjs <preview|post> "<키워드>" [--mock] [--publish]');
-    process.exit(2);
-  }
+  const [cmd, arg, ...rest] = process.argv.slice(2);
+  const flags = cmd === 'auto' ? [arg, ...rest].filter(Boolean) : rest;
   const mock = flags.includes('--mock');
-  const publish = cmd === 'post' && flags.includes('--publish');
   loadEnv();
 
-  const { picks, notes } = await gather(keyword, process.env, { mock });
-  notes.forEach((n) => console.error(`· ${n}`));
-  const post = composeCompare(keyword, picks);
-  if (post.skip) { console.error(`· ${post.skip}`); process.exit(1); }
+  if (cmd === 'token') return token(arg, rest);
 
-  if (mock) console.log('==================== [샘플 데이터 — 실제 가격 아님, 게시 불가] ====================');
-  console.log('---------- 본문 ----------\n' + post.body);
-  if (post.reply) console.log('---------- 댓글 ----------\n' + post.reply);
-  console.log('\n· 고른 상품:');
-  for (const [k, v] of Object.entries(picks)) console.log(`  ${k}: ${v.title} (${v.price.toLocaleString()}원)`);
+  let r;
+  if (cmd === 'auto') {
+    const date = flagValue(flags, '--date');
+    // --date 는 그날 20시(KST)로 가정해 편성 확인용
+    const now = date ? new Date(`${date}T20:00:00+09:00`) : new Date();
+    r = await autoPost(process.env, { mock, now, history: date ? readHistory().filter((h) => !h.at.startsWith(date)) : readHistory() });
+  } else if (['preview', 'post'].includes(cmd) && arg) {
+    const format = flagValue(flags, '--format') || 'compare';
+    if (!FORMATS.includes(format)) throw new Error(`--format 은 ${FORMATS.join('|')}`);
+    if (format === 'basket') {
+      const { themes } = JSON.parse(readFileSync(join(ROOT, 'config', 'baskets.json'), 'utf8'));
+      const theme = themes.find((t) => t.name === arg);
+      if (!theme) throw new Error(`테마 없음. 가능한 테마: ${themes.map((t) => t.name).join(', ')}`);
+      r = await buildBasket(theme, process.env, { mock });
+    } else r = await buildPost(format, arg, process.env, { mock });
+  } else {
+    console.error('사용법: node src/cli.mjs auto [--publish] | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | token check|exchange|refresh');
+    process.exit(2);
+  }
 
-  if (!publish) return;
-  if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
-  if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
-  const postId = await threads.postText(post.body, process.env);
-  const replyId = post.reply ? await threads.postText(post.reply, process.env, postId) : null;
-  mkdirSync(join(ROOT, 'data'), { recursive: true });
-  appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify({ at: new Date().toISOString(), format: 'compare', keyword, postId, replyId, picks }) + '\n');
-  console.log(`\n✅ 게시 완료: ${postId}${replyId ? ` (댓글 ${replyId})` : ''}`);
+  if (!show(r, mock)) process.exit(cmd === 'auto' ? 0 : 1); // 자동 실행에서 "건너뜀"은 정상 종료
+  if (flags.includes('--publish') && cmd !== 'preview') await publish(r, mock);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

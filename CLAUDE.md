@@ -39,7 +39,7 @@
 - `src/threads.mjs` — 텍스트 게시(컨테이너 → publish, 댓글은 reply_to_id 로 줄줄이), 토큰 교환·연장·확인
 - `src/cli.mjs` — `auto [--date]`, `preview|post "<키워드>" --format …`, `token check|exchange|refresh`. 게시 기록 `data/posted.jsonl`(git 에 저장 — Actions 가 이어서 씀)
 - `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
-- `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. 음성은 Gemini TTS(부산 자갈치 아지매 말투 지시, 목소리 Gacrux·대안 Laomedeia) → 실패 시 영상 전체를 Cloud TTS(Chirp3 HD) 로, 키 둘 다 없으면 무음
+- `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. 음성은 Gemini TTS(부산 자갈치 아지매 말투 지시, 목소리 Gacrux·대안 Laomedeia) → 실패 시 영상 전체를 Cloud TTS(Chirp3 HD) 로, 키 둘 다 없으면 무음. 내레이션의 가격은 한글로 풀어 읽힘(`readNum`, '7,400원'을 쉼표에서 끊어 읽는 문제). 캐릭터 **호멍이**(지인 소유 AI 이모티콘, 허락 전) 그림은 `assets/homeong/`(git 제외)에 있고, `MASCOT_DIR` 지정 시에만 장면별 표정(`mood`)으로 나옴 → Actions 에선 꺼져 있음
 - `src/upload/{youtube,instagram,tiktok}.mjs` — 플랫폼별 업로드, 하나 실패해도 나머지 진행. YouTube 는 유료 PPL 표시, TikTok 은 공개일 때 브랜디드 콘텐츠 표시
 - `src/links.mjs` — 최근 14개 제휴 글 링크 페이지 (퀴즈 제외, rel=sponsored)
 - `.github/workflows/daily.yml` 매일 20시 KST (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)

@@ -16,6 +16,20 @@ const COLORS = { bg: '0x0f172a', main: 'white', sub: '0xfacc15', dim: '0x94a3b8'
 
 const ffmpegBin = (env) => env.FFMPEG_PATH || 'ffmpeg';
 
+// 캐릭터(호멍이): MASCOT_DIR 에 표정 그림이 있을 때만 오른쪽 아래에 통통 튀며 나온다.
+// 그림은 지인 소유라 git 에 없음(assets/homeong, .gitignore) → Actions 에선 자동으로 빠짐
+const MOODS = {
+  idea: '전구_아이디어', stop: '잠깐만', wow: '깜짝_느낌표', cool: '선글라스_엄지척', strict: '화남_팔짱',
+  quiz: '갸웃_물음표', think: '음_고민', yay: '감동_별눈', love: '반함_하트눈', box: '택배왔다멍',
+  happy: '신남_양손번쩍', bye: '인사_손흔들기',
+};
+const MASCOT = 300; // 상품 사진이 있는 장면: 오른쪽 아래 구석
+function mascotFile(env, mood) {
+  if (!env.MASCOT_DIR || !MOODS[mood]) return null;
+  const f = join(env.MASCOT_DIR, `${MOODS[mood]}.png`);
+  return existsSync(f) ? f : null;
+}
+
 function ff(env, args, cwd) {
   const r = spawnSync(ffmpegBin(env), ['-y', '-hide_banner', '-loglevel', 'error', ...args], { cwd, encoding: 'utf8' });
   if (r.error) throw new Error(`ffmpeg 실행 실패 (${r.error.message}). FFMPEG_PATH 확인`);
@@ -56,6 +70,20 @@ async function download(url, file) {
 const IMG_Y = 560;
 const imgSize = (scene) => ((scene.sub || []).length > 3 ? 620 : 860);
 
+const sizes = (scene) => {
+  const main = scene.lines.map(clean).filter(Boolean);
+  const sub = (scene.sub || []).map(clean).filter(Boolean);
+  return { main, sub, mainSize: main.length > 3 ? 78 : 100, subSize: sub.length > 4 ? 46 : 56 };
+};
+const textBlockH = (nMain, nSub, mainSize, subSize) => nMain * (mainSize + 22) + (nSub ? 60 : 0) + nSub * (subSize + 18);
+
+// 사진 없는 장면의 캐릭터 자리: 가운데 글 덩어리 아래, 하단 기준 시각(H-150) 위로 들어가게 크기를 줄인다
+function mascotSpot(scene) {
+  const { main, sub, mainSize, subSize } = sizes(scene);
+  const top = Math.round((H + textBlockH(main.length, sub.length, mainSize, subSize)) / 2) + 50;
+  return { top, size: Math.max(240, Math.min(480, H - 190 - top)) };
+}
+
 // 한 장면의 drawtext 필터들
 function textFilters(scene, i, { hasImage, banner, footer, dir }) {
   const fs = [];
@@ -76,7 +104,7 @@ function textFilters(scene, i, { hasImage, banner, footer, dir }) {
     const top = IMG_Y + imgSize(scene) + 70;
     sub.forEach((l, k) => draw(l, subSize, COLORS.sub, top + k * (subSize + 18)));
   } else {
-    const blockH = main.length * (mainSize + 22) + (sub.length ? 60 : 0) + sub.length * (subSize + 18);
+    const blockH = textBlockH(main.length, sub.length, mainSize, subSize);
     let y = Math.round((H - blockH) / 2);
     main.forEach((l) => { draw(l, mainSize, COLORS.main, y); y += mainSize + 22; });
     y += sub.length ? 60 : 0;
@@ -106,18 +134,34 @@ export async function render(script, outDir, env, { footer } = {}) {
       writeFileSync(join(outDir, audio), voices.get(scene));
     }
     const img = scene.image && (await download(scene.image, join(outDir, `img${i}`))) ? `img${i}` : null;
+    const mFile = mascotFile(env, scene.mood);
+    const mascot = mFile ? `m${i}.png` : null;
+    if (mFile) copyFileSync(mFile, join(outDir, mascot));
     const spoken = audio ? duration(env, audio, outDir) + 0.4 : 0;
     const dur = Math.max(scene.min || 2.5, spoken, audio ? 0 : [...(scene.say || '')].length / 7).toFixed(2);
 
     const inputs = ['-f', 'lavfi', '-i', `color=c=${COLORS.bg}:s=${W}x${H}:r=30:d=${dur}`];
     if (img) inputs.push('-i', img);
+    if (mascot) inputs.push('-i', mascot);
     inputs.push(...(audio ? ['-i', audio] : ['-f', 'lavfi', '-t', dur, '-i', 'anullsrc=r=44100:cl=stereo']));
-    const audioIdx = img ? 2 : 1;
+    const audioIdx = 1 + (img ? 1 : 0) + (mascot ? 1 : 0);
 
     const texts = textFilters(scene, i, { hasImage: Boolean(img), banner, footer, dir: outDir }).join(',');
-    const graph = img
-      ? `[1:v]scale=${imgSize(scene)}:${imgSize(scene)}:force_original_aspect_ratio=decrease[im];[0:v][im]overlay=(W-w)/2:${IMG_Y}[bg];[bg]${texts}[v]`
-      : `[0:v]${texts}[v]`;
+    const parts = [];
+    let bg = '0:v';
+    if (img) {
+      parts.push(`[1:v]scale=${imgSize(scene)}:${imgSize(scene)}:force_original_aspect_ratio=decrease[im];[${bg}][im]overlay=(W-w)/2:${IMG_Y}[bg]`);
+      bg = 'bg';
+    }
+    if (mascot) { // 위아래로 살짝 통통. 사진 있으면 오른쪽 아래 구석, 없으면 글 아래 가운데 크게
+      const bounce = '+14*sin(2*PI*t*1.4)';
+      const spot = img ? null : mascotSpot(scene);
+      const pos = img ? `x=W-w-20:y=H-h-200${bounce}` : `x=(W-w)/2:y=${spot.top}${bounce}`;
+      parts.push(`[${img ? 2 : 1}:v]scale=${img ? MASCOT : spot.size}:-1[ms];[${bg}][ms]overlay=${pos}:eval=frame[mb]`);
+      bg = 'mb';
+    }
+    parts.push(`[${bg}]${texts}[v]`);
+    const graph = parts.join(';');
     const seg = `s${i}.mp4`;
     ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', `${audioIdx}:a`,
       '-t', dur, '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',

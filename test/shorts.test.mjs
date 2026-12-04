@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { autoPost, saleOn } from '../src/auto.mjs';
-import { buildScript } from '../src/video/script.mjs';
+import { buildScript, readNum } from '../src/video/script.mjs';
 import { clean } from '../src/video/render.mjs';
 import { renderPage, linksOf } from '../src/links.mjs';
 
@@ -64,4 +64,14 @@ test('링크 페이지: 대가성 문구, 링크는 sponsored, 퀴즈는 빠짐,
   assert.doesNotMatch(html, /실리콘 냄비받침/); // 퀴즈(링크 없음)
   assert.match(html, /&lt;b&gt;x&lt;\/b&gt;/);
   assert.equal(linksOf(h[1]).length, 0);
+});
+
+test('내레이션 숫자는 한글로 읽는다 (쉼표에서 끊어 읽지 않게)', () => {
+  assert.equal(readNum(7400), '칠천사백');
+  assert.equal(readNum(18900), '만 팔천구백');
+  assert.equal(readNum(10000), '만');
+  assert.equal(readNum(110000), '십일만');
+  assert.equal(readNum(1234567), '백이십삼만 사천오백육십칠');
+  assert.equal(readNum(101), '백일');
+  assert.equal(readNum(100000000), '일억');
 });

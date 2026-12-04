@@ -1,0 +1,7 @@
+{
+  "_note": "샘플 데이터 — 형식 확인용, 실제 가격 아님",
+  "aliexpress_affiliate_product_query_response": { "resp_result": { "result": { "products": { "product": [
+    { "product_title": "MagSafe 자석 차량 거치대 송풍구 360도 회전", "target_sale_price": "7400.00", "product_main_image_url": "", "product_detail_url": "https://www.aliexpress.com/item/sample1.html", "promotion_link": "https://s.click.aliexpress.com/e/_SAMPLE1", "lastest_volume": 1100 },
+    { "product_title": "맥세이프 차량용 무선 충전 거치대", "target_sale_price": "12800.00", "product_main_image_url": "", "product_detail_url": "https://www.aliexpress.com/item/sample2.html", "promotion_link": "https://s.click.aliexpress.com/e/_SAMPLE2", "lastest_volume": 430 }
+  ] } } } }
+}

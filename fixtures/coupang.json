@@ -1,0 +1,8 @@
+{
+  "_note": "샘플 데이터 — 형식 확인용, 실제 가격 아님",
+  "rCode": "0",
+  "data": { "productData": [
+    { "productId": 1, "productName": "맥세이프 차량용 거치대 송풍구형", "productPrice": 18900, "productImage": "", "productUrl": "https://link.coupang.com/a/SAMPLE1", "isRocket": true, "isFreeShipping": true },
+    { "productId": 2, "productName": "맥세이프 차량 거치대 대시보드형 고정", "productPrice": 24500, "productImage": "", "productUrl": "https://link.coupang.com/a/SAMPLE2", "isRocket": false, "isFreeShipping": true }
+  ] }
+}

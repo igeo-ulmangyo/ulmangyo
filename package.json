@@ -1,0 +1,13 @@
+{
+  "name": "price-compare",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "알리·쿠팡·네이버 가격 비교 글을 만들어 쓰레드에 올린다",
+  "scripts": {
+    "preview": "node src/cli.mjs preview",
+    "post": "node src/cli.mjs post",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "engines": { "node": ">=20" }
+}

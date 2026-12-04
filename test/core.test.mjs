@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as naver from '../src/providers/naver.mjs';
+import * as ali from '../src/providers/aliexpress.mjs';
+import * as coupang from '../src/providers/coupang.mjs';
+import { pickCheapest, relevance } from '../src/pick.mjs';
+import { composeCompare, disclosure, THREADS_LIMIT } from '../src/compose.mjs';
+
+const fx = (n) => JSON.parse(readFileSync(new URL(`../fixtures/${n}.json`, import.meta.url)));
+const KW = '맥세이프 차량 거치대';
+const picks = () => ({
+  coupang: pickCheapest(coupang.normalize(fx('coupang')), KW),
+  aliexpress: pickCheapest(ali.normalize(fx('aliexpress')), KW),
+  naver: pickCheapest(naver.normalize(fx('naver')), KW),
+});
+const NOW = new Date('2026-12-04T06:00:00Z');
+
+test('부품 미끼 상품(1,200원)은 최저가에서 빠진다', () => {
+  assert.equal(picks().naver.price, 15500);
+});
+
+test('영문 동의어(MagSafe)도 관련 상품으로 본다', () => {
+  assert.ok(relevance('MagSafe 자석 차량 거치대', KW) >= 0.99);
+});
+
+test('A 모드: 대가성 문구가 첫 줄, 네이버는 문구·댓글에 없다', () => {
+  const p = composeCompare(KW, picks(), { now: NOW });
+  const first = p.body.split('\n')[0];
+  assert.match(first, /^이 포스팅은 쿠팡 파트너스, 알리익스프레스 어필리에이트 활동/);
+  assert.doesNotMatch(first, /네이버/);
+  assert.doesNotMatch(p.reply, /네이버/);
+  assert.match(p.body, /12\/4 15시 기준/);
+  assert.match(p.body, /급하면 쿠팡\(로켓배송\), 기다릴 수 있으면 알리가 61% 저렴/);
+});
+
+test('B 모드: 네이버 링크가 있으면 문구·댓글에 자동 추가', () => {
+  const pk = picks();
+  pk.naver.affiliateUrl = 'https://naver.me/sample';
+  const p = composeCompare(KW, pk, { now: NOW });
+  assert.match(p.body.split('\n')[0], /네이버 쇼핑 커넥트/);
+  assert.match(p.reply, /naver\.me\/sample/);
+});
+
+test('제휴 링크가 하나도 없으면 문구·댓글 없음', () => {
+  const pk = picks();
+  for (const k of Object.keys(pk)) pk[k].affiliateUrl = null;
+  const p = composeCompare(KW, pk, { now: NOW });
+  assert.equal(p.reply, null);
+  assert.doesNotMatch(p.body, /수수료/);
+});
+
+test('플랫폼이 1곳뿐이면 글을 만들지 않는다', () => {
+  assert.ok(composeCompare(KW, { naver: picks().naver }).skip);
+});
+
+test('본문·댓글은 Threads 500자 이내', () => {
+  const p = composeCompare(KW, picks(), { now: NOW });
+  assert.ok([...p.body].length <= THREADS_LIMIT && [...p.reply].length <= THREADS_LIMIT);
+});
+
+test('disclosure 순서는 쿠팡·알리·네이버', () => {
+  assert.match(disclosure(['naver', 'coupang']), /쿠팡 파트너스, 네이버 쇼핑 커넥트/);
+});
+
+test('알리 서명: 대문자 hex 64자, 결정적', () => {
+  const s = ali.sign({ b: '2', a: '1' }, 'secret');
+  assert.match(s, /^[0-9A-F]{64}$/);
+  assert.equal(s, ali.sign({ a: '1', b: '2' }, 'secret'));
+});
+
+test('쿠팡 signed-date 형식 yyMMddTHHmmssZ', () => {
+  const h = coupang.authHeader('GET', '/p', 'q=1', 'AK', 'SK', NOW);
+  assert.match(h, /^CEA algorithm=HmacSHA256, access-key=AK, signed-date=261204T060000Z, signature=[0-9a-f]{64}$/);
+});

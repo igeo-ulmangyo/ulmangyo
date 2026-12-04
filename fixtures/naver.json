@@ -1,0 +1,9 @@
+{
+  "_note": "샘플 데이터 — 형식 확인용, 실제 가격 아님",
+  "items": [
+    { "title": "<b>맥세이프</b> <b>차량</b>용 <b>거치대</b> 송풍구 자석 360도", "link": "https://search.shopping.naver.com/sample/1", "image": "", "lprice": "15500", "mallName": "샘플스토어A", "productType": "1" },
+    { "title": "<b>맥세이프</b> 자석 <b>차량</b> 대시보드 <b>거치대</b>", "link": "https://search.shopping.naver.com/sample/2", "image": "", "lprice": "21900", "mallName": "샘플스토어B", "productType": "1" },
+    { "title": "<b>맥세이프</b> 교체용 자석 링 스티커", "link": "https://search.shopping.naver.com/sample/3", "image": "", "lprice": "1200", "mallName": "샘플스토어C", "productType": "1" },
+    { "title": "<b>차량</b>용 <b>맥세이프</b> 무선충전 <b>거치대</b> 15W", "link": "https://search.shopping.naver.com/sample/4", "image": "", "lprice": "32000", "mallName": "샘플스토어D", "productType": "1" }
+  ]
+}

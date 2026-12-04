@@ -87,14 +87,18 @@ export async function render(script, outDir, env, { footer } = {}) {
   mkdirSync(outDir, { recursive: true });
   copyFileSync(findFont(env), join(outDir, 'font'));
   const banner = script.linked ? '광고 · 제휴 링크로 수수료를 받습니다' : null;
-  const voice = tts.enabled(env);
   const list = [];
+
+  // 내레이션은 영상 전체를 한 번에 (한 영상 안에서 목소리가 섞이지 않게)
+  const spokenScenes = tts.enabled(env) ? script.scenes.filter((s) => s.say) : [];
+  const voices = new Map();
+  (await tts.synthesizeAll(spokenScenes.map((s) => s.say), env)).forEach((buf, k) => voices.set(spokenScenes[k], buf));
 
   for (const [i, scene] of script.scenes.entries()) {
     let audio = null;
-    if (voice && scene.say) {
-      audio = `a${i}.mp3`;
-      writeFileSync(join(outDir, audio), await tts.synthesize(scene.say, env));
+    if (voices.has(scene)) {
+      audio = `a${i}.wav`;
+      writeFileSync(join(outDir, audio), voices.get(scene));
     }
     const img = scene.image && (await download(scene.image, join(outDir, `img${i}`))) ? `img${i}` : null;
     const spoken = audio ? duration(env, audio, outDir) + 0.4 : 0;

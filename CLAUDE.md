@@ -39,7 +39,7 @@
 - `src/threads.mjs` — 텍스트 게시(컨테이너 → publish, 댓글은 reply_to_id 로 줄줄이), 토큰 교환·연장·확인
 - `src/cli.mjs` — `auto [--date]`, `preview|post "<키워드>" --format …`, `token check|exchange|refresh`. 게시 기록 `data/posted.jsonl`(git 에 저장 — Actions 가 이어서 씀)
 - `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
-- `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. TTS 키 없으면 무음
+- `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. 음성은 Gemini TTS(부산 자갈치 아지매 말투 지시, 목소리 Gacrux·대안 Laomedeia) → 실패 시 영상 전체를 Cloud TTS(Chirp3 HD) 로, 키 둘 다 없으면 무음
 - `src/upload/{youtube,instagram,tiktok}.mjs` — 플랫폼별 업로드, 하나 실패해도 나머지 진행. YouTube 는 유료 PPL 표시, TikTok 은 공개일 때 브랜디드 콘텐츠 표시
 - `src/links.mjs` — 최근 14개 제휴 글 링크 페이지 (퀴즈 제외, rel=sponsored)
 - `.github/workflows/daily.yml` 매일 20시 KST (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
@@ -66,7 +66,7 @@
 4. ✅ 12/4 쿠팡 파트너스 가입 (개인, 채널 5개 등록: Threads·YouTube·Instagram·TikTok·링크 페이지). ⏳ 최종 승인은 실적 + 파트너스 링크 게시 스크린샷(마이페이지) 필요 → 그 뒤 API 키
 5. (12/4 두 번 시도, 둘 다 막힘 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
 6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
-7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 체험판 끝나기 전 유료 전환 시 예산 알림 설정할 것. 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
+7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 12/4 AI Studio 에서 Gemini 키 만들다 결제 계정이 **유료로 전환됨**(크레딧 ₩403,070 은 2027-03-05 까지 유지, 초과분은 카드 청구) → 같은 날 예산 알림 월 ₩5,000(50/90/100% 메일) 설정. 결제된 프로젝트의 Gemini API 는 선불 충전이 필요해, 결제 없는 **Default Gemini Project** 에 무료 키(`FREE_GEMINI_API_KEY`)를 따로 만듦 (무료 등급 하루 10회, 17시 KST 초기화). ⏳ GitHub 시크릿에도 `FREE_GEMINI_API_KEY` 등록 필요 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
 8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기
 9. (자동 실행) ✅ GitHub 부계정 **igeo-ulmangyo**, 공개 저장소 `igeo-ulmangyo/ulmangyo`, Pages = main /docs → https://igeo-ulmangyo.github.io/ulmangyo/ (링크 페이지, privacy.html). 커밋 작성자는 부계정 noreply (본계정 노출 금지). ⏳ 시크릿 등록, 변수 `AUTO_PUBLISH=true`, `GH_PAT`
 키는 `.env.example` 를 `.env` 로 복사해 채운다 (`.env` 는 git 제외)

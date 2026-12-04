@@ -8,6 +8,7 @@
 //   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
 //   node src/cli.mjs token check|exchange|refresh|ig-refresh [--update-env | --stdout]
 //   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
+//   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
 // --publish 가 없으면 미리보기만 한다. --mock(샘플 데이터)은 게시할 수 없다.
 // 게시 순서: Threads → 쇼츠 렌더 → 키가 있는 플랫폼(YouTube·Instagram·TikTok)에 업로드 → 기록 → 링크 페이지 갱신
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -140,6 +141,22 @@ async function main() {
     console.log('✅ YT_REFRESH_TOKEN 을 .env 에 저장했습니다');
     return;
   }
+  if (cmd === 'auth' && arg === 'tiktok') {
+    const env = process.env;
+    if (!env.TIKTOK_CLIENT_KEY || !env.TIKTOK_CLIENT_SECRET) throw new Error('TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET 이 없습니다');
+    const state = Math.random().toString(36).slice(2, 10);
+    console.log(`아래 주소를 브라우저에서 열고 영상을 올릴 TikTok 계정으로 로그인·허용하세요:
+${tiktok.authUrl(env, state)}
+`);
+    const { createInterface } = await import('node:readline/promises');
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const code = await rl.question('완료 페이지에 나온 코드를 붙여 넣으세요: ');
+    rl.close();
+    const t = await tiktok.exchangeCode(code, env);
+    setEnv('TIKTOK_REFRESH_TOKEN', t.refresh);
+    console.log(`✅ TIKTOK_REFRESH_TOKEN 을 .env 에 저장했습니다 (권한: ${t.scope})`);
+    return;
+  }
   if (cmd === 'links') { console.log(`✅ ${writePage(readHistory(), { handle: process.env.THREADS_HANDLE })}`); return; }
 
   let r;
@@ -158,7 +175,7 @@ async function main() {
       r = await buildBasket(theme, process.env, { mock });
     } else r = await buildPost(format, arg, process.env, { mock });
   } else {
-    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | links | token … | auth youtube');
+    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | links | token … | auth youtube|tiktok');
     process.exit(2);
   }
 

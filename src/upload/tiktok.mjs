@@ -62,3 +62,30 @@ export async function upload(file, meta, env) {
   if (!put.ok) throw new Error(`tiktok upload: ${put.status}`);
   return { id: init.publish_id, privacy, newRefreshToken: refresh && refresh !== env.TIKTOK_REFRESH_TOKEN ? refresh : null };
 }
+
+// 최초 1회: 로그인 → refresh token. TikTok 은 https 리디렉션만 허용해서 GitHub Pages 의 콜백 페이지가 코드를 보여 주고,
+// 사용자가 그 코드를 터미널에 붙여 넣는다. (개발자 포털 Login Kit 의 Redirect URI 에 같은 주소를 등록)
+export const REDIRECT = 'https://igeo-ulmangyo.github.io/ulmangyo/tiktok-callback.html';
+const SCOPES = 'user.info.basic,video.publish,video.upload';
+
+export function authUrl(env, state) {
+  return 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
+    client_key: env.TIKTOK_CLIENT_KEY, scope: SCOPES, response_type: 'code',
+    redirect_uri: env.TIKTOK_REDIRECT_URI || REDIRECT, state,
+  });
+}
+
+export async function exchangeCode(code, env) {
+  const res = await fetch(`${API}/oauth/token/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_key: env.TIKTOK_CLIENT_KEY, client_secret: env.TIKTOK_CLIENT_SECRET,
+      code: decodeURIComponent(code.trim()), grant_type: 'authorization_code',
+      redirect_uri: env.TIKTOK_REDIRECT_URI || REDIRECT,
+    }),
+  });
+  const json = await res.json();
+  if (!json.refresh_token) throw new Error(`tiktok auth: ${json.error_description || json.error || res.status}`);
+  return { refresh: json.refresh_token, scope: json.scope, openId: json.open_id };
+}

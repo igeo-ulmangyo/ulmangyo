@@ -52,6 +52,10 @@ async function download(url, file) {
   } catch { return false; }
 }
 
+// 아래 글줄이 많으면(장바구니 5개+합계) 사진을 줄여 하단 기준 시각 문구와 겹치지 않게
+const IMG_Y = 560;
+const imgSize = (scene) => ((scene.sub || []).length > 3 ? 620 : 860);
+
 // 한 장면의 drawtext 필터들
 function textFilters(scene, i, { hasImage, banner, footer, dir }) {
   const fs = [];
@@ -69,7 +73,8 @@ function textFilters(scene, i, { hasImage, banner, footer, dir }) {
   const subSize = sub.length > 4 ? 46 : 56;
   if (hasImage) {
     main.forEach((l, k) => draw(l, mainSize, COLORS.main, 250 + k * (mainSize + 22)));
-    sub.forEach((l, k) => draw(l, subSize, COLORS.sub, 1500 + k * (subSize + 18)));
+    const top = IMG_Y + imgSize(scene) + 70;
+    sub.forEach((l, k) => draw(l, subSize, COLORS.sub, top + k * (subSize + 18)));
   } else {
     const blockH = main.length * (mainSize + 22) + (sub.length ? 60 : 0) + sub.length * (subSize + 18);
     let y = Math.round((H - blockH) / 2);
@@ -111,7 +116,7 @@ export async function render(script, outDir, env, { footer } = {}) {
 
     const texts = textFilters(scene, i, { hasImage: Boolean(img), banner, footer, dir: outDir }).join(',');
     const graph = img
-      ? `[1:v]scale=860:860:force_original_aspect_ratio=decrease[im];[0:v][im]overlay=(W-w)/2:560[bg];[bg]${texts}[v]`
+      ? `[1:v]scale=${imgSize(scene)}:${imgSize(scene)}:force_original_aspect_ratio=decrease[im];[0:v][im]overlay=(W-w)/2:${IMG_Y}[bg];[bg]${texts}[v]`
       : `[0:v]${texts}[v]`;
     const seg = `s${i}.mp4`;
     ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', `${audioIdx}:a`,

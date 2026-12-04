@@ -9,7 +9,7 @@ export const THREADS_LIMIT = 500;
 
 export const won = (n) => n.toLocaleString('ko-KR') + '원';
 // 받침 유무로 이/가
-const ga = (word) => {
+export const ga = (word) => {
   const c = word.charCodeAt(word.length - 1);
   return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '이' : '가';
 };
@@ -25,7 +25,8 @@ export function disclosure(platforms) {
   return `이 포스팅은 ${names.join(', ')} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.`;
 }
 
-export function verdict(picks) {
+// 결론 계산. 알리가 제일 싸고 국내도 있으면 { fast, pct } ("급하면 국내, 아니면 알리"), 아니면 { cheapest, priciest }
+export function verdictParts(picks) {
   const list = Object.values(picks);
   const cheapest = list.reduce((a, b) => (b.price < a.price ? b : a));
   const priciest = list.reduce((a, b) => (b.price > a.price ? b : a));
@@ -33,12 +34,19 @@ export function verdict(picks) {
   if (cheapest.platform === 'aliexpress' && domestic.length) {
     // "급하면" 은 배송이 빠른 쪽: 로켓배송 상품이 있으면 그것, 없으면 국내 최저가
     const fast = domestic.find((p) => p.shipping === '로켓배송') || domestic.reduce((a, b) => (b.price < a.price ? b : a));
-    const pct = Math.round((1 - cheapest.price / fast.price) * 100);
-    const tag = fast.shipping === '로켓배송' ? '(로켓배송)' : '';
-    return `급하면 ${PLATFORM[fast.platform].name}${tag}, 기다릴 수 있으면 알리가 ${pct}% 저렴`;
+    return { fast, pct: Math.round((1 - cheapest.price / fast.price) * 100) };
   }
-  const c = PLATFORM[cheapest.platform].name;
-  return `${c}${ga(c)} ${PLATFORM[priciest.platform].name}보다 ${won(priciest.price - cheapest.price)} 저렴`;
+  return { cheapest, priciest };
+}
+
+export function verdict(picks) {
+  const v = verdictParts(picks);
+  if (v.fast) {
+    const tag = v.fast.shipping === '로켓배송' ? '(로켓배송)' : '';
+    return `급하면 ${PLATFORM[v.fast.platform].name}${tag}, 기다릴 수 있으면 알리가 ${v.pct}% 저렴`;
+  }
+  const c = PLATFORM[v.cheapest.platform].name;
+  return `${c}${ga(c)} ${PLATFORM[v.priciest.platform].name}보다 ${won(v.priciest.price - v.cheapest.price)} 저렴`;
 }
 
 export const len = (s) => [...s].length;

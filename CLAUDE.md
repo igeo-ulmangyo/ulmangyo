@@ -54,7 +54,7 @@
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)
 - [x] YouTube 업로드 실호출 성공 (2026-12-04, 샘플 영상 비공개 업로드 — upload/youtube.mjs 검증됨)
-- [x] TikTok 업로드 실호출 성공 (2026-12-04, Sandbox 키 + 비공개 계정 + SELF_ONLY, `auth tiktok` 으로 토큰 발급). ⏳ 앱 심사 제출 전(데모 영상 필요). 통과 후: 정식 키로 교체·`auth tiktok` 다시·계정 공개 전환·`TIKTOK_PRIVACY=PUBLIC_TO_EVERYONE`
+- [x] TikTok 업로드 실호출 성공 (2026-12-04, Sandbox 키 + 비공개 계정 + SELF_ONLY, `auth tiktok` 으로 토큰 발급). ✅ 앱 심사 **제출 완료 (2026-12-04)**, 데모 영상 = 로컬 녹화본. ⏳ 결과 대기 (개발자 포털·메일). 심사 전엔 틱톡 계정을 **비공개 계정**으로 둬야 업로드됨. 통과 후: 정식 키로 교체·`auth tiktok` 다시·계정 공개 전환·`TIKTOK_PRIVACY=PUBLIC_TO_EVERYONE`
 - [ ] 쇼츠 업로드 실키 검증 (Instagram·TikTok) — 문서 기반. **YouTube·TikTok 은 감사(audit) 전엔 비공개로만 올라감** → 감사 신청 필요. Instagram 은 개발 모드(본인 계정 테스터)로 가능할 것
 - [x] 링크 페이지 공개 (GitHub Pages)
 - [x] YouTube API 감사 신청 **제출 완료 (2026-12-04)** — 증빙 `docs/audit/`, 이용약관 `docs/terms.html`. ⏳ 구글 답장 대기 (부계정 지메일). 통과 후 `.env`·시크릿의 `YT_PRIVACY` 를 지우거나 public 으로

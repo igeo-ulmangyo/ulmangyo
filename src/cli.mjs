@@ -9,6 +9,7 @@
 //   node src/cli.mjs token check|exchange|refresh|ig-refresh [--update-env | --stdout]
 //   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
 //   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
+//   node src/cli.mjs upload-test tiktok|youtube         가장 최근 쇼츠 영상을 비공개로 올려 연결 확인
 // --publish 가 없으면 미리보기만 한다. --mock(샘플 데이터)은 게시할 수 없다.
 // 게시 순서: Threads → 쇼츠 렌더 → 키가 있는 플랫폼(YouTube·Instagram·TikTok)에 업로드 → 기록 → 링크 페이지 갱신
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -155,6 +156,20 @@ ${tiktok.authUrl(env, state)}
     const t = await tiktok.exchangeCode(code, env);
     setEnv('TIKTOK_REFRESH_TOKEN', t.refresh);
     console.log(`✅ TIKTOK_REFRESH_TOKEN 을 .env 에 저장했습니다 (권한: ${t.scope})`);
+    return;
+  }
+  if (cmd === 'upload-test' && ['tiktok', 'youtube'].includes(arg)) {
+    const env = { ...process.env, TIKTOK_PRIVACY: 'SELF_ONLY', YT_PRIVACY: 'private' }; // 테스트는 항상 비공개
+    const dir = join(ROOT, 'data', 'shorts');
+    const { readdirSync, statSync } = await import('node:fs');
+    const file = readdirSync(dir).map((d) => join(dir, d, 'short.mp4')).filter(existsSync)
+      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+    if (!file) throw new Error('data/shorts 에 영상이 없습니다. 먼저 node src/cli.mjs shorts --mock');
+    const up = arg === 'tiktok' ? tiktok : youtube;
+    console.log(`업로드: ${file} → ${arg} (비공개)`);
+    const res = await up.upload(file, { title: '[테스트] 업로드 연결 확인', description: '자동 업로드 연결 테스트입니다.', linked: false }, env);
+    if (res.newRefreshToken) saveRotatedToken('TIKTOK_REFRESH_TOKEN', res.newRefreshToken);
+    console.log(`✅ 업로드 완료: ${res.url || res.id} (${res.privacy})`);
     return;
   }
   if (cmd === 'links') { console.log(`✅ ${writePage(readHistory(), { handle: process.env.THREADS_HANDLE })}`); return; }

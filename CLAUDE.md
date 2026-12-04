@@ -50,7 +50,7 @@
 - [x] 네이버 실키 호출 → 쇼핑 API 종료 확인, 제외
 - [x] 요일별 편성 자동 선택, 형식 ②④⑤⑥ + 단독 대체 (샘플 데이터로 검증, 테스트 21개)
 - [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
-- [ ] 실제 키로 첫 호출 검증 — 알리 서명·hotproduct 파라미터·쿠팡 CEA 서명은 문서 기반이라 **실키 검증 필요**
+- [~] 실제 키로 첫 호출 검증 — ✅ 알리 product.query·link.generate 서명 검증 (2026-12-04). 검색 응답 링크가 1000자 넘어 link.generate 로 짧은 링크로 바꿈, 한국어 검색은 엉뚱한 상품이 섞여 `config/ali-queries.json` 영어 검색어 사용, 관련도는 제목 앞부분만 봄. ⏳ hotproduct 는 Advanced API 권한 심사 중(Pending). 쿠팡 CEA 서명은 키 나오면 검증
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)
 - [x] YouTube 업로드 실호출 성공 (2026-12-04, 샘플 영상 비공개 업로드 — upload/youtube.mjs 검증됨)
@@ -62,11 +62,11 @@
 ## 사용자가 직접 할 초기 세팅
 1. ~~쓰레드 부계정 생성~~ ✅ **@igeo.ulmangyo** (표시 이름: 이거 얼만교? | 알리·쿠팡 최저가 비교, 본계정과 계정센터 분리)
 2. ~~네이버 검색 API 키~~ (발급 완료했으나 쇼핑 API 종료로 미사용)
-3. ✅ 12/4 포털 신청 제출 (신분증 미제출 — 나중에 요구될 수 있음, Affiliates individual / Korea, site1 Threads·site2 YouTube) → ⏳ 승인 대기. 승인 후 Open Platform(openservice.aliexpress.com) 앱 + 포털 Tracking ID 알리익스프레스 포털 가입 + Open Platform 앱 (`ALI_APP_KEY/SECRET/TRACKING_ID`)
+3. ✅ 알리: 포털 승인(Tracking ID `default`) → Open Platform 개발자(Affiliates individual, 여권) 승인 → 앱 **ulmangyo** (Affiliates API, App Key 563748, 상태 Test) 생성, 기본 API Active. ⏳ Advanced API(hotproduct) 신청 Pending (2026-12-04)
 4. ✅ 12/4 쿠팡 파트너스 가입 (개인, 채널 5개 등록: Threads·YouTube·Instagram·TikTok·링크 페이지). ⏳ 최종 승인은 실적 + 파트너스 링크 게시 스크린샷(마이페이지) 필요 → 그 뒤 API 키
 5. (12/4 두 번 시도, 둘 다 막힘 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
 6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
 7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 12/4 AI Studio 에서 Gemini 키 만들다 결제 계정이 **유료로 전환됨**(크레딧 ₩403,070 은 2027-03-05 까지 유지, 초과분은 카드 청구) → 같은 날 예산 알림 월 ₩5,000(50/90/100% 메일) 설정. 결제된 프로젝트의 Gemini API 는 선불 충전이 필요해, 결제 없는 **Default Gemini Project** 에 무료 키(`FREE_GEMINI_API_KEY`)를 따로 만듦 (무료 등급 하루 10회, 17시 KST 초기화). ⏳ GitHub 시크릿에도 `FREE_GEMINI_API_KEY` 등록 필요 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
 8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기
-9. (자동 실행) ✅ GitHub 부계정 **igeo-ulmangyo**, 공개 저장소 `igeo-ulmangyo/ulmangyo`, Pages = main /docs → https://igeo-ulmangyo.github.io/ulmangyo/ (링크 페이지, privacy.html). 커밋 작성자는 부계정 noreply (본계정 노출 금지). ⏳ 시크릿 등록, 변수 `AUTO_PUBLISH=true`, `GH_PAT`
+9. (자동 실행) ✅ GitHub 부계정 **igeo-ulmangyo**, 공개 저장소 `igeo-ulmangyo/ulmangyo`, Pages = main /docs → https://igeo-ulmangyo.github.io/ulmangyo/ (링크 페이지, privacy.html). 커밋 작성자는 부계정 noreply (본계정 노출 금지). ✅ 12/4 `gh` 로 시크릿 등록(알리·TTS·Gemini·YouTube·TikTok), 변수 THREADS_HANDLE·TIKTOK_PRIVACY. ⏳ Threads·IG 토큰, `GH_PAT`, `AUTO_PUBLISH=true` 는 메타 풀린 뒤
 키는 `.env.example` 를 `.env` 로 복사해 채운다 (`.env` 는 git 제외)

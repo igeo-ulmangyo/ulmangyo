@@ -4,14 +4,19 @@ const SYNONYMS = {
   맥세이프: ['magsafe'], 거치대: ['홀더', '마운트', 'holder', 'mount', 'stand', '스탠드'],
   충전기: ['charger', '어댑터'], 키보드: ['keyboard'], 허브: ['hub', '멀티포트'],
   차량: ['차량용', '자동차', 'car'], 보조배터리: ['powerbank', '파워뱅크'], 노트북: ['laptop', '랩탑'],
+  센서등: ['센서조명', '센서라이트', '센서램프', '센서야간등', '센서led'], 링홀더: ['링거치대', '그립링', '핑거링'],
 };
 
 export function tokens(keyword) {
   return keyword.toLowerCase().split(/\s+/).filter(Boolean);
 }
 
+// 제목 앞부분(첫 쉼표·괄호 전, 최대 35자)만 본다. 해외 상품 제목은 뒤에 "노트북·태블릿 겸용" 처럼
+// 호환 기기를 줄줄이 붙여서, 제목 전체를 보면 휴대폰 거치대가 '노트북 거치대'로 잡힌다 (2026-12-04 실데이터)
+export const head = (title) => [...title.split(/[,(\[]/)[0]].slice(0, 35).join('');
+
 export function relevance(title, keyword) {
-  const t = title.toLowerCase().replace(/\s+/g, '');
+  const t = head(title).toLowerCase().replace(/\s+/g, '');
   const toks = tokens(keyword);
   const hit = toks.filter((k) => t.includes(k) || (SYNONYMS[k] || []).some((s) => t.includes(s)));
   return hit.length / toks.length;

@@ -1,6 +1,7 @@
 // 알리익스프레스 Affiliate API (aliexpress.affiliate.product.query)
-// 서명: 정렬한 key+value 연결 → HMAC-SHA256(app secret) → 대문자 hex.  ※ 실제 키로 첫 호출 때 검증 필요
+// 서명: 정렬한 key+value 연결 → HMAC-SHA256(app secret) → 대문자 hex.  (2026-12-04 실키로 검증됨)
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 export const id = 'aliexpress';
 const ENDPOINT = 'https://api-sg.aliexpress.com/sync';
@@ -14,7 +15,7 @@ export function sign(params, secret) {
   return createHmac('sha256', secret).update(base, 'utf8').digest('hex').toUpperCase();
 }
 
-async function call(method, extra, env) {
+async function request(method, extra, env) {
   const params = {
     app_key: env.ALI_APP_KEY,
     method,
@@ -35,14 +36,41 @@ async function call(method, extra, env) {
   });
   const json = await res.json();
   if (json.error_response) throw new Error(`aliexpress: ${JSON.stringify(json.error_response)}`);
-  return normalize(json);
+  return json;
 }
 
-export const search = (keyword, env) => call('aliexpress.affiliate.product.query', { keywords: keyword }, env);
+async function call(method, extra, env) {
+  return shorten(normalize(await request(method, extra, env)), env);
+}
+
+// 검색 응답의 promotion_link 는 1000자 넘게 길어 Threads 댓글(500자)에 안 들어감
+// → link.generate 로 한 번에 짧은 링크(s.click.aliexpress.com/e/_…)로 바꾼다. 실패하면 긴 링크 그대로
+const itemId = (url) => url?.match(/item\/(\d+)\.html/)?.[1];
+export async function shorten(items, env) {
+  const sources = [...new Set(items.map((it) => itemId(it.url)).filter(Boolean))]
+    .map((id) => `https://www.aliexpress.com/item/${id}.html`);
+  if (!sources.length) return items;
+  try {
+    const json = await request('aliexpress.affiliate.link.generate',
+      { promotion_link_type: '0', source_values: sources.join(',') }, env);
+    const links = json.aliexpress_affiliate_link_generate_response?.resp_result?.result?.promotion_links?.promotion_link || [];
+    const byId = new Map(links.map((l) => [itemId(l.source_value), l.promotion_link]));
+    return items.map((it) => ({ ...it, affiliateUrl: byId.get(itemId(it.url)) || it.affiliateUrl }));
+  } catch (e) {
+    console.warn(`aliexpress 짧은 링크 실패: ${e.message}`);
+    return items;
+  }
+}
+
+// 검색어: config/ali-queries.json 의 영어 검색어 (한국어 검색은 엉뚱한 상품이 많음). 없으면 한국어 그대로
+const QUERIES = JSON.parse(readFileSync(new URL('../../config/ali-queries.json', import.meta.url), 'utf8'));
+export const query = (keyword) => QUERIES[keyword] || keyword;
+
+export const search = (keyword, env) => call('aliexpress.affiliate.product.query', { keywords: query(keyword) }, env);
 
 // 인기 상품 (토요일 ⑤ 유행템). 판매량 많은 순
 export const hot = (keyword, env) =>
-  call('aliexpress.affiliate.hotproduct.query', { keywords: keyword, sort: 'LAST_VOLUME_DESC' }, env);
+  call('aliexpress.affiliate.hotproduct.query', { keywords: query(keyword), sort: 'LAST_VOLUME_DESC' }, env);
 
 export function normalize(raw) {
   // product.query / hotproduct.query 응답 모두 "<메서드>_response" 아래 같은 구조

@@ -72,6 +72,7 @@ export function authUrl(env, state) {
   return 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
     client_key: env.TIKTOK_CLIENT_KEY, scope: SCOPES, response_type: 'code',
     redirect_uri: env.TIKTOK_REDIRECT_URI || REDIRECT, state,
+    disable_auto_auth: '1', // 이미 허용한 계정도 허용 화면을 다시 보여 줌
   });
 }
 

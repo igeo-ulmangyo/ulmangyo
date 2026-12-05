@@ -1,6 +1,6 @@
 // 프로필 링크 페이지 (docs/index.html): 최근 게시물의 제휴 링크 모음. 쇼츠·릴스·틱톡 설명란 링크는 안 눌리므로 프로필에 이 주소를 건다.
 // GitHub Pages(docs 폴더)로 공개. 가격은 게시 시점 값이라 날짜를 같이 보여 준다.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './env.mjs';
 import { PLATFORM, won, kstStamp } from './compose.mjs';
@@ -19,9 +19,16 @@ export function linksOf(rec) {
   return out;
 }
 
-export function renderPage(history, { limit = 14, handle = '' } = {}) {
+// coupang: config/coupang-links.json 의 검색 결과 링크 (쿠팡 API 키 전까지 수동, 가격 없음)
+export function renderPage(history, { limit = 14, handle = '', coupang = [] } = {}) {
   const recent = [...history].reverse().filter((r) => linksOf(r).length).slice(0, limit);
-  const programs = [...new Set(recent.flatMap((r) => linksOf(r).map((l) => PLATFORM[l.platform].program)))];
+  const programs = [...new Set([...recent.flatMap((r) => linksOf(r).map((l) => PLATFORM[l.platform].program)),
+    ...(coupang.length ? [PLATFORM.coupang.program] : [])])];
+  const coupangCard = coupang.length ? `
+  <section>
+    <h2>쿠팡에서 찾아보기 <small>검색 결과로 이동</small></h2>
+    <div class="chips">${coupang.map((l) => `<a class="chip" href="${esc(l.url)}" rel="sponsored nofollow noopener" target="_blank">${esc(l.keyword)}</a>`).join('')}</div>
+  </section>` : '';
   const cards = recent.map((r) => `
   <section>
     <h2>${esc(r.keyword)} <small>${esc(TITLE[r.format] || '')}</small></h2>
@@ -43,12 +50,14 @@ a{display:flex;gap:8px;align-items:center;background:#1e293b;color:inherit;text-
 .pf{font-size:12px;background:#334155;border-radius:6px;padding:2px 6px;white-space:nowrap}
 .lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}b{color:#facc15;white-space:nowrap}
 a.f{display:inline;background:none;padding:0;margin:0;color:#94a3b8;text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}a.chip{display:inline-block;margin:0;padding:9px 12px;font-size:14px;border-radius:18px}
 .yt{background:#ff0000;color:#fff;border-radius:4px;padding:1px 6px;font-weight:700}
 </style></head><body><main>
 <h1>이거 얼만교? ${handle ? `<small style="font-size:14px;color:#94a3b8">@${esc(handle)}</small>` : ''}</h1>
 <p class="sub">알리·쿠팡 검색 상위 상품 최저가 모음</p>
-${programs.length ? `<p class="ad">이 페이지의 링크는 ${esc(programs.join(', '))} 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</p>` : ''}
-${cards || '<p class="sub">아직 게시물이 없어요.</p>'}
+${programs.length ? `<p class="ad">이 포스팅은 ${esc(programs.join(", "))} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>` : ''}
+${cards || (coupangCard ? '' : '<p class="sub">아직 게시물이 없어요.</p>')}
+${coupangCard}
 <footer class="sub" style="margin-top:32px;font-size:12px;line-height:1.8">
 <span class="yt">▶ YouTube</span> 쇼츠: <a class="f" href="https://www.youtube.com/@igeo.ulmangyo">youtube.com/@igeo.ulmangyo</a><br>
 이 서비스는 YouTube API 서비스를 사용합니다 · This service uses YouTube API Services.<br>
@@ -61,6 +70,7 @@ ${cards || '<p class="sub">아직 게시물이 없어요.</p>'}
 export function writePage(history, opts) {
   const dir = join(ROOT, 'docs');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), renderPage(history, opts));
+  const coupang = JSON.parse(readFileSync(join(ROOT, 'config', 'coupang-links.json'), 'utf8')).links;
+  writeFileSync(join(dir, 'index.html'), renderPage(history, { coupang, ...opts }));
   return join(dir, 'index.html');
 }

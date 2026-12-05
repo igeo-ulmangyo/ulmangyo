@@ -1,0 +1,14 @@
+{
+  "_설명": "쿠팡 파트너스 검색 결과 링크 (파트너스 사이트 '상품 링크' → 검색 → 링크 아이콘으로 직접 만든 것, 2026-12-05). 쿠팡 API 키 전까지 링크 페이지에 '쿠팡에서 찾아보기'로 상시 노출. 가격은 API 값이 아니라 표시하지 않음",
+  "links": [
+    { "keyword": "맥세이프 차량 거치대", "url": "https://link.coupang.com/a/jemQtvlldc" },
+    { "keyword": "C타입 고속충전기 20W", "url": "https://link.coupang.com/a/jemSQgAe0i" },
+    { "keyword": "노트북 거치대", "url": "https://link.coupang.com/a/jemTINihOe" },
+    { "keyword": "USB C 허브", "url": "https://link.coupang.com/a/jemUs7Dfyu" },
+    { "keyword": "무선 마우스 저소음", "url": "https://link.coupang.com/a/jemVd8Kdd7" },
+    { "keyword": "LED 센서등", "url": "https://link.coupang.com/a/jemVTxEh64" },
+    { "keyword": "멀티탭 정리함", "url": "https://link.coupang.com/a/jemWA9WIQ8" },
+    { "keyword": "휴대용 손난로", "url": "https://link.coupang.com/a/jemXk1yfn2" },
+    { "keyword": "차량용 무선충전 거치대", "url": "https://link.coupang.com/a/jemX1Mr68y" }
+  ]
+}

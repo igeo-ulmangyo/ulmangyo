@@ -114,20 +114,24 @@ function textFilters(scene, i, { hasImage, banner, footer, dir }) {
   return fs;
 }
 
-// script: buildScript() 결과. 반환: 만들어진 mp4 경로
+// script: buildScript() 결과. 반환: 만들어진 mp4 경로 (script.variants 가 있으면 같은 폴더에 short-<판>.mp4 도)
+export const variantFile = (file, name) => file.replace(/short\.mp4$/, `short-${name}.mp4`);
 export async function render(script, outDir, env, { footer } = {}) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   copyFileSync(findFont(env), join(outDir, 'font'));
   const banner = script.linked ? '광고 · 제휴 링크로 수수료를 받습니다' : null;
-  const list = [];
 
   // 내레이션은 영상 전체를 한 번에 (한 영상 안에서 목소리가 섞이지 않게)
-  const spokenScenes = tts.enabled(env) ? script.scenes.filter((s) => s.say) : [];
+  // 플랫폼별 판(variants: 마지막 장면만 다름)의 장면도 같은 목소리로 한 번에 만든다
+  const variantNames = Object.keys(script.variants || {});
+  const allScenes = [...script.scenes, ...variantNames.map((v) => script.variants[v].scene)];
+  const spokenScenes = tts.enabled(env) ? allScenes.filter((s) => s.say) : [];
   const voices = new Map();
   (await tts.synthesizeAll(spokenScenes.map((s) => s.say), env)).forEach((buf, k) => voices.set(spokenScenes[k], buf));
 
-  for (const [i, scene] of script.scenes.entries()) {
+  const segs = [];
+  for (const [i, scene] of allScenes.entries()) {
     let audio = null;
     if (voices.has(scene)) {
       audio = `a${i}.wav`;
@@ -166,10 +170,16 @@ export async function render(script, outDir, env, { footer } = {}) {
     ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', `${audioIdx}:a`,
       '-t', dur, '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-af', 'apad', seg], outDir);
-    list.push(`file '${seg}'`);
+    segs.push(seg);
   }
 
-  writeFileSync(join(outDir, 'list.txt'), list.join('\n'));
-  ff(env, ['-f', 'concat', '-safe', '0', '-i', 'list.txt', '-c', 'copy', '-movflags', '+faststart', 'short.mp4'], outDir);
+  const n = script.scenes.length;
+  const concat = (parts, name) => {
+    writeFileSync(join(outDir, `${name}.txt`), parts.map((f) => `file '${f}'`).join('\n'));
+    ff(env, ['-f', 'concat', '-safe', '0', '-i', `${name}.txt`, '-c', 'copy', '-movflags', '+faststart', `${name}.mp4`], outDir);
+  };
+  concat(segs.slice(0, n), 'short');
+  // 판별 영상: 마지막(outro) 장면을 바꿔 끼운다 → short-<이름>.mp4
+  variantNames.forEach((v, k) => concat([...segs.slice(0, n - 1), segs[n + k]], `short-${v}`));
   return join(outDir, 'short.mp4');
 }

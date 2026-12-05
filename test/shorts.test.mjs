@@ -75,3 +75,13 @@ test('내레이션 숫자는 한글로 읽는다 (쉼표에서 끊어 읽지 않
   assert.equal(readNum(101), '백일');
   assert.equal(readNum(100000000), '일억');
 });
+
+test('TikTok 판: 링크 글은 마지막 장면·설명이 인스타·쓰레드 안내, 퀴즈는 판 없음', async () => {
+  const cmp = buildScript(await autoPost({}, { mock: true, now: at('2026-12-07'), history: [] }), { now: at('2026-12-07'), handle: 'igeo.ulmangyo' });
+  const tk = cmp.variants.tiktok;
+  assert.deepEqual(tk.scene.sub, ['@igeo.ulmangyo']);
+  assert.match(tk.description, /인스타그램·쓰레드 @igeo\.ulmangyo/);
+  assert.match(tk.description.split('\n')[0], /^이 포스팅은 .*수수료/);
+  const quiz = buildScript(await autoPost({}, { mock: true, now: at('2026-12-09'), history: [] }), { now: at('2026-12-09') });
+  assert.deepEqual(quiz.variants, {});
+});

@@ -47,7 +47,7 @@ function verdictSay(picks) {
 }
 
 // scene: { lines: string[], sub?: string[], image?: url, say: 내레이션, min?: 최소 초, mood?: 캐릭터 표정(render.mjs MOODS) }
-export function buildScript(r, { now = new Date() } = {}) {
+export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = {}) {
   const { format, keyword, data, post } = r;
   const linked = post.linked?.length > 0;
   const stamp = `${kstStamp(now)} 기준 검색 상위 상품 최저가`;
@@ -144,7 +144,14 @@ export function buildScript(r, { now = new Date() } = {}) {
   } else throw new Error(`영상 대본 없음: ${format}`);
 
   // 설명: 글 본문(대가성 문구가 첫 줄) + 링크 안내. 쇼츠 설명란 링크는 눌리지 않으니 프로필 링크로 안내
-  const description = [post.body.replace(/\n?링크는 댓글에 👇/, ''), linked ? '\n최저가 링크는 프로필 링크에서 확인하세요.' : null]
-    .filter(Boolean).join('\n');
-  return { scenes, title: cut(title, 90), description, linked };
+  const body = post.body.replace(/\n?링크는 댓글에 👇/, '');
+  const description = [body, linked ? '\n최저가 링크는 프로필 링크에서 확인하세요.' : null].filter(Boolean).join('\n');
+  // TikTok 은 팔로워 1,000명 전엔 프로필 링크가 안 눌림 → 마지막 장면·설명만 바꾼 판을 따로 (render 가 short-tiktok.mp4 로)
+  const variants = linked ? {
+    tiktok: {
+      scene: { lines: ['최저가 링크는', '인스타·쓰레드에'], sub: [`@${handle}`], mood: 'bye', say: '링크는 인스타, 쓰레드 이거얼만교에 있다. 퍼뜩 가봐라!' },
+      description: `${body}\n\n최저가 링크는 인스타그램·쓰레드 @${handle} 프로필에 있어요.`,
+    },
+  } : {};
+  return { scenes, title: cut(title, 90), description, linked, variants };
 }

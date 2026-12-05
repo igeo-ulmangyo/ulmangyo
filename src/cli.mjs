@@ -21,7 +21,7 @@ import { autoPost, buildPost, buildBasket, buildMarket, readHistory, kstDate } f
 import { kstStamp } from './compose.mjs';
 import * as threads from './threads.mjs';
 import { buildScript } from './video/script.mjs';
-import { render } from './video/render.mjs';
+import { render, variantFile } from './video/render.mjs';
 import * as youtube from './upload/youtube.mjs';
 import * as instagram from './upload/instagram.mjs';
 import * as tiktok from './upload/tiktok.mjs';
@@ -53,7 +53,7 @@ function setEnv(name, value) {
 }
 
 async function makeVideo(r, mock, now = new Date()) {
-  const script = buildScript(r, { now });
+  const script = buildScript(r, { now, handle: process.env.THREADS_HANDLE || undefined });
   const dir = join(ROOT, 'data', 'shorts', `${kstDate(now)}-${r.format}`);
   const file = await render(script, dir, process.env, {
     footer: mock ? '샘플 데이터 · 실제 가격 아님' : `${kstStamp(now)} 기준 · 가격은 바뀔 수 있어요`,
@@ -71,7 +71,10 @@ async function uploadShorts(r) {
   const results = {};
   for (const u of targets) {
     try {
-      const res = await u.upload(video.file, video.script, process.env);
+      // 그 플랫폼용 판(마지막 장면·설명이 다름)이 있으면 그걸 올린다 (TikTok: 프로필 링크 안 눌림)
+      const v = video.script.variants?.[u.id];
+      const file = v && existsSync(variantFile(video.file, u.id)) ? variantFile(video.file, u.id) : video.file;
+      const res = await u.upload(file, v ? { ...video.script, description: v.description } : video.script, process.env);
       if (res.newRefreshToken) saveRotatedToken('TIKTOK_REFRESH_TOKEN', res.newRefreshToken);
       delete res.newRefreshToken;
       results[u.id] = res;

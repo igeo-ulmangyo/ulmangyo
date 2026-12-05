@@ -2,9 +2,10 @@
 export const PLATFORM = {
   coupang: { mark: '🟦', name: '쿠팡', program: '쿠팡 파트너스' },
   aliexpress: { mark: '🟥', name: '알리', program: '알리익스프레스 어필리에이트' },
+  elevenst: { mark: '🟧', name: '11번가', program: '링크프라이스' },
   naver: { mark: '🟩', name: '네이버', program: '네이버 쇼핑 커넥트' },
 };
-export const ORDER = ['coupang', 'aliexpress', 'naver'];
+export const ORDER = ['coupang', 'elevenst', 'aliexpress', 'naver'];
 export const THREADS_LIMIT = 500;
 
 export const won = (n) => n.toLocaleString('ko-KR') + '원';

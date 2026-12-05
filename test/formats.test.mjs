@@ -129,3 +129,13 @@ test('⑦ 장바구니 물가: 링크·대가성 문구 없음, 출처 표기, �
   assert.ok(within(r.post));
   assert.match((await autoPost({}, { now: SUN, history: [] })).skip, /KAMIS 키 없음/);
 });
+
+test('11번가 응답(XML) 정규화: 할인가, 무료배송, 링크 없음', async () => {
+  const { normalize } = await import('../src/providers/elevenst.mjs');
+  const xml = '<Products><Product><ProductName><![CDATA[고타야 맥세이프 차량용 거치대]]></ProductName><ProductPrice>35000</ProductPrice><SalePrice>34900</SalePrice><ProductImage300>http://i/1.jpg</ProductImage300><DetailPageUrl><![CDATA[http://www.11st.co.kr/p/1]]></DetailPageUrl><Delivery>무료</Delivery></Product></Products>';
+  const [it] = normalize(xml);
+  assert.equal(it.price, 34900);
+  assert.equal(it.shipping, '무료배송');
+  assert.equal(it.affiliateUrl, null);
+  assert.equal(it.title, '고타야 맥세이프 차량용 거치대');
+});

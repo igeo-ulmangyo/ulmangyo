@@ -5,12 +5,13 @@ import { ROOT } from './env.mjs';
 import * as aliexpress from './providers/aliexpress.mjs';
 import * as coupang from './providers/coupang.mjs';
 import * as kamis from './providers/kamis.mjs';
+import * as elevenst from './providers/elevenst.mjs';
 import { summarize, relevance } from './pick.mjs';
 import { composeCompare } from './compose.mjs';
 import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket } from './formats.mjs';
 
 // 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
-export const PROVIDERS = [coupang, aliexpress];
+export const PROVIDERS = [coupang, elevenst, aliexpress];
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 // 0=일 … 6=토 (KST)
@@ -75,7 +76,11 @@ export async function gather(keyword, env, { mock = false } = {}) {
   const notes = [];
   for (const p of PROVIDERS) {
     let items;
-    if (mock) items = p.normalize(readJson(join(ROOT, 'fixtures', `${p.id}.json`)));
+    if (mock) {
+      const fx = join(ROOT, 'fixtures', `${p.id}.json`);
+      if (!existsSync(fx)) continue; // 샘플이 없는 플랫폼(11번가)은 샘플 실행에서 뺀다
+      items = p.normalize(readJson(fx));
+    }
     else if (!p.enabled(env)) { notes.push(`${p.id}: 키 없음 → 건너뜀`); continue; }
     else {
       try { items = await p.search(keyword, env); }

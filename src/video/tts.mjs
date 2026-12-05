@@ -53,6 +53,9 @@ async function gemini(text, env, { tries = 3, wait = 25000 } = {}) {
     const json = await res.json().catch(() => ({}));
     const data = json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
     if (res.ok && data) return wav(Buffer.from(data, 'base64'), RATE);
+    // 200 인데 음성이 빈 응답이 가끔 온다 (finishReason OTHER 등, 2026-12-05 실호출) → 바로 다시
+    if (res.ok && a < tries) continue;
+    if (res.ok) throw new Error(`gemini tts: 음성 없는 응답 (finishReason ${json.candidates?.[0]?.finishReason || '?'})`);
     // 무료 등급은 분당 호출 수가 적다 → 429 면 잠깐 쉬고 다시
     // (하루 한도 초과는 기다려도 안 풀리니 바로 포기)
     if (res.status === 429 && a < tries && !/per day/i.test(json.error?.message || '')) { await new Promise((r) => setTimeout(r, wait)); continue; }

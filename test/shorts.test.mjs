@@ -6,7 +6,7 @@ import { clean } from '../src/video/render.mjs';
 import { renderPage, linksOf } from '../src/links.mjs';
 
 const at = (d) => new Date(`${d}T20:00:00+09:00`);
-const week = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'];
+const week = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'];
 const SALES = { sales: [{ name: '알리 11.11', type: 'fixed', from: '11-08', to: '11-11' }, { name: '블프', type: 'blackfriday' }], dates: [{ name: '특가', from: '2027-03-25', to: '2027-03-27' }] };
 
 test('세일 기간: 11.11, 블프(넷째 금요일 ±3일), 직접 넣은 날짜', () => {

@@ -11,7 +11,7 @@
 - 쇼츠 설명란 링크는 안 눌림 → 프로필에 **링크 페이지**(`docs/index.html`, GitHub Pages)를 건다
 - 대형 세일 기간(`config/sales.json`: 알리 11.11, 블프 ±3일, 연말)엔 그날 글이 세일 특집(알리 인기 TOP3)으로 바뀜
 
-## 편성 (하루 1개, 일요일 휴식/재활용)
+## 편성 (하루 1개)
 | 요일 | 형식 | 카테고리 |
 |---|---|---|
 | 월 | ① 가격 비교 | 스마트폰 액세서리 |
@@ -20,6 +20,7 @@
 | 목 | ① 가격 비교 | PC 주변기기·데스크테리어 |
 | 금 | ④ 5만 원 장바구니 (플랫폼별 구성표) | 데스크테리어/자취방/차량 순환 |
 | 토 | ⑤ 비슷한 제품 찾기 ("원본/짝퉁" 단정 금지) | 유행템 (알리 hotproduct API) |
+| 일 | ⑦ 장바구니 물가 (링크 없음, KAMIS 부산 소매가격 1주 전 대비 오른/내린 TOP3, 출처 표기) — 키 없으면 휴식, 세일 특집 영향 안 받음 (2026-12-05) | 채소·과일·축산·수산 |
 - ③ 동시 주문 배송 경쟁은 실제 구매가 필요해 자동화 대상 아님
 
 ## 절대 규칙
@@ -31,6 +32,7 @@
 - 링크 글은 하루 1개 이하, 링크 없는 글을 섞어 스팸 분류 회피
 
 ## 구조
+- `src/providers/kamis.mjs` — KAMIS 일별 부류별 소매가격(`dailyPriceByCategoryList`, 부산 2100, 적으면 전국). 키 `KAMIS_CERT_KEY`·`KAMIS_CERT_ID`. 응답 형식은 문서 기준(실키 미검증)
 - `src/providers/{coupang,aliexpress}.mjs` — 검색 + `normalize()` 로 공통 형식 `{platform,title,price,url,affiliateUrl,seller,shipping}`. 알리는 `hot()`(인기상품)도. naver 는 미사용
 - `src/pick.mjs` — 키워드 관련도(동의어 포함) 필터 → 중앙값 25% 미만(부품 미끼) 제거 → 최저가. `summarize()` 는 중간 가격·개수도
 - `src/compose.mjs` — ① 비교 + 공통 도우미(`disclosure`, `checkLimit` 500자, `kstStamp`)
@@ -51,6 +53,7 @@
 - [x] 요일별 편성 자동 선택, 형식 ②④⑤⑥ + 단독 대체 (샘플 데이터로 검증, 테스트 21개)
 - [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
 - [~] 실제 키로 첫 호출 검증 — ✅ 알리 product.query·link.generate 서명 검증 (2026-12-04). 검색 응답 링크가 1000자 넘어 link.generate 로 짧은 링크로 바꿈, 한국어 검색은 엉뚱한 상품이 섞여 `config/ali-queries.json` 영어 검색어 사용, 관련도는 제목 앞부분만 봄. ⏳ hotproduct 는 Advanced API 권한 심사 중(Pending). 쿠팡 CEA 서명은 키 나오면 검증
+- [~] 비교 대상 확장 (2026-12-05 조사): ⑦ KAMIS 코드 완료(샘플로 검증, 테스트 29개) → ⏳ 사용자가 kamis.or.kr 사용신청·키 발급. 링크프라이스(11번가·G마켓 등 제휴)는 개인 가입 가능해 보임 → 가입 후 API 확인. 11번가 OpenAPI 는 키 180일 만료. 오피넷은 영리 이용 사전 협의 필요라 보류, 참가격·부산 생필품은 월간이라 보류
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)
 - [x] YouTube 업로드 실호출 성공 (2026-12-04, 샘플 영상 비공개 업로드 — upload/youtube.mjs 검증됨)
@@ -66,7 +69,7 @@
 4. ✅ 12/4 쿠팡 파트너스 가입 (개인, 채널 5개 등록: Threads·YouTube·Instagram·TikTok·링크 페이지). ⏳ 최종 승인은 실적 + 파트너스 링크 게시 스크린샷(마이페이지) 필요 → 그 뒤 API 키
 5. (12/4 두 번 시도, 둘 다 막힘 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
 6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
-7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 12/4 AI Studio 에서 Gemini 키 만들다 결제 계정이 **유료로 전환됨**(크레딧 ₩403,070 은 2027-03-05 까지 유지, 초과분은 카드 청구) → 같은 날 예산 알림 월 ₩5,000(50/90/100% 메일) 설정. 결제된 프로젝트의 Gemini API 는 선불 충전이 필요해, 결제 없는 **Default Gemini Project** 에 무료 키(`FREE_GEMINI_API_KEY`)를 따로 만듦 (무료 등급 하루 10회, 17시 KST 초기화). ⏳ GitHub 시크릿에도 `FREE_GEMINI_API_KEY` 등록 필요 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
+7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 12/4 AI Studio 에서 Gemini 키 만들다 결제 계정이 **유료로 전환됨**(크레딧 ₩403,070 은 2027-03-05 까지 유지, 초과분은 카드 청구) → 같은 날 예산 알림 월 ₩5,000(50/90/100% 메일) 설정. 결제된 프로젝트의 Gemini API 는 선불 충전이 필요해, 결제 없는 **Default Gemini Project** 에 무료 키(`FREE_GEMINI_API_KEY`)를 따로 만듦 (무료 등급 하루 10회, 17시 KST 초기화). ✅ GitHub 시크릿 `FREE_GEMINI_API_KEY` 등록됨 (12/5 확인). 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
 8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기
 9. (자동 실행) ✅ GitHub 부계정 **igeo-ulmangyo**, 공개 저장소 `igeo-ulmangyo/ulmangyo`, Pages = main /docs → https://igeo-ulmangyo.github.io/ulmangyo/ (링크 페이지, privacy.html). 커밋 작성자는 부계정 noreply (본계정 노출 금지). ✅ 12/4 `gh` 로 시크릿 등록(알리·TTS·Gemini·YouTube·TikTok), 변수 THREADS_HANDLE·TIKTOK_PRIVACY. ⏳ Threads·IG 토큰, `GH_PAT`, `AUTO_PUBLISH=true` 는 메타 풀린 뒤
 키는 `.env.example` 를 `.env` 로 복사해 채운다 (`.env` 는 git 제외)

@@ -4,9 +4,10 @@ import { join } from 'node:path';
 import { ROOT } from './env.mjs';
 import * as aliexpress from './providers/aliexpress.mjs';
 import * as coupang from './providers/coupang.mjs';
+import * as kamis from './providers/kamis.mjs';
 import { summarize, relevance } from './pick.mjs';
 import { composeCompare } from './compose.mjs';
-import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket } from './formats.mjs';
+import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket } from './formats.mjs';
 
 // 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
 export const PROVIDERS = [coupang, aliexpress];
@@ -14,7 +15,7 @@ const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 // 0=일 … 6=토 (KST)
 export const PLAN = {
-  0: null,
+  0: { format: 'market' }, // ⑦ 장바구니 물가 (링크 없음). KAMIS 키 없으면 쉰다
   1: { format: 'compare', category: '스마트폰 액세서리' },
   2: { format: 'betrayal', category: '자취·생활 꿀템' },
   3: { format: 'quiz', category: '공산품' },
@@ -142,12 +143,29 @@ export async function buildBasket(theme, env, { mock = false, now = new Date() }
   return { format: 'basket', keyword: theme.name, post: composeBasket(theme.name, baskets, { now }), data: { baskets }, notes };
 }
 
-// 오늘 올릴 글 하나. 이미 오늘 올렸거나 일요일이면 { skip }
+// ⑦ 장바구니 물가: KAMIS 부산 소매가격 (링크 없는 글)
+export async function buildMarket(env, { mock = false, now = new Date() } = {}) {
+  let m;
+  if (mock) m = { region: '부산', rows: Object.entries(readJson(join(ROOT, 'fixtures', 'kamis.json'))).flatMap(([c, j]) => kamis.normalize(j, c)) };
+  else if (!kamis.enabled(env)) return { format: 'market', keyword: '장바구니 물가', post: { skip: 'KAMIS 키 없음 → 일요일 휴식' }, notes: [] };
+  else {
+    try { m = await kamis.market(env); }
+    catch (e) { return { format: 'market', keyword: '장바구니 물가', post: { skip: `KAMIS 오류 (${e.message.slice(0, 200)})` }, notes: [] }; }
+  }
+  const keyword = `${m.region} 장바구니 물가`;
+  return { format: 'market', keyword, post: composeMarket(m.region, m.rows, { now }), data: { region: m.region, rows: m.rows }, notes: [] };
+}
+
+// 오늘 올릴 글 하나. 이미 오늘 올렸으면 { skip }
 export async function autoPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
   const today = kstDate(now);
   if (history.some((h) => kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 이미 게시함` };
   let plan = PLAN[kstDay(now)];
-  if (!plan) return { skip: '일요일 휴식' };
+  if (!plan) return { skip: '휴식' };
+  if (plan.format === 'market') {
+    const r = await buildMarket(env, { mock, now });
+    return r.post.skip ? { skip: r.post.skip } : r;
+  }
   const sale = saleOn(now);
   if (sale) plan = { format: 'trending', category: plan.category, sale };
 

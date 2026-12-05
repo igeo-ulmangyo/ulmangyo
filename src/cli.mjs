@@ -4,6 +4,7 @@
 //   node src/cli.mjs shorts [--mock] [--date …]        오늘 글을 쇼츠 영상으로만 만들어 본다 (업로드 안 함)
 //   node src/cli.mjs preview "<키워드>" [--format compare|single|betrayal|quiz|trending] [--mock] [--video]
 //   node src/cli.mjs preview "<테마 이름>" --format basket [--mock]   (config/baskets.json 의 테마)
+//   node src/cli.mjs preview 물가 --format market [--mock]   (⑦ KAMIS 부산 장바구니 물가, 키워드는 무시)
 //   node src/cli.mjs post    "<키워드>" [--format …] [--publish]
 //   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
 //   node src/cli.mjs token check|exchange|refresh|ig-refresh [--update-env | --stdout]
@@ -16,7 +17,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadEnv } from './env.mjs';
-import { autoPost, buildPost, buildBasket, readHistory, kstDate } from './auto.mjs';
+import { autoPost, buildPost, buildBasket, buildMarket, readHistory, kstDate } from './auto.mjs';
 import { kstStamp } from './compose.mjs';
 import * as threads from './threads.mjs';
 import { buildScript } from './video/script.mjs';
@@ -26,7 +27,7 @@ import * as instagram from './upload/instagram.mjs';
 import * as tiktok from './upload/tiktok.mjs';
 import { writePage } from './links.mjs';
 
-const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket'];
+const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket', 'market'];
 const UPLOADERS = [youtube, instagram, tiktok];
 const flagValue = (flags, name) => {
   const i = flags.indexOf(name);
@@ -183,7 +184,8 @@ ${tiktok.authUrl(env, state)}
   } else if (['preview', 'post'].includes(cmd) && arg) {
     const format = flagValue(flags, '--format') || 'compare';
     if (!FORMATS.includes(format)) throw new Error(`--format 은 ${FORMATS.join('|')}`);
-    if (format === 'basket') {
+    if (format === 'market') r = await buildMarket(process.env, { mock });
+    else if (format === 'basket') {
       const { themes } = JSON.parse(readFileSync(join(ROOT, 'config', 'baskets.json'), 'utf8'));
       const theme = themes.find((t) => t.name === arg);
       if (!theme) throw new Error(`테마 없음. 가능한 테마: ${themes.map((t) => t.name).join(', ')}`);

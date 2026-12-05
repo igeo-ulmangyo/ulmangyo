@@ -198,3 +198,30 @@ export function composeBasket(theme, baskets, { now = new Date() } = {}) {
     baskets[p].cart.filter((c) => c.affiliateUrl).map((c) => `${PLATFORM[p].mark} ${c.keyword}\n${c.affiliateUrl}`));
   return finish(body, packReplies(blocks), linked);
 }
+
+// ⑦ 장바구니 물가 (일요일, 링크 없음): KAMIS 소매가격의 1주 전 대비 오른 것·내린 것 TOP3. 출처 표기
+export const itemLabel = (r) => (r.kind && r.kind !== r.name ? `${r.name}(${r.kind})` : r.name);
+export function marketMoves(rows, { top = 3, min = 3 } = {}) {
+  const moved = rows.filter((r) => r.week).map((r) => ({ ...r, pct: Math.round((r.price / r.week - 1) * 100) }));
+  return {
+    up: moved.filter((r) => r.pct >= min).sort((a, b) => b.pct - a.pct).slice(0, top),
+    down: moved.filter((r) => r.pct <= -min).sort((a, b) => a.pct - b.pct).slice(0, top),
+  };
+}
+
+export function composeMarket(region, rows, { now = new Date() } = {}) {
+  const { up, down } = marketMoves(rows);
+  if (up.length + down.length < 3) return { skip: '1주 전과 비교해 크게 바뀐 품목이 3개 미만' };
+  const day = rows.find((r) => r.day)?.day;
+  const row = (r) => `${itemLabel(r)} ${r.unit} ${won(r.price)} ${r.pct > 0 ? '▲' : '▼'}${Math.abs(r.pct)}%`;
+  const body = lines(
+    `이번 주 ${region} 장바구니, 뭐가 올랐노?`,
+    `(${day ? day.replace(/^\d{4}-0?(\d+)-0?(\d+)$/, '$1/$2') + ' 조사' : kstStamp(now) + ' 기준'} · ${region} 소매가격 · 1주 전과 비교)`,
+    up.length ? '' : null, up.length ? '📈 오른 것' : null, ...up.map(row),
+    down.length ? '' : null, down.length ? '📉 내린 것' : null, ...down.map(row),
+    '',
+    down.length ? `👉 이번 주 장보기는 ${itemLabel(down[0])} 쪽이 이득` : '👉 이번 주는 오른 품목 위주라 장보기 전 한 번 더 비교',
+    '출처: 한국농수산식품유통공사 KAMIS',
+  );
+  return finish(body, [], []);
+}

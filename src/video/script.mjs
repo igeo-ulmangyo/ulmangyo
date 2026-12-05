@@ -1,7 +1,7 @@
 // 글 결과(autoPost/buildPost 의 r) → 쇼츠 장면 목록 + 제목·설명.
 // 글과 같은 API 값만 쓴다. 사용 경험·평가 문구 없음 (큐레이션·비교 입장).
 import { PLATFORM, ORDER, won, verdict, verdictParts, ga, kstStamp } from '../compose.mjs';
-import { CHECKLIST, quizOptions } from '../formats.mjs';
+import { CHECKLIST, quizOptions, marketMoves, itemLabel } from '../formats.mjs';
 
 const NUM = ['①', '②', '③', '④'];
 
@@ -126,6 +126,19 @@ export function buildScript(r, { now = new Date() } = {}) {
           min: 4,
         };
       }),
+      outro,
+    ];
+  } else if (format === 'market') {
+    const { region, rows } = data;
+    const { up, down } = marketMoves(rows);
+    const row = (r) => `${itemLabel(r)} ${won(r.price)} ${r.pct > 0 ? '▲' : '▼'}${Math.abs(r.pct)}%`;
+    const say = (list, verb) => list.map((r) => `${r.name} ${sayWon(r.price)}, ${readNum(Math.abs(r.pct))} 퍼센트 ${verb}`).join('. ');
+    title = `이번 주 ${region} 장바구니 물가, 뭐가 올랐노?`;
+    scenes = [
+      { lines: ['이번 주', '장바구니 물가'], sub: [`${region} 소매가격`, '1주 전과 비교'], mood: 'idea', say: `이번 주 ${region} 장바구니, 이거 얼만교! 뭐가 올랐노?` },
+      ...(up.length ? [{ lines: ['📈 오른 것'], sub: up.map(row), mood: 'strict', say: `아따마, ${say(up, '올랐다')}!`, min: 4 }] : []),
+      ...(down.length ? [{ lines: ['📉 내린 것'], sub: down.map(row), mood: 'happy', say: `${say(down, '내렸다')}. 이거 사라!`, min: 4 }] : []),
+      { lines: ['출처', 'KAMIS'], sub: ['한국농수산식품유통공사'], mood: 'cool', say: '장 보기 전에 함 보고 가래이.' },
       outro,
     ];
   } else throw new Error(`영상 대본 없음: ${format}`);

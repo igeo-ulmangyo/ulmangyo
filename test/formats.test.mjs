@@ -85,7 +85,7 @@ test('편성: 월=비교, 수=퀴즈, 일=휴식 (KST 기준)', () => {
   assert.equal(kstDay(NOW), 1);
   assert.equal(PLAN[1].format, 'compare');
   assert.equal(PLAN[3].format, 'quiz');
-  assert.equal(PLAN[0], null);
+  assert.equal(PLAN[0].format, 'market');
   assert.equal(kstDate(new Date('2026-12-06T16:00:00Z')), '2026-12-07'); // UTC 일요일 16시 = KST 월요일 1시
 });
 
@@ -115,4 +115,17 @@ test('쿠팡 키가 없으면 ①은 단독 글로 대체 (실제 호출 없이 
     globalThis.fetch = origFetch;
   }
   assert.ok(!coupang.enabled(env));
+});
+
+test('⑦ 장바구니 물가: 링크·대가성 문구 없음, 출처 표기, 상품 등급 우선, KAMIS 키 없으면 쉼', async () => {
+  const SUN = new Date('2026-12-13T11:00:00Z');
+  const r = await autoPost({}, { mock: true, now: SUN, history: [] });
+  assert.equal(r.format, 'market');
+  assert.deepEqual(r.post.linked, []);
+  assert.equal(r.post.replies.length, 0);
+  assert.doesNotMatch(r.post.body, /수수료|http/);
+  assert.match(r.post.body, /출처: 한국농수산식품유통공사 KAMIS/);
+  assert.match(r.post.body, /배추\(봄\) 1포기 4,980원 ▲16%/); // 중품(3,980원)이 아닌 상품
+  assert.ok(within(r.post));
+  assert.match((await autoPost({}, { now: SUN, history: [] })).skip, /KAMIS 키 없음/);
 });

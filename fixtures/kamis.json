@@ -1,0 +1,20 @@
+{
+  "200": { "condition": [], "data": { "error_code": "000", "item": [
+    { "item_name": "배추", "itemcode": "211", "kind_name": "봄", "kindcode": "01", "rank": "상품", "unit": "1포기", "day1": "2026-12-04", "dpr1": "4,980", "day2": "1일전", "dpr2": "4,900", "day3": "1주일전", "dpr3": "4,300", "day4": "2주일전", "dpr4": "4,100", "day5": "1개월전", "dpr5": "3,900", "day6": "1년전", "dpr6": "3,600", "day7": "평년", "dpr7": "3,800" },
+    { "item_name": "배추", "itemcode": "211", "kind_name": "봄", "kindcode": "01", "rank": "중품", "unit": "1포기", "day1": "2026-12-04", "dpr1": "3,980", "day2": "1일전", "dpr2": "3,900", "day3": "1주일전", "dpr3": "3,500", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" },
+    { "item_name": "무", "itemcode": "231", "kind_name": "무", "kindcode": "01", "rank": "상품", "unit": "1개", "day1": "2026-12-04", "dpr1": "2,150", "day2": "1일전", "dpr2": "2,200", "day3": "1주일전", "dpr3": "2,600", "day4": "2주일전", "dpr4": "2,700", "day5": "1개월전", "dpr5": "2,800", "day6": "1년전", "dpr6": "2,400", "day7": "평년", "dpr7": "2,300" },
+    { "item_name": "양파", "itemcode": "245", "kind_name": "양파", "kindcode": "00", "rank": "상품", "unit": "1kg", "day1": "2026-12-04", "dpr1": "3,100", "day2": "1일전", "dpr2": "3,100", "day3": "1주일전", "dpr3": "3,050", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" },
+    { "item_name": "대파", "itemcode": "246", "kind_name": "대파", "kindcode": "00", "rank": "상품", "unit": "1kg", "day1": "2026-12-04", "dpr1": "3,450", "day2": "1일전", "dpr2": "3,500", "day3": "1주일전", "dpr3": "2,980", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" },
+    { "item_name": "애호박", "itemcode": "224", "kind_name": "애호박", "kindcode": "02", "rank": "상품", "unit": "1개", "day1": "2026-12-04", "dpr1": "1,890", "day2": "1일전", "dpr2": "1,900", "day3": "1주일전", "dpr3": "2,250", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" }
+  ] } },
+  "400": { "condition": [], "data": { "error_code": "000", "item": [
+    { "item_name": "사과", "itemcode": "411", "kind_name": "후지", "kindcode": "05", "rank": "상품", "unit": "10개", "day1": "2026-12-04", "dpr1": "27,800", "day2": "1일전", "dpr2": "27,800", "day3": "1주일전", "dpr3": "25,500", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" },
+    { "item_name": "감귤", "itemcode": "415", "kind_name": "노지", "kindcode": "01", "rank": "상품", "unit": "10개", "day1": "2026-12-04", "dpr1": "3,600", "day2": "1일전", "dpr2": "3,700", "day3": "1주일전", "dpr3": "4,200", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" }
+  ] } },
+  "500": { "condition": [], "data": { "error_code": "000", "item": [
+    { "item_name": "계란", "itemcode": "9903", "kind_name": "특란", "kindcode": "23", "rank": "", "unit": "30구", "day1": "2026-12-04", "dpr1": "7,150", "day2": "1일전", "dpr2": "7,150", "day3": "1주일전", "dpr3": "7,100", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" }
+  ] } },
+  "600": { "condition": [], "data": { "error_code": "000", "item": [
+    { "item_name": "고등어", "itemcode": "611", "kind_name": "생선", "kindcode": "01", "rank": "중품", "unit": "1마리", "day1": "2026-12-04", "dpr1": "3,980", "day2": "1일전", "dpr2": "3,980", "day3": "1주일전", "dpr3": "4,600", "day4": "-", "dpr4": "-", "day5": "-", "dpr5": "-", "day6": "-", "dpr6": "-", "day7": "-", "dpr7": "-" }
+  ] } }
+}

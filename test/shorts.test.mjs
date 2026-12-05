@@ -85,3 +85,19 @@ test('TikTok 판: 링크 글은 마지막 장면·설명이 인스타·쓰레드
   const quiz = buildScript(await autoPost({}, { mock: true, now: at('2026-12-09'), history: [] }), { now: at('2026-12-09') });
   assert.deepEqual(quiz.variants, {});
 });
+
+test('splitPcm: 한 번에 읽은 음성을 가장 긴 쉼에서 장면 수만큼 자름', async () => {
+  const { splitPcm } = await import('../src/video/tts.mjs');
+  const rate = 24000;
+  const tone = (s) => { const b = Buffer.alloc(Math.round(rate * s) * 2); for (let i = 0; i < b.length / 2; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 5)), i * 2); return b; };
+  const gap = (s) => Buffer.alloc(Math.round(rate * s) * 2);
+  // 말 1.0s, 짧은 쉼(쉼표) 0.4s, 말 0.8s, 긴 쉼 1.0s, 말 1.2s, 긴 쉼 0.9s, 말 0.6s
+  const pcm = Buffer.concat([gap(0.3), tone(1), gap(0.4), tone(0.8), gap(1), tone(1.2), gap(0.9), tone(0.6), gap(0.3)]);
+  const parts = splitPcm(pcm, 3);
+  assert.equal(parts.length, 3);
+  const secs = parts.map((p) => p.length / 2 / rate);
+  assert.ok(secs[0] > 2.2 && secs[0] < 2.6, `첫 조각은 쉼표 쉼을 안 자르고 2.2s 정도: ${secs[0]}`);
+  assert.ok(secs[2] > 0.6 && secs[2] < 1, `마지막 조각: ${secs[2]}`);
+  assert.equal(splitPcm(pcm, 5), null, '쉼이 모자라면 null');
+  assert.equal(splitPcm(gap(2), 2), null, '무음이면 null');
+});

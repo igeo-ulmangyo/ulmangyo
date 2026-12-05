@@ -19,13 +19,24 @@ export async function synthesize(text, env) {
   return (await synthesizeAll([text], env))[0];
 }
 
-// 한 영상의 모든 문장을 같은 목소리로. Gemini 가 하나라도 실패하면 전부 Cloud TTS 로 다시 (목소리 섞임 방지)
-// 무료 등급은 하루 10회 → 쇼츠 1편(장면 5~7개)이면 충분. 한도는 매일 17시(KST)에 초기화
+// 한 영상의 모든 문장을 같은 목소리로. Gemini 가 실패하면 전부 Cloud TTS 로 다시 (목소리 섞임 방지)
+// 무료 등급은 하루 10회(17시 KST 초기화). 그래서 1) 영상 대사 전체를 한 번에 요청해 쉼 구간에서 자르고(1회),
+// 2) 자르기가 안 맞으면 문장별로(장면 수만큼), 3) 그래도 안 되면 Cloud TTS.
+// 문장별 요청은 짧은 문장('11번가, 칠천오백칠십 원.')에서 음성 없는 응답(finishReason OTHER)이 나기도 함 (2026-12-05)
+const say = (text, env) => `${env.TTS_STYLE || STYLE}\n\n${text}`;
+const sayAll = (texts, env) =>
+  `${env.TTS_STYLE || STYLE} 줄이 바뀔 때마다 한 박자(1초) 쉬고 다음 줄을 읽어라. 줄 번호나 다른 말은 붙이지 마라.\n\n${texts.join('\n')}`;
+
 export async function synthesizeAll(texts, env) {
-  if (env.FREE_GEMINI_API_KEY) {
+  if (env.FREE_GEMINI_API_KEY && texts.length) {
     try {
+      if (texts.length > 1) {
+        const parts = splitPcm(await gemini(sayAll(texts, env), env), texts.length);
+        if (parts) return parts.map((p) => wav(p, RATE));
+        console.warn('gemini tts: 한 번에 읽은 음성을 장면 수만큼 못 나눔 → 문장별로');
+      }
       const out = [];
-      for (const t of texts) out.push(await gemini(t, env));
+      for (const t of texts) out.push(wav(await gemini(say(t, env), env), RATE));
       return out;
     } catch (e) {
       if (!env.GOOGLE_TTS_API_KEY) throw e;
@@ -37,13 +48,41 @@ export async function synthesizeAll(texts, env) {
   return out;
 }
 
-async function gemini(text, env, { tries = 3, wait = 25000 } = {}) {
+// 날 PCM(16bit mono)을 가장 긴 쉼 구간 n-1 곳에서 잘라 n 조각으로. 조각이 너무 짧거나 쉼이 모자라면 null
+export function splitPcm(pcm, n, { rate = RATE, win = 0.02, quiet = 600, minGap = 0.35, minPart = 0.4, pad = 0.12 } = {}) {
+  const step = Math.round(rate * win);
+  const frames = Math.floor(pcm.length / 2 / step);
+  const loud = [];
+  for (let i = 0; i < frames; i++) {
+    let sum = 0;
+    for (let k = 0; k < step; k++) { const v = pcm.readInt16LE((i * step + k) * 2); sum += v * v; }
+    loud.push(Math.sqrt(sum / step) > quiet);
+  }
+  const first = loud.indexOf(true), last = loud.lastIndexOf(true);
+  if (first < 0) return null;
+  const gaps = []; // 말 사이 쉼 [시작, 끝) (앞뒤 무음 제외)
+  for (let i = first; i <= last; i++) {
+    if (loud[i]) continue;
+    let j = i; while (j <= last && !loud[j]) j++;
+    if ((j - i) * win >= minGap) gaps.push([i, j]);
+    i = j;
+  }
+  if (gaps.length < n - 1) return null;
+  const cuts = gaps.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])).slice(0, n - 1).sort((a, b) => a[0] - b[0]);
+  const padF = Math.round(pad / win);
+  const bounds = [[first, ...cuts.map((g) => g[1])], [...cuts.map((g) => g[0]), last + 1]];
+  const parts = bounds[0].map((s, k) => [Math.max(0, s - padF), Math.min(frames, bounds[1][k] + padF)]);
+  if (parts.some(([s, e]) => (e - s) * win < minPart)) return null;
+  return parts.map(([s, e]) => pcm.subarray(s * step * 2, e * step * 2));
+}
+
+async function gemini(prompt, env, { tries = 3, wait = 25000 } = {}) {
   for (let a = 1; ; a++) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.FREE_GEMINI_API_KEY },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `${env.TTS_STYLE || STYLE}\n\n${text}` }] }],
+        contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.TTS_GEMINI_VOICE || 'Gacrux' } } },
@@ -52,7 +91,7 @@ async function gemini(text, env, { tries = 3, wait = 25000 } = {}) {
     });
     const json = await res.json().catch(() => ({}));
     const data = json.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (res.ok && data) return wav(Buffer.from(data, 'base64'), RATE);
+    if (res.ok && data) return Buffer.from(data, 'base64'); // 날 PCM
     // 200 인데 음성이 빈 응답이 가끔 온다 (finishReason OTHER 등, 2026-12-05 실호출) → 바로 다시
     if (res.ok && a < tries) continue;
     if (res.ok) throw new Error(`gemini tts: 음성 없는 응답 (finishReason ${json.candidates?.[0]?.finishReason || '?'})`);

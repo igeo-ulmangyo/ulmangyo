@@ -39,3 +39,16 @@ export function normalize(raw) {
     shipping: it.isRocket ? '로켓배송' : it.isFreeShipping ? '무료배송' : null,
   })).filter((p) => p.price > 0);
 }
+
+// 파트너스 실적 (일별 클릭·수수료). 문서 기준 — 키 나오면 첫 호출 때 검증 필요
+//   GET /v2/providers/affiliate_open_api/apis/openapi/v1/reports/{clicks|commission}?startDate=yyyyMMdd&endDate=yyyyMMdd
+export async function report(kind, from, to, env) {
+  const path = `/v2/providers/affiliate_open_api/apis/openapi/v1/reports/${kind}`;
+  const query = `startDate=${from}&endDate=${to}`;
+  const res = await fetch(`${HOST}${path}?${query}`, {
+    headers: { Authorization: authHeader('GET', path, query, env.COUPANG_ACCESS_KEY, env.COUPANG_SECRET_KEY) },
+  });
+  const json = await res.json();
+  if (json.rCode !== '0') throw new Error(`coupang ${kind}: ${json.rMessage || JSON.stringify(json).slice(0, 200)}`);
+  return json.data || [];
+}

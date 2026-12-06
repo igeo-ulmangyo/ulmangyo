@@ -87,3 +87,18 @@ test('반응 요약: 댓글·공유를 무겁게, 형식별 평균과 TOP3', asy
   assert.ok(md.indexOf('② 퀴즈') < md.indexOf('① 비교'));
   assert.match(md, /1\. 2026-12-09 ② 퀴즈 'B'/);
 });
+
+test('check: 최근 게시 기록에서 플랫폼별 결과와 만료일을 보여 준다', async () => {
+  const { fromHistory, deadlines } = await import('../src/health.mjs');
+  const now = new Date('2026-12-07T10:00:00Z');
+  const lines = fromHistory([
+    { at: '2026-12-06T10:00:00Z', format: 'quiz', keyword: '케이블', postId: '1', shorts: { youtube: { url: 'u', privacy: 'private' }, facebook: { error: '권한' } } },
+    { at: '2026-12-07T03:30:00Z', slot: 'lunch', format: 'poll', keyword: '마우스', postId: '2', revealed: '3' },
+  ], now).join('\n');
+  assert.match(lines, /마지막 저녁 글: 2026-12-06 \(1일 전\)/);
+  assert.match(lines, /점심 투표: 2026-12-07 '마우스' \(정답 댓글 달림\)/);
+  assert.match(lines, /youtube: 2026-12-06 \(private\) u/);
+  assert.match(lines, /❌ facebook: 2026-12-06 실패 — 권한/);
+  assert.match(lines, /➖ tiktok: 올린 기록 없음/);
+  assert.match(deadlines(new Date('2027-05-20T00:00:00+09:00')).join('\n'), /⚠️ 11번가 OpenAPI 키: 2027-06-03 \(14일 남음\) — 셀러오피스/);
+});

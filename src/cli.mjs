@@ -9,6 +9,7 @@
 //   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
 //   node src/cli.mjs token check|exchange|refresh|ig-refresh|ig-page|ig-check [--update-env | --stdout]
 //   node src/cli.mjs lunch [--publish]                  점심 투표 (Threads 2번째 글, 링크 없음, 정답은 저녁 게시 때 댓글)
+//   node src/cli.mjs check                              연결 상태 한 번에 보기 (키·토큰·최근 업로드·Actions·만료일, 게시 안 함)
 //   node src/cli.mjs stats                              최근 글 반응(Threads 인사이트·인스타 좋아요) → data/stats.json + 형식별 요약
 //   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
 //   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
@@ -185,7 +186,7 @@ function emitToken(name, { token: t, expiresInDays }, flags) {
 
 async function main() {
   const [cmd, arg, ...rest] = process.argv.slice(2);
-  const noArg = ['auto', 'shorts', 'links', 'stats', 'lunch'].includes(cmd);
+  const noArg = ['auto', 'shorts', 'links', 'stats', 'lunch', 'check'].includes(cmd);
   const flags = noArg ? [arg, ...rest].filter(Boolean) : rest;
   const mock = flags.includes('--mock');
   loadEnv();
@@ -234,6 +235,15 @@ ${tiktok.authUrl(env, state)}
     const md = report(stats);
     console.log(md);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`);
+    return;
+  }
+  if (cmd === 'check') {
+    const { healthReport } = await import('./health.mjs');
+    const { text, failed } = await healthReport(process.env, readHistory(), { github: !process.env.GITHUB_ACTIONS });
+    console.log(text);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}
+`);
+    if (failed) process.exitCode = 1;
     return;
   }
   if (cmd === 'links') { console.log(`✅ ${writePage(readHistory(), { handle: process.env.THREADS_HANDLE })}`); return; }

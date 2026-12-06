@@ -1,5 +1,5 @@
 {
-  "_설명": "쿠팡 파트너스 검색 결과 링크 (파트너스 사이트 '상품 링크' → 검색 → 링크 아이콘으로 직접 만든 것, 2026-12-05, 12/6 28개 추가). 쿠팡 API 키 전까지 링크 페이지에 '쿠팡에서 찾아보기'로 상시 노출. 가격은 API 값이 아니라 표시하지 않음",
+  "_설명": "쿠팡 파트너스 검색 결과 링크 (파트너스 사이트 '상품 링크' → 검색 → 링크 아이콘으로 직접 만든 것, 2026-12-05, 12/6 28개 추가, 12/6 시즌 키워드 21개 추가 — 디지털 체중계는 쿠팡 검색 결과가 없어 '체중계' 검색 링크). 쿠팡 API 키 전까지 링크 페이지에 '쿠팡에서 찾아보기'로 상시 노출. 가격은 API 값이 아니라 표시하지 않음",
   "links": [
     {
       "keyword": "맥세이프 차량 거치대",
@@ -148,6 +148,90 @@
     {
       "keyword": "전동 거품기",
       "url": "https://link.coupang.com/a/jfE5ClSSfk"
+    },
+    {
+      "keyword": "셀카봉 삼각대",
+      "url": "https://link.coupang.com/a/jgeO5k0lCT"
+    },
+    {
+      "keyword": "스마트워치 스트랩",
+      "url": "https://link.coupang.com/a/jgeRza1EkK"
+    },
+    {
+      "keyword": "LED 네온사인",
+      "url": "https://link.coupang.com/a/jgeVhyEkAC"
+    },
+    {
+      "keyword": "커튼 조명",
+      "url": "https://link.coupang.com/a/jgeVR8DjR6"
+    },
+    {
+      "keyword": "크리스마스 포장지",
+      "url": "https://link.coupang.com/a/jgeWNniXRI"
+    },
+    {
+      "keyword": "크리스마스 양말",
+      "url": "https://link.coupang.com/a/jgeXhcBCh2"
+    },
+    {
+      "keyword": "선물 포장 박스",
+      "url": "https://link.coupang.com/a/jgeXJLKA8a"
+    },
+    {
+      "keyword": "크리스마스 트리 장식",
+      "url": "https://link.coupang.com/a/jgeYaB4LyS"
+    },
+    {
+      "keyword": "겨울 핸들 커버",
+      "url": "https://link.coupang.com/a/jgeYBZ5dEO"
+    },
+    {
+      "keyword": "루돌프 머리띠",
+      "url": "https://link.coupang.com/a/jgeY4ywP6a"
+    },
+    {
+      "keyword": "산타 모자",
+      "url": "https://link.coupang.com/a/jgeZxaPV0u"
+    },
+    {
+      "keyword": "앵두전구",
+      "url": "https://link.coupang.com/a/jgeZXTsphY"
+    },
+    {
+      "keyword": "스마트폰 짐벌",
+      "url": "https://link.coupang.com/a/jge0qMQTa8"
+    },
+    {
+      "keyword": "탁상 달력",
+      "url": "https://link.coupang.com/a/jge0Sso096"
+    },
+    {
+      "keyword": "데스크 매트",
+      "url": "https://link.coupang.com/a/jge1jSoFau"
+    },
+    {
+      "keyword": "2027 다이어리",
+      "url": "https://link.coupang.com/a/jge1L38ncG"
+    },
+    {
+      "keyword": "요가매트",
+      "url": "https://link.coupang.com/a/jge2fJJc1Q"
+    },
+    {
+      "keyword": "폼롤러",
+      "url": "https://link.coupang.com/a/jge2HeasiO"
+    },
+    {
+      "keyword": "줄넘기",
+      "url": "https://link.coupang.com/a/jge29AlRYq"
+    },
+    {
+      "keyword": "스마트 줄넘기",
+      "url": "https://link.coupang.com/a/jge3z46wwe"
+    },
+    {
+      "keyword": "디지털 체중계",
+      "url": "https://link.coupang.com/a/jge5TPJ3u0"
     }
   ]
 }

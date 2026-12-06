@@ -31,5 +31,6 @@ jobs:
           }
           status=0
           if [ -n "$THREADS_ACCESS_TOKEN" ]; then refresh THREADS_ACCESS_TOKEN refresh || status=1; fi
-          if [ -n "$IG_ACCESS_TOKEN" ]; then refresh IG_ACCESS_TOKEN ig-refresh || status=1; fi
+          # 페이지 토큰(EAA…)은 만료가 없어 연장 안 함. Instagram 로그인 토큰(IG…)만
+          if [[ "$IG_ACCESS_TOKEN" == IG* ]]; then refresh IG_ACCESS_TOKEN ig-refresh || status=1; fi
           exit $status

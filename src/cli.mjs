@@ -7,7 +7,7 @@
 //   node src/cli.mjs preview 물가 --format market [--mock]   (⑦ KAMIS 부산 장바구니 물가, 키워드는 무시)
 //   node src/cli.mjs post    "<키워드>" [--format …] [--publish]
 //   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
-//   node src/cli.mjs token check|exchange|refresh|ig-refresh [--update-env | --stdout]
+//   node src/cli.mjs token check|exchange|refresh|ig-refresh|ig-page|ig-check [--update-env | --stdout]
 //   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
 //   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
 //   node src/cli.mjs upload-test tiktok|youtube         가장 최근 쇼츠 영상을 비공개로 올려 연결 확인
@@ -110,6 +110,19 @@ async function publish(r, mock, { shorts = true } = {}) {
 }
 
 async function token(sub, flags) {
+  if (sub === 'ig-page') {
+    for (const k of ['IG_ACCESS_TOKEN', 'IG_APP_ID', 'IG_APP_SECRET']) if (!process.env[k]) throw new Error(`${k} 가 없습니다`);
+    const r = await instagram.pageToken(process.env);
+    setEnv('IG_ACCESS_TOKEN', r.token);
+    setEnv('IG_USER_ID', r.userId);
+    console.log(`✅ 페이지 '${r.page}' → 인스타 @${r.username} (id ${r.userId}). 만료 없는 페이지 토큰을 .env 에 저장`);
+    return;
+  }
+  if (sub === 'ig-check') {
+    const me = await instagram.whoami(process.env);
+    console.log(`✅ 인스타 토큰 정상: @${me.username} (id ${me.id})`);
+    return;
+  }
   if (sub === 'ig-refresh') {
     if (!instagram.enabled(process.env)) throw new Error('IG_ACCESS_TOKEN 이 없습니다');
     return emitToken('IG_ACCESS_TOKEN', await instagram.refreshToken(process.env), flags);

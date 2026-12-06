@@ -43,6 +43,7 @@
 - `src/auto.mjs` — 요일 편성 `PLAN`, 키워드 고르기(21일 안 쓴 것·가장 오래된 것), 플랫폼 부족 시 대체(①→단독, ⑤→①), 같은 날 중복 게시 방지
 - `src/threads.mjs` — 텍스트 게시(컨테이너 → publish, 댓글은 reply_to_id 로 줄줄이), 토큰 교환·연장·확인
 - `src/cli.mjs` — `auto [--date]`, `preview|post "<키워드>" --format …`, `token check|exchange|refresh`. 게시 기록 `data/posted.jsonl`(git 에 저장 — Actions 가 이어서 씀)
+- `config/seasons.json` 시즌 키워드(12/6): 크리스마스 12/1~25·새해 준비 12/26~1/20 — 기간 안엔 카테고리마다 시즌 키워드 먼저(`seasonOn`·`withSeason`), 금요일 장바구니도 시즌 테마, 링크 페이지 맨 앞 '○○ 특집' 탭, 검색용 페이지는 모든 시즌 유지. 알리·11번가 실검색으로 관련 상품 나오는 것만 넣음. 저녁 글은 점심 투표가 쓴 키워드를 다시 쓸 수 있음(같은 날만 피함). 시즌 키워드 쿠팡 링크는 아직 없음(파트너스 사이트에서 만들어야)
 - `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
 - `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. 음성은 Gemini TTS(부산 사투리 아기 호랑이 호멍이 말투 — 밝고 앳되게·빠르고 툭툭·말끝 안 끌기, 목소리 **Laomedeia** 12/6 사용자 선택, 전엔 Gacrux 자갈치 아지매) → 실패 시 영상 전체를 Cloud TTS(Chirp3 HD) 로, 키 둘 다 없으면 무음. 내레이션의 가격은 한글로 풀어 읽힘(`readNum`, '7,400원'을 쉼표에서 끊어 읽는 문제). 캐릭터 **호멍이**(지인 그림, 사용자가 써도 된다고 함 2026-12-04) 원본은 `assets/homeong/`(git 제외), `MASCOT_DIR` 지정 시 장면별 표정(`mood`)으로 나옴. 공개 저장소라 원본 대신 암호화 묶음 `assets/homeong.tar.enc` 만 커밋 → Actions 가 시크릿 `MASCOT_KEY` 로 풀어 씀. 그림 바꾸면 `bash scripts/pack-mascot.sh` 후 커밋 (비밀번호는 .env 의 MASCOT_KEY)
 - 영상 12/6 개편: 첫 장면 = 가격 차이('2.1배 차이', 빨간 큰 글자 `big`)·가장 싼 상품 사진·놀란 호멍이, 말도 숫자부터('아따마, 두 배 넘게 차이 난다! ○○, 이거 얼만교!'). 배경은 남색 → 밝은 주황(#ffedd5, 사용자: 칙칙하다)

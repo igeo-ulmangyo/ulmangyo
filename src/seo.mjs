@@ -6,13 +6,14 @@ import { join } from 'node:path';
 import { PLATFORM, won, kstStamp } from './compose.mjs';
 import { itemLabel } from './formats.mjs';
 import { CSS, esc, img, lpLink } from './links.mjs';
+import { writeBlog, postsFor, postPath, headline } from './blog.mjs';
 
 export const SITE = 'https://igeo-ulmangyo.github.io/ulmangyo/';
 export const slug = (kw) => kw.trim().replace(/[\s/]+/g, '-');
 export const kwPath = (kw) => `k/${slug(kw)}.html`;
 const day = (d) => new Date(d).toISOString().slice(0, 10);
 
-const shell = ({ title, desc, path, body }) => `<!DOCTYPE html>
+export const shell = ({ title, desc, path, body, extraCss = '' }) => `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="${path.includes('/') ? '../' : './'}">
 <title>${esc(title)}</title>
@@ -24,11 +25,11 @@ const shell = ({ title, desc, path, body }) => `<!DOCTYPE html>
 .note{font-size:13px;color:#57534e;line-height:1.7}.note li{margin:2px 0}
 .rel a{display:inline-block;margin:3px 4px 3px 0;padding:6px 11px;border-radius:999px;background:#fff;font-size:12.5px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:7px 4px;border-top:1px solid #f5f5f4;text-align:left}th{color:#a8a29e;font-weight:600;font-size:12px}
-td.n{text-align:right;white-space:nowrap}
+td.n{text-align:right;white-space:nowrap}${extraCss}
 </style></head><body><main>
 <p class="crumb"><a href="./">🏠 이거 얼만교?</a> › ${esc(title.split(' | ')[0])}</p>
 ${body}
-<footer>${img('peek', '빼꼼 호멍이')}<a href="./">최저가 링크 모음으로</a> · 캐릭터 호멍이 그림의 저작권은 원작자에게 있습니다.</footer>
+<footer>${img('peek', '빼꼼 호멍이')}<a href="./">최저가 링크 모음으로</a> · <a href="blog/">블로그</a> · 캐릭터 호멍이 그림의 저작권은 원작자에게 있습니다.</footer>
 </main></body></html>
 `;
 
@@ -68,6 +69,7 @@ ${history_}
 <ul><li>최저가는 <b style="font-size:13px">배송비·쿠폰·카드 할인</b>에 따라 바뀌어요. 결제 직전 금액으로 비교하이소.</li>
 <li>알리는 해외 배송이라 보통 1~2주 걸려요. 급하믄 쿠팡, 아이믄 알리.</li>
 <li>이름이 같아도 사양·구성이 다를 수 있어요. 상세 페이지에서 확인!</li></ul></section>
+${postsFor(history, kw).length ? `<section><h2 style="font-size:15px">📝 ${esc(kw)} 비교 글</h2><p class="rel">${postsFor(history, kw).map((h) => `<a href="${esc(postPath(h))}">${esc(headline(h).title)}</a>`).join('')}</p></section>` : ''}
 ${siblings.length ? `<section><h2 style="font-size:15px">${esc(category)} 다른 물건</h2><p class="rel">${siblings.map((s) => `<a href="${esc(kwPath(s))}">${esc(s)}</a>`).join('')}</p></section>` : ''}`;
   return shell({
     title: `${kw} 최저가 비교 — 쿠팡·알리·G마켓·옥션 | 이거 얼만교?`,
@@ -132,6 +134,7 @@ export function writeSeo(dir, history, { coupang = [], ali = [], categories = {}
     writeFileSync(join(dir, 'market.html'), market);
     urls.push({ path: 'market.html', lastmod: day([...history].reverse().find((x) => x.format === 'market').at) });
   } else if (existsSync(join(dir, 'market.html'))) unlinkSync(join(dir, 'market.html'));
+  urls.push(...writeBlog(dir, history));
   writeFileSync(join(dir, 'sitemap.xml'), sitemap(urls));
   return urls.length;
 }

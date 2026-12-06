@@ -146,7 +146,7 @@ ${CSS}</style></head><body><main>
 ${img('hello', '손 흔드는 호멍이')}
 <h1>이거 얼만교?${handle ? `<small>@${esc(handle)}</small>` : ''}</h1>
 <p class="sub">같은 물건, 어디가 제일 쌀까?<br>알리·쿠팡·11번가 검색 상위 최저가를 매일 비교해요</p>
-<nav class="sns">${SNS.map(([n, u, c]) => `<a href="${u}" style="background:${c}" target="_blank" rel="noopener">${n}</a>`).join('')}</nav>
+<nav class="sns">${SNS.map(([n, u, c]) => `<a href="${u}" style="background:${c}" target="_blank" rel="noopener">${n}</a>`).join('')}<a href="blog/" style="background:#ea580c">📝 블로그</a></nav>
 </header>
 ${programs.length || lpm.length ? `<p class="ad">📢 이 페이지는 ${esc(programs.join(', '))} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.${lpm.length ? ` ${esc(lpm.map((m) => m.name).join('·'))} 링크: ${esc(linkprice.disclosure)}` : ''} 가격은 게시 시점 기준이며 바뀔 수 있어요.</p>` : ''}
 ${cards ? `<div class="head">${img('cool', '엄지척 호멍이', 'sm')}<div><h2>호멍이가 찾은 최저가</h2><p class="when">영상·글에 나온 상품 링크예요</p></div></div>${cards}`

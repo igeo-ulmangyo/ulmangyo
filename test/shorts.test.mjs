@@ -126,3 +126,24 @@ test('검색용 키워드 페이지: 제휴 표기·sponsored·정규 주소, �
   assert.equal(kwPath('C타입 고속충전기 20W'), 'k/C타입-고속충전기-20W.html');
   assert.match(sitemap([{ path: '' }, { path: kwPath('손난로') }]), /<loc>https:\/\/igeo-ulmangyo\.github\.io\/ulmangyo\/<\/loc>/);
 });
+
+test('블로그: 저녁 글마다 글 1편, 점심 투표 제외, 대가성 문구·sponsored·주간 정리', async () => {
+  const { blogPosts, articlePage, weeks, postPath } = await import('../src/blog.mjs');
+  const pick = (platform, price, aff) => ({ platform, title: `휴대용 손난로 ${platform}`, price, image: 'x', shipping: '해외배송', sold: 50, affiliateUrl: aff });
+  const h = [
+    { at: '2026-12-07T09:40:00Z', format: 'compare', keyword: '휴대용 손난로', postId: '1', data: { picks: { aliexpress: pick('aliexpress', 3000, 'https://s.click.aliexpress.com/e/x'), elevenst: pick('elevenst', 9000, null) } } },
+    { at: '2026-12-07T03:30:00Z', slot: 'lunch', format: 'poll', keyword: '장패드', postId: '2', data: { picks: {} } },
+    { at: '2026-12-08T09:40:00Z', format: 'betrayal', keyword: '크리스마스 트리 장식', postId: '3', data: { picks: { aliexpress: pick('aliexpress', 2400, 'https://s.click.aliexpress.com/e/y') }, stats: {} } },
+  ];
+  const posts = blogPosts(h);
+  assert.equal(posts.length, 2);
+  assert.equal(postPath(posts[0]), 'blog/2026-12-07-휴대용-손난로.html');
+  const html = articlePage(posts[0]);
+  assert.match(html, /<p class="ad">📢 이 글은 알리익스프레스 어필리에이트/);
+  assert.match(html, /rel="sponsored nofollow noopener"/);
+  assert.match(html, /손 시려서 폰도 못 만지제\?/);
+  assert.match(html, /같은 제품이라는 뜻은 아니에요/);
+  assert.match(html, /최근 판매 50개/);
+  assert.doesNotMatch(html, /써 ?봤|써 ?보니/);
+  assert.equal(weeks(posts).length, 1);
+});

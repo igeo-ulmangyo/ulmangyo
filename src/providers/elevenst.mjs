@@ -36,6 +36,7 @@ export function normalize(xml) {
       url: tag(p, 'DetailPageUrl') || tag(p, 'ProductDetailUrl'),
       affiliateUrl: null,
       seller: tag(p, 'Seller') || null,
+      reviews: num(tag(p, 'ReviewCount')), // 리뷰 수 — '검증된 상품' 고르기용 (pick.mjs)
       shipping: { '무료': '무료배송', '조건부무료': '조건부 무료배송' }[tag(p, 'Delivery')] || tag(p, 'Delivery') || null,
     };
   }).filter((p) => p.price > 0 && p.title);

@@ -118,3 +118,26 @@ test('시즌: 기간 안이면 시즌 키워드가 먼저, 해 넘김 기간도'
   assert.equal(orderKeywords(list, [], new Date())[0], '트리');
   assert.deepEqual(withSeason('A', kw, null), ['충전기', '케이블']);
 });
+
+test('최저가: 판매·리뷰 10개 미만은 빼고 고른다 (없으면 전체에서)', async () => {
+  const { summarize } = await import('../src/pick.mjs');
+  const items = [
+    { title: '휴대용 손난로 충전식', price: 3000, sold: 2 },
+    { title: '휴대용 손난로 보조배터리', price: 4000, sold: 120 },
+    { title: '휴대용 손난로 미니', price: 5000, reviews: 30 },
+  ];
+  assert.equal(summarize(items, '휴대용 손난로').pick.price, 4000);
+  assert.equal(summarize(items.map((x) => ({ ...x, sold: 1, reviews: undefined })), '휴대용 손난로').pick.price, 3000);
+  assert.equal(summarize([{ title: '휴대용 손난로', price: 3000 }, { title: '휴대용 손난로 대', price: 3500, sold: 50 }], '휴대용 손난로').pick.price, 3000); // 쿠팡처럼 값 없으면 안 거름
+});
+
+test('쇼츠: 고민 한마디로 시작하고 한 줄 결론으로 끝난다', async () => {
+  const { buildScript } = await import('../src/video/script.mjs');
+  const pick = (platform, price) => ({ platform, title: '휴대용 손난로', price, image: 'x', shipping: '해외배송' });
+  const r = { format: 'compare', keyword: '휴대용 손난로', data: { picks: { aliexpress: pick('aliexpress', 3000), elevenst: pick('elevenst', 9000) } }, post: { body: '광고\n본문', linked: ['aliexpress'] } };
+  const { scenes } = buildScript(r);
+  assert.match(scenes[0].say, /^손 시려서 폰도 못 만지제\? 아따마/);
+  assert.match(scenes[0].sub.slice(0, 2).join(' '), /손 시려서 폰도 못 만지제\?/);
+  assert.match(scenes.at(-2).say, /충전식이믄 용량부터 보래이/);
+  assert.doesNotMatch(JSON.stringify(scenes), /써 ?봤|써 ?보니|내 거/);
+});

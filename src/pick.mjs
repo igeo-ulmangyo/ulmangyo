@@ -37,11 +37,17 @@ export function pickCheapest(items, keyword, opts) {
 }
 
 // 최저가 + 관련 상품의 중간 가격·개수 (⑥ 최저가의 배신, 단독 글에 쓴다)
-export function summarize(items, keyword, { minRelevance = 0.6, outlierRatio = 0.25 } = {}) {
+// 검증된 상품 (12/6, 쇼핑 쇼츠 참고 영상: '리뷰 많고 꾸준히 팔리는 상품에 연결해야 신뢰·재고가 낫다'):
+// 알리는 최근 판매량(sold), 11번가는 리뷰 수(reviews). 값이 없는 플랫폼(쿠팡 등)은 거르지 않는다
+export const proofOf = (p) => p.sold ?? p.reviews ?? null;
+export function summarize(items, keyword, { minRelevance = 0.6, outlierRatio = 0.25, minProof = 10 } = {}) {
   const relevant = items.filter((p) => relevance(p.title, keyword) >= minRelevance);
   if (!relevant.length) return null;
   const mid = median(relevant.map((p) => p.price));
   // 부품·옵션 미끼 상품(예: 교체용 링 1,200원) 제거: 중앙값의 25% 미만은 버린다
   const sane = relevant.filter((p) => p.price >= mid * outlierRatio);
-  return { pick: sane.reduce((a, b) => (b.price < a.price ? b : a)), median: mid, count: relevant.length };
+  // 판매·리뷰가 minProof 이상인 것 중 최저가. 그런 게 하나도 없으면 전체 중 최저가 (글이 아예 안 나가는 것보단 낫다)
+  const proven = sane.filter((p) => proofOf(p) === null || proofOf(p) >= minProof);
+  const pool = proven.length ? proven : sane;
+  return { pick: pool.reduce((a, b) => (b.price < a.price ? b : a)), median: mid, count: relevant.length };
 }

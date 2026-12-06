@@ -8,6 +8,7 @@
 //   node src/cli.mjs post    "<키워드>" [--format …] [--publish]
 //   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
 //   node src/cli.mjs token check|exchange|refresh|ig-refresh|ig-page|ig-check [--update-env | --stdout]
+//   node src/cli.mjs stats                              최근 글 반응(Threads 인사이트·인스타 좋아요) → data/stats.json + 형식별 요약
 //   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
 //   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
 //   node src/cli.mjs upload-test tiktok|youtube         가장 최근 쇼츠 영상을 비공개로 올려 연결 확인
@@ -149,7 +150,7 @@ function emitToken(name, { token: t, expiresInDays }, flags) {
 
 async function main() {
   const [cmd, arg, ...rest] = process.argv.slice(2);
-  const noArg = ['auto', 'shorts', 'links'].includes(cmd);
+  const noArg = ['auto', 'shorts', 'links', 'stats'].includes(cmd);
   const flags = noArg ? [arg, ...rest].filter(Boolean) : rest;
   const mock = flags.includes('--mock');
   loadEnv();
@@ -190,6 +191,16 @@ ${tiktok.authUrl(env, state)}
     console.log(`✅ 업로드 완료: ${res.url || res.id} (${res.privacy})`);
     return;
   }
+  if (cmd === 'stats') {
+    const { collect, saveStats, report } = await import('./stats.mjs');
+    const { stats, notes } = await collect(readHistory(), process.env);
+    saveStats(stats);
+    for (const n of notes) console.warn(`⚠️ ${n}`);
+    const md = report(stats);
+    console.log(md);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`);
+    return;
+  }
   if (cmd === 'links') { console.log(`✅ ${writePage(readHistory(), { handle: process.env.THREADS_HANDLE })}`); return; }
 
   let r;
@@ -209,7 +220,7 @@ ${tiktok.authUrl(env, state)}
       r = await buildBasket(theme, process.env, { mock });
     } else r = await buildPost(format, arg, process.env, { mock });
   } else {
-    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | links | token … | auth youtube|tiktok');
+    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | links | stats | token … | auth youtube|tiktok');
     process.exit(2);
   }
 

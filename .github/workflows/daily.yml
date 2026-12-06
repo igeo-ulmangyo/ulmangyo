@@ -36,6 +36,12 @@ jobs:
           else
             echo "MASCOT_KEY 없음 → 캐릭터 없이 만듭니다"
           fi
+      - name: 지난 글 반응 모으기 (Threads 인사이트·인스타 좋아요)
+        continue-on-error: true
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: node src/cli.mjs stats
       - name: 글 만들기 / 게시
         env:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}

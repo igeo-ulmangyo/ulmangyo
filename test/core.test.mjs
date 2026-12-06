@@ -73,3 +73,17 @@ test('쿠팡 signed-date 형식 yyMMddTHHmmssZ', () => {
   const h = coupang.authHeader('GET', '/p', 'q=1', 'AK', 'SK', NOW);
   assert.match(h, /^CEA algorithm=HmacSHA256, access-key=AK, signed-date=261204T060000Z, signature=[0-9a-f]{64}$/);
 });
+
+test('반응 요약: 댓글·공유를 무겁게, 형식별 평균과 TOP3', async () => {
+  const { report, score } = await import('../src/stats.mjs');
+  const stats = { updated: '2026-12-10T00:00:00Z', posts: {
+    a: { at: '2026-12-07T09:30:00Z', format: 'compare', keyword: 'A', threads: { views: 100, likes: 2, replies: 1 } },
+    b: { at: '2026-12-09T09:30:00Z', format: 'quiz', keyword: 'B', threads: { views: 50, likes: 1, replies: 4 }, instagram: { likes: 3, comments: 1 } },
+  } };
+  assert.equal(score(stats.posts.a), 5);
+  assert.equal(score(stats.posts.b), 1 + 12 + 3 + 3);
+  const md = report(stats);
+  assert.match(md, /② 퀴즈 \| 1 \| 50/);
+  assert.ok(md.indexOf('② 퀴즈') < md.indexOf('① 비교'));
+  assert.match(md, /1\. 2026-12-09 ② 퀴즈 'B'/);
+});

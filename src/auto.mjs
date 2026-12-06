@@ -5,6 +5,7 @@ import { ROOT } from './env.mjs';
 import * as aliexpress from './providers/aliexpress.mjs';
 import * as coupang from './providers/coupang.mjs';
 import * as kamis from './providers/kamis.mjs';
+import * as atprice from './providers/atprice.mjs';
 import * as elevenst from './providers/elevenst.mjs';
 import { summarize, relevance } from './pick.mjs';
 import { composeCompare } from './compose.mjs';
@@ -148,17 +149,18 @@ export async function buildBasket(theme, env, { mock = false, now = new Date() }
   return { format: 'basket', keyword: theme.name, post: composeBasket(theme.name, baskets, { now }), data: { baskets }, notes };
 }
 
-// ⑦ 장바구니 물가: KAMIS 부산 소매가격 (링크 없는 글)
+// ⑦ 장바구니 물가: 부산 소매가격 (링크 없는 글). 공공데이터포털(DATA_GO_KR_KEY) 우선, 없으면 KAMIS 키
 export async function buildMarket(env, { mock = false, now = new Date() } = {}) {
   let m;
+  const src = atprice.enabled(env) ? atprice : kamis.enabled(env) ? kamis : null;
   if (mock) m = { region: '부산', rows: Object.entries(readJson(join(ROOT, 'fixtures', 'kamis.json'))).flatMap(([c, j]) => kamis.normalize(j, c)) };
-  else if (!kamis.enabled(env)) return { format: 'market', keyword: '장바구니 물가', post: { skip: 'KAMIS 키 없음 → 일요일 휴식' }, notes: [] };
+  else if (!src) return { format: 'market', keyword: '장바구니 물가', post: { skip: '농수산물 가격 키 없음(DATA_GO_KR_KEY·KAMIS) → 일요일 휴식' }, notes: [] };
   else {
-    try { m = await kamis.market(env); }
-    catch (e) { return { format: 'market', keyword: '장바구니 물가', post: { skip: `KAMIS 오류 (${e.message.slice(0, 200)})` }, notes: [] }; }
+    try { m = await src.market(env, { now }); }
+    catch (e) { return { format: 'market', keyword: '장바구니 물가', post: { skip: `${src.id} 오류 (${e.message.slice(0, 200)})` }, notes: [] }; }
   }
   const keyword = `${m.region} 장바구니 물가`;
-  return { format: 'market', keyword, post: composeMarket(m.region, m.rows, { now }), data: { region: m.region, rows: m.rows }, notes: [] };
+  return { format: 'market', keyword, post: composeMarket(m.region, m.rows, { now, source: m.source }), data: { region: m.region, rows: m.rows, source: m.source }, notes: [] };
 }
 
 // 오늘 올릴 글 하나. 이미 오늘 올렸으면 { skip }

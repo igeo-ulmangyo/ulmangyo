@@ -20,7 +20,7 @@
 | 목 | ① 가격 비교 | PC 주변기기·데스크테리어 |
 | 금 | ④ 5만 원 장바구니 (플랫폼별 구성표) | 데스크테리어/자취방/차량 순환 |
 | 토 | ⑤ 비슷한 제품 찾기 ("원본/짝퉁" 단정 금지) | 유행템 (알리 hotproduct API) |
-| 일 | ⑦ 장바구니 물가 (링크 없음, KAMIS 부산 소매가격 1주 전 대비 오른/내린 TOP3, 출처 표기) — 키 없으면 휴식, 세일 특집 영향 안 받음 (2026-12-05) | 채소·과일·축산·수산 |
+| 일 | ⑦ 장바구니 물가 (링크 없음, aT 부산 소매가격(공공데이터포털, 없으면 KAMIS) 1주 전 대비 오른/내린 TOP3, 출처 표기) — 키 없으면 휴식, 세일 특집 영향 안 받음 (2026-12-05) | 채소·과일·축산·수산 |
 - ③ 동시 주문 배송 경쟁은 실제 구매가 필요해 자동화 대상 아님
 
 ## 절대 규칙
@@ -33,6 +33,7 @@
 
 ## 구조
 - `src/providers/elevenst.mjs` — 11번가 OpenAPI 상품검색(EUC-KR XML, 가격만·링크 없음). 키 `ELEVENST_API_KEY`(셀러오피스 > OPEN API 관리, **180일마다 갱신 — 2026-12-05 발급 → 2027-06 초 만료**). 셀링툴 업체 필수라 '링크프라이스' 선택. 약관 6조④(데이터 복제·저장 금지) 소지 있으나 사용자 결정으로 사용, 막히면 뺀다
+- `src/providers/atprice.mjs` — 공공데이터포털 aT 일별 도·소매 가격(data.go.kr/data/15156057, 자동승인, 키 `DATA_GO_KR_KEY` 12/6 발급·실호출 검증). 품목코드 필수라 48품목 각 1회, 부산(sgg 2100) 소매(se 01), 시장별 값은 두 날 모두 조사된 시장끼리 평균. ⑦ 은 이걸 우선, 없으면 KAMIS
 - `src/providers/kamis.mjs` — KAMIS 일별 부류별 소매가격(`dailyPriceByCategoryList`, 부산 2100, 적으면 전국). 키 `KAMIS_CERT_KEY`·`KAMIS_CERT_ID`. 응답 형식은 문서 기준(실키 미검증)
 - `src/providers/{coupang,aliexpress}.mjs` — 검색 + `normalize()` 로 공통 형식 `{platform,title,price,url,affiliateUrl,seller,shipping}`. 알리는 `hot()`(인기상품)도. naver 는 미사용
 - `src/pick.mjs` — 키워드 관련도(동의어 포함) 필터 → 중앙값 25% 미만(부품 미끼) 제거 → 최저가. `summarize()` 는 중간 가격·개수도

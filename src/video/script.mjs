@@ -152,7 +152,7 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       { lines: ['이번 주', '장바구니 물가'], sub: [`${region} 소매가격`, '1주 전과 비교'], mood: 'idea', say: `이번 주 ${region} 장바구니, 이거 얼만교! 뭐가 올랐노?` },
       ...(up.length ? [{ lines: ['📈 오른 것'], sub: up.map(row), mood: 'strict', say: `아따마, ${say(up, '올랐다')}!`, min: 4 }] : []),
       ...(down.length ? [{ lines: ['📉 내린 것'], sub: down.map(row), mood: 'happy', say: `${say(down, '내렸다')}. 이거 사라!`, min: 4 }] : []),
-      { lines: ['출처', 'KAMIS'], sub: ['한국농수산식품유통공사'], mood: 'cool', say: '장 보기 전에 함 보고 가래이.' },
+      { lines: ['출처', data.source === 'atprice' ? '공공데이터포털' : 'KAMIS'], sub: ['한국농수산식품유통공사'], mood: 'cool', say: '장 보기 전에 함 보고 가래이.' },
       outro,
     ];
   } else throw new Error(`영상 대본 없음: ${format}`);

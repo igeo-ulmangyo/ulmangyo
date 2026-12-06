@@ -128,7 +128,7 @@ test('⑦ 장바구니 물가: 링크·대가성 문구 없음, 출처 표기, �
   assert.match(r.post.body, /출처: 한국농수산식품유통공사 KAMIS/);
   assert.match(r.post.body, /배추\(봄\) 1포기 4,980원 ▲16%/); // 중품(3,980원)이 아닌 상품
   assert.ok(within(r.post));
-  assert.match((await autoPost({}, { now: SUN, history: [] })).skip, /KAMIS 키 없음/);
+  assert.match((await autoPost({}, { now: SUN, history: [] })).skip, /가격 키 없음/);
 });
 
 test('11번가 응답(XML) 정규화: 할인가, 무료배송, 링크 없음', async () => {
@@ -139,4 +139,12 @@ test('11번가 응답(XML) 정규화: 할인가, 무료배송, 링크 없음', a
   assert.equal(it.shipping, '무료배송');
   assert.equal(it.affiliateUrl, null);
   assert.equal(it.title, '고타야 맥세이프 차량용 거치대');
+});
+
+test('공공데이터포털 소매가격: 같은 시장끼리 1주 전과 비교, 상품 등급 우선', async () => {
+  const { normalize } = await import('../src/providers/atprice.mjs');
+  const r = (d, m, p, grd = '상품') => ({ exmn_ymd: d, mrkt_cd: m, exmn_dd_prc: String(p), item_nm: '갈치', vrty_nm: '국산(냉장)', grd_nm: grd, unit_sz: '1', unit: '마리' });
+  const rows = normalize([r('20261126', 'A', 8000), r('20261203', 'A', 7000), r('20261203', 'B', 99999), r('20261203', 'A', 1, '중품')], 600);
+  assert.equal(rows.length, 1);
+  assert.deepEqual([rows[0].kind, rows[0].rank, rows[0].price, rows[0].week, rows[0].day], ['국산 냉장', '상품', 7000, 8000, '2026-12-03']);
 });

@@ -213,7 +213,7 @@ export function marketMoves(rows, { top = 3, min = 3 } = {}) {
   };
 }
 
-export function composeMarket(region, rows, { now = new Date() } = {}) {
+export function composeMarket(region, rows, { now = new Date(), source } = {}) {
   const { up, down } = marketMoves(rows);
   if (up.length + down.length < 3) return { skip: '1주 전과 비교해 크게 바뀐 품목이 3개 미만' };
   const day = rows.find((r) => r.day)?.day;
@@ -225,7 +225,7 @@ export function composeMarket(region, rows, { now = new Date() } = {}) {
     down.length ? '' : null, down.length ? '📉 내린 것' : null, ...down.map(row),
     '',
     down.length ? `👉 이번 주 장보기는 ${itemLabel(down[0])} 쪽이 이득` : '👉 이번 주는 오른 품목 위주라 장보기 전 한 번 더 비교',
-    '출처: 한국농수산식품유통공사 KAMIS',
+    source === 'atprice' ? '출처: 한국농수산식품유통공사 (공공데이터포털)' : '출처: 한국농수산식품유통공사 KAMIS',
   );
   return finish(body, [], []);
 }

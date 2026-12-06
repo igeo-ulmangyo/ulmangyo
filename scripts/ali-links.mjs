@@ -7,7 +7,10 @@ import { request } from '../src/providers/aliexpress.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (f) => JSON.parse(readFileSync(join(ROOT, 'config', f), 'utf8'));
-const keywords = Object.entries(read('keywords.json')).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v);
+const keywords = [...new Set([
+  ...Object.entries(read('keywords.json')).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v),
+  ...read('seasons.json').seasons.flatMap((x) => [...Object.values(x.keywords).flat(), ...(x.basket?.keywords || [])]), // 시즌 키워드도
+])];
 const queries = read('ali-queries.json');
 const searchUrl = (kw) => `https://ko.aliexpress.com/w/wholesale-${encodeURIComponent((queries[kw] || kw).trim().replace(/\s+/g, '-'))}.html`;
 

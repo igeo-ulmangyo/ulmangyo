@@ -96,6 +96,17 @@ export async function gather(keyword, env, { mock = false } = {}) {
 }
 
 // 세일 특집은 요일 카테고리(없으면 전체)에서 키워드를 고른다
+// 시즌(크리스마스·새해 준비 등, config/seasons.json): 기간 안이면 { name, keywords, basket }
+export function seasonOn(now, config = readJson(join(ROOT, 'config', 'seasons.json'))) {
+  const md = kstDate(now).slice(5);
+  return (config.seasons || []).find((s) => (s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to)) || null;
+}
+// 카테고리 키워드 앞에 시즌 키워드를 붙인다 (안 쓴 키워드끼리는 앞쪽이 먼저 뽑힘)
+export function withSeason(category, kwConfig, season) {
+  const base = category ? kwConfig[category] || [] : allKeywords(kwConfig);
+  const extra = season ? (category ? season.keywords[category] || [] : Object.values(season.keywords).flat()) : [];
+  return [...new Set([...extra, ...base])];
+}
 const allKeywords = (kw) => Object.entries(kw).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v);
 
 async function hotItems(keyword, env, { mock }) {
@@ -182,15 +193,17 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
 
   if (plan.format === 'basket') {
     const { themes } = readJson(join(ROOT, 'config', 'baskets.json'));
-    const theme = themes[weekIndex(now) % themes.length];
+    const theme = seasonOn(now)?.basket || themes[weekIndex(now) % themes.length];
     return buildBasket(theme, env, { mock, now });
   }
 
   const kwConfig = readJson(join(ROOT, 'config', 'keywords.json'));
-  const keywords = plan.category ? kwConfig[plan.category] : allKeywords(kwConfig);
+  const keywords = withSeason(plan.category, kwConfig, seasonOn(now));
   const tried = [];
   // 상품을 못 찾으면 다음 키워드로 (최대 3번)
-  for (const kw of orderKeywords(keywords, history, now).slice(0, 3)) {
+  // 점심 투표(링크 없음)가 쓴 키워드도 저녁 링크 글엔 다시 쓸 수 있게 — 같은 날 것만 피함 (시즌 키워드를 투표가 먼저 써 버리는 걸 막음)
+  const evening = history.filter((h) => h.slot !== 'lunch' || kstDate(new Date(h.at)) === today);
+  for (const kw of orderKeywords(keywords, evening, now).slice(0, 3)) {
     const r = await buildPost(plan.format, kw, env, { mock, now, sale: plan.sale || null });
     if (!r.post.skip) return { ...r, notes: [...tried, ...r.notes] };
     tried.push(...r.notes, `'${kw}': ${r.post.skip} → 다음 키워드`);
@@ -204,7 +217,7 @@ export async function lunchPost(env, { mock = false, now = new Date(), history =
   if (history.some((h) => h.slot === 'lunch' && kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 점심 글 이미 게시함` };
   if (kstDay(now) === 3) return { skip: '수요일은 저녁 퀴즈가 있어 점심 투표 쉼' };
   const tried = [];
-  for (const kw of orderKeywords(allKeywords(readJson(join(ROOT, 'config', 'keywords.json'))), history, now).slice(0, 3)) {
+  for (const kw of orderKeywords(withSeason(null, readJson(join(ROOT, 'config', 'keywords.json')), seasonOn(now)), history, now).slice(0, 3)) {
     const { picks, notes } = await gather(kw, env, { mock });
     const post = Object.keys(picks).length ? composePoll(kw, picks, { now }) : { skip: '상품 없음' };
     if (!post.skip) return { format: 'poll', slot: 'lunch', keyword: kw, post, data: { picks, poll: post.poll }, notes: [...tried, ...notes] };

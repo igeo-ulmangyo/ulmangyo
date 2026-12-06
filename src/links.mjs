@@ -6,6 +6,7 @@ import { ROOT } from './env.mjs';
 import { PLATFORM, won, kstStamp } from './compose.mjs';
 import { marketMoves, itemLabel } from './formats.mjs';
 import { writeSeo, kwPath } from './seo.mjs';
+import { seasonOn } from './auto.mjs';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const TITLE = { compare: '어디가 제일 쌀까', single: '최저가 확인', betrayal: '최저가의 함정', trending: '인기 TOP3', basket: '5만 원 장바구니' };
@@ -180,7 +181,12 @@ export function writePage(history, opts) {
   mkdirSync(dir, { recursive: true });
   const cfg = (f) => { try { return JSON.parse(readFileSync(join(ROOT, 'config', f), 'utf8')); } catch { return {}; } };
   const conf = { coupang: cfg('coupang-links.json').links || [], ali: cfg('ali-links.json').links || [], categories: cfg('keywords.json'), linkprice: cfg('linkprice.json') };
-  writeFileSync(join(dir, 'index.html'), renderPage(history, { ...conf, ...opts }));
-  writeSeo(dir, history, conf);
+  // 시즌 특집: 링크 페이지엔 지금 시즌만 맨 앞 탭으로, 검색용 페이지는 모든 시즌 키워드를 늘 유지 (내년에도 검색 유입)
+  const seasons = cfg('seasons.json');
+  const seasonCat = (x) => [`${x.name} 특집`, [...new Set([...Object.values(x.keywords).flat(), ...(x.basket?.keywords || [])])]];
+  const now = seasonOn(opts?.now || new Date(), seasons);
+  const page = { ...conf, categories: now ? Object.fromEntries([seasonCat(now), ...Object.entries(conf.categories)]) : conf.categories };
+  writeFileSync(join(dir, 'index.html'), renderPage(history, { ...page, ...opts }));
+  writeSeo(dir, history, { ...conf, categories: { ...conf.categories, ...Object.fromEntries((seasons.seasons || []).map(seasonCat)) } });
   return join(dir, 'index.html');
 }

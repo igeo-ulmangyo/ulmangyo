@@ -102,3 +102,19 @@ test('check: 최근 게시 기록에서 플랫폼별 결과와 만료일을 보�
   assert.match(lines, /➖ tiktok: 올린 기록 없음/);
   assert.match(deadlines(new Date('2027-05-20T00:00:00+09:00')).join('\n'), /⚠️ 11번가 OpenAPI 키: 2027-06-03 \(14일 남음\) — 셀러오피스/);
 });
+
+test('시즌: 기간 안이면 시즌 키워드가 먼저, 해 넘김 기간도', async () => {
+  const { seasonOn, withSeason, orderKeywords } = await import('../src/auto.mjs');
+  const conf = { seasons: [
+    { name: '크리스마스', from: '12-01', to: '12-25', keywords: { A: ['트리'] }, basket: { name: '파티', keywords: [] } },
+    { name: '새해', from: '12-26', to: '01-20', keywords: { A: ['달력'] } },
+  ] };
+  assert.equal(seasonOn(new Date('2026-12-07T09:00:00+09:00'), conf).name, '크리스마스');
+  assert.equal(seasonOn(new Date('2027-01-05T09:00:00+09:00'), conf).name, '새해');
+  assert.equal(seasonOn(new Date('2027-02-05T09:00:00+09:00'), conf), null);
+  const kw = { A: ['충전기', '케이블'], B: ['마우스'] };
+  const list = withSeason('A', kw, seasonOn(new Date('2026-12-07T09:00:00+09:00'), conf));
+  assert.deepEqual(list, ['트리', '충전기', '케이블']);
+  assert.equal(orderKeywords(list, [], new Date())[0], '트리');
+  assert.deepEqual(withSeason('A', kw, null), ['충전기', '케이블']);
+});

@@ -15,7 +15,7 @@ export function sign(params, secret) {
   return createHmac('sha256', secret).update(base, 'utf8').digest('hex').toUpperCase();
 }
 
-async function request(method, extra, env) {
+export async function request(method, extra, env) {
   const params = {
     app_key: env.ALI_APP_KEY,
     method,

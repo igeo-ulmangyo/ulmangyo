@@ -1,14 +1,153 @@
 {
-  "_설명": "쿠팡 파트너스 검색 결과 링크 (파트너스 사이트 '상품 링크' → 검색 → 링크 아이콘으로 직접 만든 것, 2026-12-05). 쿠팡 API 키 전까지 링크 페이지에 '쿠팡에서 찾아보기'로 상시 노출. 가격은 API 값이 아니라 표시하지 않음",
+  "_설명": "쿠팡 파트너스 검색 결과 링크 (파트너스 사이트 '상품 링크' → 검색 → 링크 아이콘으로 직접 만든 것, 2026-12-05, 12/6 28개 추가). 쿠팡 API 키 전까지 링크 페이지에 '쿠팡에서 찾아보기'로 상시 노출. 가격은 API 값이 아니라 표시하지 않음",
   "links": [
-    { "keyword": "맥세이프 차량 거치대", "url": "https://link.coupang.com/a/jemQtvlldc" },
-    { "keyword": "C타입 고속충전기 20W", "url": "https://link.coupang.com/a/jemSQgAe0i" },
-    { "keyword": "노트북 거치대", "url": "https://link.coupang.com/a/jemTINihOe" },
-    { "keyword": "USB C 허브", "url": "https://link.coupang.com/a/jemUs7Dfyu" },
-    { "keyword": "무선 마우스 저소음", "url": "https://link.coupang.com/a/jemVd8Kdd7" },
-    { "keyword": "LED 센서등", "url": "https://link.coupang.com/a/jemVTxEh64" },
-    { "keyword": "멀티탭 정리함", "url": "https://link.coupang.com/a/jemWA9WIQ8" },
-    { "keyword": "휴대용 손난로", "url": "https://link.coupang.com/a/jemXk1yfn2" },
-    { "keyword": "차량용 무선충전 거치대", "url": "https://link.coupang.com/a/jemX1Mr68y" }
+    {
+      "keyword": "맥세이프 차량 거치대",
+      "url": "https://link.coupang.com/a/jemQtvlldc"
+    },
+    {
+      "keyword": "C타입 고속충전기 20W",
+      "url": "https://link.coupang.com/a/jemSQgAe0i"
+    },
+    {
+      "keyword": "노트북 거치대",
+      "url": "https://link.coupang.com/a/jemTINihOe"
+    },
+    {
+      "keyword": "USB C 허브",
+      "url": "https://link.coupang.com/a/jemUs7Dfyu"
+    },
+    {
+      "keyword": "무선 마우스 저소음",
+      "url": "https://link.coupang.com/a/jemVd8Kdd7"
+    },
+    {
+      "keyword": "LED 센서등",
+      "url": "https://link.coupang.com/a/jemVTxEh64"
+    },
+    {
+      "keyword": "멀티탭 정리함",
+      "url": "https://link.coupang.com/a/jemWA9WIQ8"
+    },
+    {
+      "keyword": "휴대용 손난로",
+      "url": "https://link.coupang.com/a/jemXk1yfn2"
+    },
+    {
+      "keyword": "차량용 무선충전 거치대",
+      "url": "https://link.coupang.com/a/jemX1Mr68y"
+    },
+    {
+      "keyword": "맥세이프 보조배터리",
+      "url": "https://link.coupang.com/a/jfEWGqdcXY"
+    },
+    {
+      "keyword": "C타입 케이블 고속충전",
+      "url": "https://link.coupang.com/a/jfEYPLeJ1o"
+    },
+    {
+      "keyword": "스마트폰 삼각대",
+      "url": "https://link.coupang.com/a/jfE2jExHyK"
+    },
+    {
+      "keyword": "무선 이어폰 케이스",
+      "url": "https://link.coupang.com/a/jfE2pi3MyW"
+    },
+    {
+      "keyword": "휴대폰 링홀더",
+      "url": "https://link.coupang.com/a/jfE2ufCy2C"
+    },
+    {
+      "keyword": "맥세이프 카드지갑",
+      "url": "https://link.coupang.com/a/jfE2AANwPs"
+    },
+    {
+      "keyword": "무선 기계식 키보드",
+      "url": "https://link.coupang.com/a/jfE2FsuBsy"
+    },
+    {
+      "keyword": "모니터암",
+      "url": "https://link.coupang.com/a/jfE2Kihxsa"
+    },
+    {
+      "keyword": "장패드",
+      "url": "https://link.coupang.com/a/jfE2PO0hNY"
+    },
+    {
+      "keyword": "모니터 받침대",
+      "url": "https://link.coupang.com/a/jfE2UwNVwi"
+    },
+    {
+      "keyword": "웹캠 1080p",
+      "url": "https://link.coupang.com/a/jfE20mnq3w"
+    },
+    {
+      "keyword": "실리콘 냄비받침",
+      "url": "https://link.coupang.com/a/jfE24S0JSS"
+    },
+    {
+      "keyword": "케이블 정리 클립",
+      "url": "https://link.coupang.com/a/jfE3akFew0"
+    },
+    {
+      "keyword": "미니 선풍기",
+      "url": "https://link.coupang.com/a/jfE3fr0LW8"
+    },
+    {
+      "keyword": "실리콘 주방 집게",
+      "url": "https://link.coupang.com/a/jfE3klCEMe"
+    },
+    {
+      "keyword": "방수 테이프",
+      "url": "https://link.coupang.com/a/jfE3pIG2HQ"
+    },
+    {
+      "keyword": "문걸이 수납걸이",
+      "url": "https://link.coupang.com/a/jfE3uHs924"
+    },
+    {
+      "keyword": "무선 진공 청소기 미니",
+      "url": "https://link.coupang.com/a/jfE3AS0GXc"
+    },
+    {
+      "keyword": "압축 수납팩",
+      "url": "https://link.coupang.com/a/jfE3GS8OtM"
+    },
+    {
+      "keyword": "전기 모기채",
+      "url": "https://link.coupang.com/a/jfE4W163k4"
+    },
+    {
+      "keyword": "샤워기 필터",
+      "url": "https://link.coupang.com/a/jfE43BPWtE"
+    },
+    {
+      "keyword": "차량용 쓰레기통",
+      "url": "https://link.coupang.com/a/jfE47THa0a"
+    },
+    {
+      "keyword": "차량용 방향제",
+      "url": "https://link.coupang.com/a/jfE5dvwHG8"
+    },
+    {
+      "keyword": "차량용 공기청정기",
+      "url": "https://link.coupang.com/a/jfE5hSgzBI"
+    },
+    {
+      "keyword": "미니 가습기",
+      "url": "https://link.coupang.com/a/jfE5nzQMRE"
+    },
+    {
+      "keyword": "LED 무드등",
+      "url": "https://link.coupang.com/a/jfE5swYLBs"
+    },
+    {
+      "keyword": "넥밴드 선풍기",
+      "url": "https://link.coupang.com/a/jfE5xginMy"
+    },
+    {
+      "keyword": "전동 거품기",
+      "url": "https://link.coupang.com/a/jfE5ClSSfk"
+    }
   ]
 }

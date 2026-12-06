@@ -12,7 +12,8 @@ const FONTS = [
   '/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf',
   '/System/Library/Fonts/AppleSDGothicNeo.ttc',
 ];
-const COLORS = { bg: '0x0f172a', main: 'white', sub: '0xfacc15', dim: '0x94a3b8', banner: '0xf1f5f9' };
+// 밝은 주황 테마 (12/6, 링크 페이지·호멍이와 맞춤 — 이전 남색은 칙칙하다는 의견). hot: 첫 장면 훅 숫자
+const COLORS = { bg: '0xffedd5', main: '0x1c1917', sub: '0xc2410c', dim: '0x78716c', banner: '0xffffff', hot: '0xdc2626' };
 
 const ffmpegBin = (env) => env.FFMPEG_PATH || 'ffmpeg';
 
@@ -73,7 +74,7 @@ const imgSize = (scene) => ((scene.sub || []).length > 3 ? 620 : 860);
 const sizes = (scene) => {
   const main = scene.lines.map(clean).filter(Boolean);
   const sub = (scene.sub || []).map(clean).filter(Boolean);
-  return { main, sub, mainSize: main.length > 3 ? 78 : 100, subSize: sub.length > 4 ? 46 : 56 };
+  return { main, sub, mainSize: scene.big ? 150 : main.length > 3 ? 78 : 100, subSize: sub.length > 4 ? 46 : 56 };
 };
 const textBlockH = (nMain, nSub, mainSize, subSize) => nMain * (mainSize + 22) + (nSub ? 60 : 0) + nSub * (subSize + 18);
 
@@ -97,16 +98,16 @@ function textFilters(scene, i, { hasImage, banner, footer, dir }) {
   if (banner) draw(banner, 38, COLORS.banner, 110, true);
   const main = scene.lines.map(clean).filter(Boolean);
   const sub = (scene.sub || []).map(clean).filter(Boolean);
-  const mainSize = main.length > 3 ? 78 : 100;
+  const mainSize = scene.big ? 150 : main.length > 3 ? 78 : 100; // big: 첫 장면 훅(가격 차이)
   const subSize = sub.length > 4 ? 46 : 56;
   if (hasImage) {
-    main.forEach((l, k) => draw(l, mainSize, COLORS.main, 250 + k * (mainSize + 22)));
+    main.forEach((l, k) => draw(l, mainSize, scene.big ? COLORS.hot : COLORS.main, 250 + k * (mainSize + 22)));
     const top = IMG_Y + imgSize(scene) + 70;
     sub.forEach((l, k) => draw(l, subSize, COLORS.sub, top + k * (subSize + 18)));
   } else {
     const blockH = textBlockH(main.length, sub.length, mainSize, subSize);
     let y = Math.round((H - blockH) / 2);
-    main.forEach((l) => { draw(l, mainSize, COLORS.main, y); y += mainSize + 22; });
+    main.forEach((l) => { draw(l, mainSize, scene.big ? COLORS.hot : COLORS.main, y); y += mainSize + 22; });
     y += sub.length ? 60 : 0;
     sub.forEach((l) => { draw(l, subSize, COLORS.sub, y); y += subSize + 18; });
   }

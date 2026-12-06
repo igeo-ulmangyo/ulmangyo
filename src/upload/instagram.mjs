@@ -67,7 +67,7 @@ export async function pageToken(env) {
   const { data = [] } = await fb('me/accounts', { fields: 'id,name,access_token,instagram_business_account{id,username}', access_token: long.access_token });
   const page = data.find((p) => p.instagram_business_account);
   if (!page) throw new Error(`인스타가 연결된 페이지가 없습니다 (페이지: ${data.map((p) => p.name).join(', ') || '없음'})`);
-  return { token: page.access_token, userId: page.instagram_business_account.id, username: page.instagram_business_account.username, page: page.name };
+  return { token: page.access_token, pageId: page.id, userId: page.instagram_business_account.id, username: page.instagram_business_account.username, page: page.name };
 }
 
 export async function whoami(env) {

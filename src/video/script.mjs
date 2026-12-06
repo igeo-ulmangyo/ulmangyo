@@ -39,6 +39,18 @@ function wrap(text, n = 12) {
 // 내레이션(say)은 부산 사투리 — 성격 급한 자갈치 아지매 말투 (표현은 사용자가 직접 고침, 2026-12-04).
 // 화면 자막(lines/sub)은 짧은 표준어. 모든 영상은 "<주제>, 이거 얼만교!" 로 시작
 const hook = (keyword) => `${keyword}, 이거 얼만교!`;
+// 검색 최저가 차이: 1.5배 넘으면 '2.2배', 아니면 금액. (같은 제품이라는 뜻 아님 — 자막에 '검색' 기준을 유지)
+const NATIVE = { 2: '두', 3: '세', 4: '네', 5: '다섯', 6: '여섯', 7: '일곱', 8: '여덟', 9: '아홉' };
+export function gapText(lo, hi) {
+  if (!lo || !hi || hi <= lo) return null;
+  const r = hi / lo;
+  if (r >= 1.5) {
+    const x = Math.floor(r * 10) / 10;
+    const n = Math.floor(r);
+    return { text: `${x}배 차이`, say: n >= 2 && NATIVE[n] ? `${NATIVE[n]} 배 넘게` : `${readNum(Math.floor(r))} 점 ${readNum(Math.floor(r * 10) % 10)} 배` };
+  }
+  return { text: `${won(hi - lo)} 차이`, say: sayWon(hi - lo) };
+}
 function verdictSay(picks) {
   const v = verdictParts(picks);
   if (v.fast) return `급하믄 ${PLATFORM[v.fast.platform].name} 가고! 아이믄 알리 가가 사그라!`;
@@ -46,7 +58,7 @@ function verdictSay(picks) {
   return `${c}${ga(c)} ${PLATFORM[v.priciest.platform].name}보다 훨 싸다!`;
 }
 
-// scene: { lines: string[], sub?: string[], image?: url, say: 내레이션, min?: 최소 초, mood?: 캐릭터 표정(render.mjs MOODS) }
+// scene: { lines: string[], sub?: string[], image?: url, say: 내레이션, min?: 최소 초, mood?: 캐릭터 표정(render.mjs MOODS), big?: 첫 장면 훅용 큰 글자 }
 // 해시태그 (# 없이): 계정 이름 + 형식 + 키워드. 인스타 권장(3~5개)에 맞춰 최대 5개.
 // 쓰레드는 글당 주제 태그 1개만 → topicTag(r)
 const FORMAT_TAGS = {
@@ -74,11 +86,15 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
   if (format === 'compare' || format === 'single' || format === 'betrayal') {
     const { picks, stats = {} } = data;
     const ps = ORDER.filter((p) => picks[p]);
+    // 첫 1~2초 훅 (12/6): 키워드 대신 가격(차이)을 화면 가득 + 가장 싼 상품 사진 + 놀란 호멍이. 말도 숫자부터
+    const byPrice = [...ps].sort((a, b) => picks[a].price - picks[b].price);
+    const lo = picks[byPrice[0]], hi = picks[byPrice.at(-1)];
+    const gap = gapText(lo.price, hi.price);
     const head = format === 'betrayal'
-      ? { lines: wrap(keyword), sub: ['최저가만 보고 사면', '안 되는 이유'], mood: 'stop', say: `${hook(keyword)} 최저가만 보고 사믄 클난다이.` }
-      : format === 'single'
-        ? { lines: wrap(keyword), sub: [`${PLATFORM[ps[0]].name}에선 얼마?`], mood: 'idea', say: `${hook(keyword)} ${PLATFORM[ps[0]].name}에선 얼마겠노?` }
-        : { lines: wrap(keyword), sub: ['어디가 제일 쌀까?'], mood: 'idea', say: `${hook(keyword)} 아따마, 어데가 제일 싸노.` };
+      ? { lines: [won(lo.price)], sub: [`${keyword} 최저가`, '진짜 이 가격일까?'], image: lo.image, big: true, mood: 'stop', say: `${sayWon(lo.price)}? ${hook(keyword)} 최저가만 보고 사믄 클난다이.` }
+      : format === 'compare' && gap
+        ? { lines: [gap.text], sub: [keyword, `${PLATFORM[byPrice[0]].name} ${won(lo.price)}`, `vs ${PLATFORM[byPrice.at(-1)].name} ${won(hi.price)}`], image: lo.image, big: true, mood: 'wow', say: `아따마, ${gap.say} 차이 난다! ${hook(keyword)}` }
+        : { lines: [won(lo.price)], sub: [keyword, `${PLATFORM[byPrice[0]].name} 검색 최저가?!`], image: lo.image, big: true, mood: 'wow', say: `${sayWon(lo.price)}?! ${hook(keyword)}` };
     title = `${keyword} ${format === 'betrayal' ? '최저가의 함정' : '어디가 제일 쌀까?'}`;
     const items = ps.map((p) => {
       const it = picks[p];

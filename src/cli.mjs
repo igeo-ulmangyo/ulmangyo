@@ -14,7 +14,7 @@
 //   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
 //   node src/cli.mjs upload-test tiktok|youtube         가장 최근 쇼츠 영상을 비공개로 올려 연결 확인
 // --publish 가 없으면 미리보기만 한다. --mock(샘플 데이터)은 게시할 수 없다.
-// 게시 순서: Threads → 쇼츠 렌더 → 키가 있는 플랫폼(YouTube·Instagram·TikTok)에 업로드 → 기록 → 링크 페이지 갱신
+// 게시 순서: Threads → 쇼츠 렌더 → 키가 있는 플랫폼(YouTube·Instagram·Facebook·TikTok)에 업로드 → 기록 → 링크 페이지 갱신
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -28,10 +28,11 @@ import { render, variantFile } from './video/render.mjs';
 import * as youtube from './upload/youtube.mjs';
 import * as instagram from './upload/instagram.mjs';
 import * as tiktok from './upload/tiktok.mjs';
+import * as facebook from './upload/facebook.mjs';
 import { writePage } from './links.mjs';
 
 const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket', 'market'];
-const UPLOADERS = [youtube, instagram, tiktok];
+const UPLOADERS = [youtube, instagram, facebook, tiktok];
 const flagValue = (flags, name) => {
   const i = flags.indexOf(name);
   return i >= 0 ? flags[i + 1] : undefined;
@@ -147,6 +148,11 @@ async function token(sub, flags) {
     setEnv('IG_ACCESS_TOKEN', r.token);
     setEnv('IG_USER_ID', r.userId);
     console.log(`✅ 페이지 '${r.page}' → 인스타 @${r.username} (id ${r.userId}). 만료 없는 페이지 토큰을 .env 에 저장`);
+    const sc = await facebook.scopes({ ...process.env, IG_ACCESS_TOKEN: r.token });
+    console.log(`   권한: ${sc.join(', ')}`);
+    if (sc.includes('pages_manage_posts')) { setEnv('FB_PAGE_ID', r.pageId); console.log(`✅ 페이스북 페이지 릴스 켬 (FB_PAGE_ID ${r.pageId})`); }
+    else console.log('   ※ pages_manage_posts 가 없어 페이스북 릴스는 꺼 둡니다');
+    if (!sc.includes('instagram_manage_insights')) console.log('   ※ instagram_manage_insights 가 없어 인스타 조회수는 못 모읍니다');
     return;
   }
   if (sub === 'ig-check') {

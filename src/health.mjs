@@ -227,9 +227,10 @@ async function igNums(id, env) {
   } catch { /* 권한 없음 */ }
   return out;
 }
+// 릴스 재생 수: video_insights 는 read_insights 권한이 필요해 영상의 views 필드로 (12/6 확인)
 async function fbNums(id, env) {
-  const { data = [] } = await getJson(`https://graph.facebook.com/${env.IG_API_VERSION || 'v24.0'}/${id}/video_insights?${new URLSearchParams({ metric: 'blue_reels_play_count,post_impressions_unique', access_token: env.IG_ACCESS_TOKEN })}`);
-  return Object.fromEntries(data.map((m) => [m.name, m.values?.[0]?.value]));
+  const r = await getJson(`https://graph.facebook.com/${env.IG_API_VERSION || 'v24.0'}/${id}?${new URLSearchParams({ fields: 'views', access_token: env.IG_ACCESS_TOKEN })}`);
+  return { views: r.views };
 }
 
 // 최근 글마다 플랫폼별 조회수 (Threads·인스타·페이스북). YouTube·TikTok 은 비공개 업로드라 조회수 없음
@@ -249,7 +250,7 @@ export async function postNumbers(history, env, { now = new Date(), days = 7 } =
   return rows.map(({ h, th, ig, fb }) => {
     const parts = [`Threads 조회 ${n(th?.views)}·좋아요 ${n(th?.likes)}·댓글 ${n(th?.replies)}`];
     if (h.shorts?.instagram) parts.push(`인스타 릴스 조회 ${n(ig?.views)}·도달 ${n(ig?.reach)}·좋아요 ${n(ig?.likes)}`);
-    if (h.shorts?.facebook) parts.push(`페북 릴스 재생 ${n(fb?.blue_reels_play_count)}`);
+    if (h.shorts?.facebook) parts.push(`페북 릴스 조회 ${n(fb?.views)}`);
     if (h.shorts?.youtube) parts.push(`유튜브 ${h.shorts.youtube.privacy === 'private' ? '비공개' : '공개'}`);
     if (h.shorts?.tiktok) parts.push(`틱톡 ${h.shorts.tiktok.privacy === 'SELF_ONLY' ? '나만 보기' : '공개'}`);
     return `- ${ymd(h.at)} ${fmt[h.format] || h.format} '${h.keyword}': ${parts.join(' / ')}`;

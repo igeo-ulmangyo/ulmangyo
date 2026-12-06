@@ -64,8 +64,8 @@ export const CHECKS = {
       method: 'POST',
       body: new URLSearchParams({ client_id: env.YT_CLIENT_ID, client_secret: env.YT_CLIENT_SECRET, refresh_token: env.YT_REFRESH_TOKEN, grant_type: 'refresh_token' }),
     });
-    const priv = env.YT_PRIVACY || 'public';
-    return [priv === 'public' ? 'ok' : 'warn', `토큰 정상 · 공개 범위 ${priv}${priv === 'public' ? '' : ' (API 감사 통과 전)'}`];
+    // 감사 전엔 public 으로 올려도 유튜브가 비공개로 잠근다 → 실제 공개 여부는 '최근 게시'의 업로드 결과로 본다
+    return ['ok', '토큰 정상 (실제 공개 여부는 아래 최근 업로드 참고 — API 감사 통과 전엔 비공개)'];
   },
   async TikTok(env) {
     if (!tiktok.enabled(env)) return ['off', '키 없음'];

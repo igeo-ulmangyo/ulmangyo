@@ -45,7 +45,7 @@
 - `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
 - `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. 음성은 Gemini TTS(부산 자갈치 아지매 말투 지시, 목소리 Gacrux·대안 Laomedeia) → 실패 시 영상 전체를 Cloud TTS(Chirp3 HD) 로, 키 둘 다 없으면 무음. 내레이션의 가격은 한글로 풀어 읽힘(`readNum`, '7,400원'을 쉼표에서 끊어 읽는 문제). 캐릭터 **호멍이**(지인 그림, 사용자가 써도 된다고 함 2026-12-04) 원본은 `assets/homeong/`(git 제외), `MASCOT_DIR` 지정 시 장면별 표정(`mood`)으로 나옴. 공개 저장소라 원본 대신 암호화 묶음 `assets/homeong.tar.enc` 만 커밋 → Actions 가 시크릿 `MASCOT_KEY` 로 풀어 씀. 그림 바꾸면 `bash scripts/pack-mascot.sh` 후 커밋 (비밀번호는 .env 의 MASCOT_KEY)
 - `src/upload/{youtube,instagram,tiktok}.mjs` — 플랫폼별 업로드, 하나 실패해도 나머지 진행. YouTube 는 유료 PPL 표시, TikTok 은 공개일 때 브랜디드 콘텐츠 표시
-- `src/links.mjs` — 링크 페이지: SNS 버튼, 최근 14개 제휴 글(퀴즈 제외, rel=sponsored), 이번 주 장바구니 물가, 카테고리별 바로가기(키워드마다 쿠팡 `config/coupang-links.json`(파트너스 사이트 수동 생성)·알리 `config/ali-links.json`(`scripts/ali-links.mjs`)·G마켓·옥션 `config/linkprice.json`(링크프라이스 딥링크) 검색 결과 버튼). 키워드 추가 시 쿠팡 링크는 파트너스 사이트에서, 알리는 스크립트로
+- `src/links.mjs` — 링크 페이지(밝은 주황 테마, 호멍이 그림 `docs/img/*.webp` = 원본 240px 축소본 6장, 사용자 요청으로 공개 12/6): SNS 버튼, 카테고리 탭, G마켓·옥션 자유 검색창, 최근 14개 제휴 글(퀴즈 제외, rel=sponsored), 이번 주 장바구니 물가, 카테고리별 바로가기(키워드마다 쿠팡 `config/coupang-links.json`(파트너스 사이트 수동 생성)·알리 `config/ali-links.json`(`scripts/ali-links.mjs`)·G마켓·옥션 `config/linkprice.json`(링크프라이스 딥링크) 검색 결과 버튼). 키워드 추가 시 쿠팡 링크는 파트너스 사이트에서, 알리는 스크립트로
 - `.github/workflows/daily.yml` 매일 18시 KST 예약(실제 18시 반~19시 퇴근길, 12/6 20시에서 당김) (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
 - 의존성 없음 (Node 20+). 테스트: `npm test`
 

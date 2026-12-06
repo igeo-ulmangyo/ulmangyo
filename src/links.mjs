@@ -14,19 +14,21 @@ export function linksOf(rec) {
   if (rec.format === 'quiz') return []; // 퀴즈는 링크 없는 글 (페이지에 올리면 정답도 드러남)
   const d = rec.data || {};
   const out = [];
-  for (const [p, it] of Object.entries(d.picks || {})) if (it.affiliateUrl) out.push({ platform: p, label: rec.keyword, price: it.price, url: it.affiliateUrl });
-  for (const [i, it] of (d.hot || []).entries()) if (it.affiliateUrl) out.push({ platform: 'aliexpress', label: `${i + 1}위 ${it.title}`, price: it.price, url: it.affiliateUrl });
+  for (const [p, it] of Object.entries(d.picks || {})) if (it.affiliateUrl) out.push({ platform: p, label: rec.keyword, price: it.price, url: it.affiliateUrl, image: it.image });
+  for (const [i, it] of (d.hot || []).entries()) if (it.affiliateUrl) out.push({ platform: 'aliexpress', label: `${i + 1}위 ${it.title}`, price: it.price, url: it.affiliateUrl, image: it.image });
   for (const [p, b] of Object.entries(d.baskets || {})) for (const c of b.cart) if (c.affiliateUrl) out.push({ platform: p, label: c.keyword, price: c.price, url: c.affiliateUrl });
   return out;
 }
 
 const SNS = [
-  ['Threads', 'https://www.threads.com/@igeo.ulmangyo', '#000'],
+  ['Threads', 'https://www.threads.com/@igeo.ulmangyo', '#111'],
   ['Instagram', 'https://www.instagram.com/igeo.ulmangyo/', '#d62976'],
-  ['YouTube', 'https://www.youtube.com/@igeo.ulmangyo', '#ff0000'],
+  ['YouTube', 'https://www.youtube.com/@igeo.ulmangyo', '#ff0033'],
   ['TikTok', 'https://www.tiktok.com/@igeo.ulmangyo', '#111'],
 ];
 const CAT_ICON = { '스마트폰 액세서리': '📱', 'PC 주변기기·데스크테리어': '🖥️', '공산품': '🧰', '자취·생활 꿀템': '🏠', '차량용품': '🚗', 'SNS 유행템': '🔥' };
+// 호멍이 그림: docs/img/*.webp (assets/homeong 원본을 240px 로 줄인 것, 사용자 허락 2026-12-06)
+const img = (name, alt, cls = '') => `<img class="mascot ${cls}" src="img/${name}.webp" alt="${alt}" width="120" loading="lazy">`;
 
 // 가장 최근 ⑦ 장바구니 물가 (링크 없음) → 요약 상자
 function marketBox(history) {
@@ -35,18 +37,18 @@ function marketBox(history) {
   const { up, down } = marketMoves(r.data.rows);
   const li = (x) => `<li><span>${esc(itemLabel(x))} <small>${esc(x.unit)}</small></span><b class="${x.pct > 0 ? 'up' : 'dn'}">${esc(won(x.price))} ${x.pct > 0 ? '▲' : '▼'}${Math.abs(x.pct)}%</b></li>`;
   return `
-  <section class="box">
-    <h2>🧺 이번 주 ${esc(r.data.region || '')} 장바구니 물가</h2>
-    <p class="when">${esc(kstStamp(new Date(r.at)))} 기준 · 1주 전과 비교 · 출처 한국농수산식품유통공사</p>
+  <section class="card">
+    <div class="head">${img('idea', '호멍이 아이디어', 'sm')}<div><h2>이번 주 ${esc(r.data.region || '')} 장바구니 물가</h2>
+    <p class="when">${esc(kstStamp(new Date(r.at)))} 기준 · 1주 전과 비교 · 출처 한국농수산식품유통공사</p></div></div>
     <ul class="mk">${up.map(li).join('')}${down.map(li).join('')}</ul>
   </section>`;
 }
 
-// coupang·ali: config/{coupang,ali}-links.json 의 검색 결과 링크 (가격 없음). categories: config/keywords.json
 // 링크프라이스 딥링크 (센터의 '딥링크 변환' 결과와 같은 형식)
 export const lpLink = (lp, m, kw) =>
   `https://click.linkprice.com/click.php?m=${m.id}&a=${lp.affiliateId}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(m.search + encodeURIComponent(kw))}`;
 
+// coupang·ali: config/{coupang,ali}-links.json 의 검색 결과 링크 (가격 없음). categories: config/keywords.json. linkprice: config/linkprice.json
 export function renderPage(history, { limit = 14, handle = '', coupang = [], ali = [], categories = {}, linkprice = null } = {}) {
   const lpm = linkprice?.affiliateId ? linkprice.merchants || [] : [];
   const recent = [...history].reverse().filter((r) => linksOf(r).length).slice(0, limit);
@@ -54,72 +56,117 @@ export function renderPage(history, { limit = 14, handle = '', coupang = [], ali
   const al = new Map(ali.map((l) => [l.keyword, l.url]));
   const programs = [...new Set([...recent.flatMap((r) => linksOf(r).map((l) => PLATFORM[l.platform].program)),
     ...(coupang.length ? [PLATFORM.coupang.program] : []), ...(ali.length ? [PLATFORM.aliexpress.program] : [])])];
-  const btn = (url, cls, name) => url ? `<a class="go ${cls}" href="${esc(url)}" rel="sponsored nofollow noopener" target="_blank">${name}</a>` : '';
-  const row = (kw) => `<div class="kw"><span>${esc(kw)}</span><span class="bt">${btn(cp.get(kw), 'cp', '쿠팡')}${btn(al.get(kw), 'al', '알리')}${lpm.map((m) => btn(lpLink(linkprice, m, kw), `lp" style="background:${m.color}`, esc(m.name))).join('')}</span></div>`;
-  let cats = Object.entries(categories).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v))
+  const btn = (url, cls, name, style = '') => url ? `<a class="go ${cls}"${style ? ` style="${style}"` : ''} href="${esc(url)}" rel="sponsored nofollow noopener" target="_blank">${name}</a>` : '';
+  const row = (kw) => `<div class="kw"><span class="nm">${esc(kw)}</span><span class="bt">${btn(cp.get(kw), 'cp', '쿠팡')}${btn(al.get(kw), 'al', '알리')}${lpm.map((m) => btn(lpLink(linkprice, m, kw), 'lp', esc(m.name), `background:${m.color}`)).join('')}</span></div>`;
+  const cats = Object.entries(categories).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v))
     .map(([k, v]) => [k, v.filter((kw) => cp.has(kw) || al.has(kw))]).filter(([, v]) => v.length);
   const listed = new Set(cats.flatMap(([, v]) => v));
   const rest = [...new Set([...cp.keys(), ...al.keys()])].filter((kw) => !listed.has(kw));
   if (rest.length) cats.push(['기타', rest]);
   const shelf = cats.length ? `
   <section>
-    <h2>🛒 카테고리별 바로가기 <small>검색 결과로 이동</small></h2>
-    ${cats.map(([k, v]) => `<details${k === cats[0][0] ? ' open' : ''}><summary>${CAT_ICON[k] || '📦'} ${esc(k)} <small>${v.length}</small></summary>${v.map(row).join('')}</details>`).join('\n    ')}
+    <div class="head">${img('parcel', '택배 든 호멍이', 'sm')}<div><h2>카테고리별 바로가기</h2><p class="when">누르면 각 쇼핑몰 검색 결과로 가요 · 가격 비교해 보고 사이소</p></div></div>
+    <div class="tabs">${cats.map(([k], i) => `<button class="tab${i ? '' : ' on'}" data-i="${i}">${CAT_ICON[k] || '📦'} ${esc(k)}</button>`).join('')}</div>
+    ${cats.map(([, v], i) => `<div class="panel${i ? '' : ' on'}" data-i="${i}">${v.map(row).join('')}</div>`).join('\n    ')}
   </section>` : '';
-  const cards = recent.map((r) => `
-  <section>
-    <h2>${esc(r.keyword)} <small>${esc(TITLE[r.format] || '')}</small></h2>
+  const search = lpm.length ? `
+  <section class="card search">
+    <div class="head">${img('think', '고민하는 호멍이', 'sm')}<div><h2>찾는 물건 따로 있나?</h2><p class="when">검색어 넣고 쇼핑몰 골라 보이소</p></div></div>
+    <form id="q" autocomplete="off"><input name="q" placeholder="예: 블루투스 스피커" required>
+    <div class="bt">${lpm.map((m) => `<button type="submit" data-m="${m.id}" style="background:${m.color}">${esc(m.name)}에서 찾기</button>`).join('')}</div></form>
+  </section>` : '';
+  const cards = recent.map((r, i) => `
+  <section class="card deal">
+    ${i === 0 ? `<span class="badge">NEW</span>` : ''}
+    <h3>${esc(r.keyword)} <small>${esc(TITLE[r.format] || '')}</small></h3>
     <p class="when">${esc(kstStamp(new Date(r.at)))} 기준 가격 · 지금은 다를 수 있어요</p>
-    ${linksOf(r).map((l) => `<a href="${esc(l.url)}" rel="sponsored nofollow noopener" target="_blank">
-      <span class="pf">${esc(PLATFORM[l.platform].name)}</span><span class="lb">${esc(l.label)}</span><b>${esc(won(l.price))}</b></a>`).join('\n    ')}
+    ${linksOf(r).map((l) => `<a class="item" href="${esc(l.url)}" rel="sponsored nofollow noopener" target="_blank">
+      ${l.image ? `<img src="${esc(l.image)}" alt="" width="52" height="52" loading="lazy" onerror="this.remove()">` : ''}<span class="pf">${esc(PLATFORM[l.platform].name)}</span><span class="lb">${esc(l.label)}</span><b>${esc(won(l.price))}</b><span class="arr">›</span></a>`).join('\n    ')}
   </section>`).join('\n');
+  const lpJson = lpm.length ? JSON.stringify({ a: linkprice.affiliateId, m: Object.fromEntries(lpm.map((m) => [m.id, m.search])) }).replace(/</g, '\\u003c') : 'null';
   return `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>이거 얼만교? 최저가 링크</title>
 <meta name="description" content="같은 물건, 어디가 제일 쌀까? 알리·쿠팡·11번가 검색 상위 최저가를 매일 비교합니다.">
+<meta property="og:title" content="이거 얼만교? 최저가 링크"><meta property="og:image" content="img/hello.webp">
 <style>
-body{margin:0;font-family:system-ui,-apple-system,'Malgun Gothic',sans-serif;background:#0f172a;color:#f1f5f9}
-main{max-width:560px;margin:0 auto;padding:20px 16px 48px}
-header{text-align:center;padding:12px 0 4px}.logo{font-size:44px;line-height:1}
-h1{font-size:24px;margin:8px 0 2px}h1 small{display:block;font-size:13px;color:#94a3b8;font-weight:400;margin-top:4px}
-.sub{color:#94a3b8;font-size:14px;margin:6px 0 14px}
-.sns{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
-.sns a{display:inline-block;margin:0;padding:7px 12px;border-radius:16px;font-size:13px;font-weight:600;color:#fff}
-.ad{background:#1e293b;border-radius:10px;padding:10px 12px;font-size:12px;color:#cbd5e1;margin-bottom:20px}
-section{margin-bottom:24px}h2{font-size:17px;margin:0 0 4px}h2 small{color:#facc15;font-size:13px;font-weight:500;margin-left:6px}
-.when{color:#94a3b8;font-size:12px;margin:2px 0 8px}
-a{display:flex;gap:8px;align-items:center;background:#1e293b;color:inherit;text-decoration:none;border-radius:10px;padding:12px;margin:6px 0}
-.pf{font-size:12px;background:#334155;border-radius:6px;padding:2px 6px;white-space:nowrap}
-.lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}b{color:#facc15;white-space:nowrap}
-a.f{display:inline;background:none;padding:0;margin:0;color:#94a3b8;text-decoration:underline}
-.box{background:#1e293b;border-radius:12px;padding:14px}
-.mk{list-style:none;padding:0;margin:0}.mk li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #334155;font-size:14px}
-.mk small{color:#94a3b8}.up{color:#f87171}.dn{color:#60a5fa}
-details{background:#1e293b;border-radius:10px;margin:8px 0;padding:4px 12px}
-summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}summary small{color:#94a3b8;font-weight:400;margin-left:4px}
-.kw{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #334155;font-size:14px}.kw>span:first-child{flex:1}.bt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
-a.lp{color:#fff}
-a.go{display:inline-block;margin:0;padding:6px 11px;border-radius:14px;font-size:12px;font-weight:700}
-a.cp{background:#e11d48;color:#fff}a.al{background:#f97316;color:#fff}
-.hint{background:#1e293b;border-radius:10px;padding:14px;font-size:14px;color:#cbd5e1;line-height:1.6}
-.yt{background:#ff0000;color:#fff;border-radius:4px;padding:1px 6px;font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard',system-ui,-apple-system,'Malgun Gothic',sans-serif;background:#fff7ed;color:#1f2937;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+a{color:inherit;text-decoration:none}
+.hero{text-align:center;padding:10px 0 6px}
+.hero .mascot{width:132px;height:auto;display:block;margin:0 auto -6px}
+.bubble{display:inline-block;position:relative;background:#fff;border:2px solid #fdba74;border-radius:16px;padding:7px 14px;font-size:14px;font-weight:700;color:#c2410c;margin-bottom:6px}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#fdba74;border-bottom:0}
+h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.5px}h1 small{display:block;font-size:13px;color:#9a3412;font-weight:500;margin-top:2px}
+.sub{color:#78716c;font-size:14px;margin:6px 0 12px;line-height:1.5}
+.sns{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.sns a{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.ad{background:#fff;border:1px dashed #fdba74;border-radius:12px;padding:9px 12px;font-size:11.5px;color:#78716c;margin:0 0 16px;line-height:1.5}
+section{margin-bottom:16px}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(194,65,12,.08);position:relative}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.head h2{font-size:17px;margin:0}
+.mascot.sm{width:56px;height:auto;flex:none}
+.when{color:#a8a29e;font-size:12px;margin:2px 0 0}
+h3{font-size:16px;margin:0}h3 small{color:#ea580c;font-size:12px;font-weight:600;margin-left:4px}
+.badge{position:absolute;top:12px;right:12px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.item{display:flex;align-items:center;gap:8px;background:#fff7ed;border-radius:12px;padding:9px;margin-top:8px;transition:transform .1s}
+.item:active{transform:scale(.98)}.item img{border-radius:8px;object-fit:cover;flex:none}
+.pf{font-size:11px;background:#fed7aa;color:#9a3412;border-radius:6px;padding:2px 6px;white-space:nowrap;font-weight:700}
+.lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+b{color:#dc2626;white-space:nowrap;font-size:15px}.arr{color:#fb923c;font-size:20px;font-weight:700}
+.empty{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.6;color:#57534e}
+.mk{list-style:none;padding:0;margin:0}.mk li{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-top:1px solid #f5f5f4;font-size:14px}
+.mk small{color:#a8a29e}.mk b{font-size:14px}.up{color:#dc2626}.dn{color:#2563eb}
+.search form{display:flex;flex-direction:column;gap:8px}
+.search input{width:100%;padding:12px 14px;border:2px solid #fed7aa;border-radius:12px;font-size:15px;outline:none;background:#fffbf5}
+.search input:focus{border-color:#fb923c}
+.search .bt{display:flex;gap:8px}.search button{flex:1;border:0;border-radius:12px;padding:11px;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:#fff;color:#57534e;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tab.on{background:#f97316;color:#fff}
+.panel{display:none;background:#fff;border-radius:18px;padding:4px 12px;box-shadow:0 2px 10px rgba(194,65,12,.08)}.panel.on{display:block}
+.kw{padding:10px 0;border-top:1px solid #f5f5f4}.kw:first-child{border-top:0}
+.nm{display:block;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.bt{display:flex;flex-wrap:wrap;gap:5px}
+a.go{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff}
+a.cp{background:#e11d48}a.al{background:#f97316}
+footer{text-align:center;color:#a8a29e;font-size:11.5px;line-height:1.8;margin-top:28px}
+footer .mascot{width:96px;height:auto;display:block;margin:0 auto}
+footer a{text-decoration:underline}
 </style></head><body><main>
-<header>
-<div class="logo">💸</div>
+<header class="hero">
+<div class="bubble">어서 온나~ 오늘 뭐 사러 왔노?</div>
+${img('hello', '손 흔드는 호멍이')}
 <h1>이거 얼만교?${handle ? `<small>@${esc(handle)}</small>` : ''}</h1>
 <p class="sub">같은 물건, 어디가 제일 쌀까?<br>알리·쿠팡·11번가 검색 상위 최저가를 매일 비교해요</p>
-<div class="sns">${SNS.map(([n, u, c]) => `<a href="${u}" style="background:${c}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+<nav class="sns">${SNS.map(([n, u, c]) => `<a href="${u}" style="background:${c}" target="_blank" rel="noopener">${n}</a>`).join('')}</nav>
 </header>
-${programs.length ? `<p class="ad">이 포스팅은 ${esc(programs.join(", "))} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.${lpm.length ? ` ${esc(lpm.map((m) => m.name).join('·'))} 링크: ${esc(linkprice.disclosure)}` : ''} 가격은 게시 시점 기준이며 바뀔 수 있어요.</p>` : ''}
-${cards ? `<h2 style="margin-bottom:10px">⚡ 최근 최저가</h2>${cards}` : `<section><p class="hint">⚡ 매일 저녁 새 최저가 비교가 올라와요. 영상·글에서 본 상품 링크가 여기에 모입니다.</p></section>`}
+${programs.length || lpm.length ? `<p class="ad">📢 이 페이지는 ${esc(programs.join(', '))} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.${lpm.length ? ` ${esc(lpm.map((m) => m.name).join('·'))} 링크: ${esc(linkprice.disclosure)}` : ''} 가격은 게시 시점 기준이며 바뀔 수 있어요.</p>` : ''}
+${cards ? `<div class="head">${img('cool', '엄지척 호멍이', 'sm')}<div><h2>호멍이가 찾은 최저가</h2><p class="when">영상·글에 나온 상품 링크예요</p></div></div>${cards}`
+    : `<section class="card"><div class="empty">${img('cool', '엄지척 호멍이', 'sm')}<span><b style="color:#ea580c;font-size:14px">매일 저녁 새 최저가!</b><br>영상·글에서 본 상품 링크가 여기 모여요.</span></div></section>`}
 ${marketBox(history)}
 ${shelf}
-<footer class="sub" style="margin-top:32px;font-size:12px;line-height:1.8">
-<span class="yt">▶ YouTube</span> 쇼츠: <a class="f" href="https://www.youtube.com/@igeo.ulmangyo">youtube.com/@igeo.ulmangyo</a><br>
-이 서비스는 YouTube API 서비스를 사용합니다 · This service uses YouTube API Services.<br>
-<a class="f" href="privacy.html">개인정보처리방침 · Privacy Policy</a> · <a class="f" href="terms.html">이용약관 · Terms</a> · <a class="f" href="https://www.youtube.com/t/terms">YouTube 서비스 약관</a> · <a class="f" href="https://policies.google.com/privacy">Google 개인정보처리방침</a>
+${search}
+<footer>
+${img('peek', '빼꼼 호멍이')}
+<a href="https://www.youtube.com/@igeo.ulmangyo">YouTube 쇼츠</a> · 이 서비스는 YouTube API 서비스를 사용합니다 · This service uses YouTube API Services.<br>
+<a href="privacy.html">개인정보처리방침 · Privacy Policy</a> · <a href="terms.html">이용약관 · Terms</a> · <a href="https://www.youtube.com/t/terms">YouTube 서비스 약관</a> · <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a><br>
+캐릭터 호멍이 그림의 저작권은 원작자에게 있습니다.
 </footer>
-</main></body></html>
+</main>
+<script>
+document.querySelectorAll('.tab').forEach((t) => t.onclick = () => {
+  document.querySelectorAll('.tab,.panel').forEach((e) => e.classList.toggle('on', e.dataset.i === t.dataset.i));
+});
+const LP = ${lpJson}, f = document.getElementById('q');
+if (f && LP) f.onsubmit = (e) => {
+  e.preventDefault();
+  const q = f.q.value.trim(), m = (e.submitter || f.querySelector('button')).dataset.m;
+  if (q) window.open('https://click.linkprice.com/click.php?m=' + m + '&a=' + LP.a + '&l=9999&l_cd1=3&l_cd2=0&tu=' + encodeURIComponent(LP.m[m] + encodeURIComponent(q)), '_blank', 'noopener');
+};
+</script>
+</body></html>
 `;
 }
 

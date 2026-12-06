@@ -45,7 +45,7 @@
 - `config/keywords.json` 카테고리별 키워드, `config/baskets.json` 금요일 테마(주마다 순환)
 - `src/video/{script,render,tts}.mjs` — 글 결과 → 장면(문구·상품 이미지·내레이션) → ffmpeg 1080x1920 mp4. 제휴 글은 화면 상단에 '광고 · 제휴 링크로 수수료' 상시 표시, 하단에 가격 기준 시각. 음성은 Gemini TTS(부산 자갈치 아지매 말투 지시, 목소리 Gacrux·대안 Laomedeia) → 실패 시 영상 전체를 Cloud TTS(Chirp3 HD) 로, 키 둘 다 없으면 무음. 내레이션의 가격은 한글로 풀어 읽힘(`readNum`, '7,400원'을 쉼표에서 끊어 읽는 문제). 캐릭터 **호멍이**(지인 그림, 사용자가 써도 된다고 함 2026-12-04) 원본은 `assets/homeong/`(git 제외), `MASCOT_DIR` 지정 시 장면별 표정(`mood`)으로 나옴. 공개 저장소라 원본 대신 암호화 묶음 `assets/homeong.tar.enc` 만 커밋 → Actions 가 시크릿 `MASCOT_KEY` 로 풀어 씀. 그림 바꾸면 `bash scripts/pack-mascot.sh` 후 커밋 (비밀번호는 .env 의 MASCOT_KEY)
 - `src/upload/{youtube,instagram,tiktok}.mjs` — 플랫폼별 업로드, 하나 실패해도 나머지 진행. YouTube 는 유료 PPL 표시, TikTok 은 공개일 때 브랜디드 콘텐츠 표시
-- `src/links.mjs` — 최근 14개 제휴 글 링크 페이지 (퀴즈 제외, rel=sponsored)
+- `src/links.mjs` — 링크 페이지: SNS 버튼, 최근 14개 제휴 글(퀴즈 제외, rel=sponsored), 이번 주 장바구니 물가, 카테고리별 바로가기(키워드마다 쿠팡 `config/coupang-links.json`(파트너스 사이트 수동 생성)·알리 `config/ali-links.json`(`scripts/ali-links.mjs`)·G마켓·옥션 `config/linkprice.json`(링크프라이스 딥링크) 검색 결과 버튼). 키워드 추가 시 쿠팡 링크는 파트너스 사이트에서, 알리는 스크립트로
 - `.github/workflows/daily.yml` 매일 18시 KST 예약(실제 18시 반~19시 퇴근길, 12/6 20시에서 당김) (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
 - 의존성 없음 (Node 20+). 테스트: `npm test`
 
@@ -55,7 +55,7 @@
 - [x] 요일별 편성 자동 선택, 형식 ②④⑤⑥ + 단독 대체 (샘플 데이터로 검증, 테스트 21개)
 - [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
 - [~] 실제 키로 첫 호출 검증 — ✅ 알리 product.query·link.generate 서명 검증 (2026-12-04). 검색 응답 링크가 1000자 넘어 link.generate 로 짧은 링크로 바꿈, 한국어 검색은 엉뚱한 상품이 섞여 `config/ali-queries.json` 영어 검색어 사용, 관련도는 제목 앞부분만 봄. ⏳ hotproduct 는 Advanced API 권한 심사 중(Pending). 쿠팡 CEA 서명은 키 나오면 검증
-- [~] 비교 대상 확장 (2026-12-05 조사): ⑦ KAMIS 코드 완료(샘플로 검증, 테스트 29개) → ⏳ 사용자가 kamis.or.kr 사용신청·키 발급. 링크프라이스 가입(아이디 ulmangyo)·매체 5개 등록·11번가 승인 요청·딥링크 API 문의(12/5) — 상품 검색 API 는 없음. ✅ 11번가 OpenAPI 실키 검증(12/5, 알리 vs 11번가 비교 동작, 시크릿 등록). ⚠️ Actions(해외 IP)에선 HTTP 520 (12/5 20시 실행) — 로컬은 정상 → 해외 IP 차단 추정, 자동 실행에선 11번가 빠짐. G마켓·옥션은 공개 검색 API 없어 불가. 11번가 OpenAPI 는 키 180일 만료. 오피넷은 영리 이용 사전 협의 필요라 보류, 참가격·부산 생필품은 월간이라 보류
+- [~] 비교 대상 확장 (2026-12-05 조사): ⑦ KAMIS 코드 완료(샘플로 검증, 테스트 29개) → ⏳ 사용자가 kamis.or.kr 사용신청·키 발급. 링크프라이스 가입(아이디 ulmangyo)·매체 5개 등록·11번가 승인 요청·딥링크 API 문의(12/5). ✅ 12/6 G마켓·옥션 자동 승인(0.6%, 앱 구매도 인정) → 링크 페이지 버튼. 11번가는 가전·디지털 전체 커미션 미인정·앱 구매 미인정이라 승인돼도 생활용품만 의미. 롯데온(1.4%, 앱 미인정)은 안 함 — 상품 검색 API 는 없음. ✅ 11번가 OpenAPI 실키 검증(12/5, 알리 vs 11번가 비교 동작, 시크릿 등록). ⚠️ Actions(해외 IP)에선 HTTP 520 (12/5 20시 실행) — 로컬은 정상 → 해외 IP 차단 추정, 자동 실행에선 11번가 빠짐. G마켓·옥션은 공개 검색 API 없어 불가. 11번가 OpenAPI 는 키 180일 만료. 오피넷은 영리 이용 사전 협의 필요라 보류, 참가격·부산 생필품은 월간이라 보류
 - [ ] KAMIS 키 나오면 (12/6 결정): ① 실키로 kamis.mjs 응답 형식 검증 후 `.env`·시크릿에 → KAMIS 가 메인, 공공데이터포털은 대체 (사용자: KAMIS 메인이어도 됨). ⚠️ 메인 전환 전 꼭 검증 — 지금 코드는 문서 기준 ② 자동 게시 1주 반응 본 뒤, KAMIS 의 평년·1년 전 가격으로 '평년보다 비싼/작년보다 싼 품목' 글 → 평일 점심 쓰레드 2번째 글(링크 없음, 영상 없음)
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)

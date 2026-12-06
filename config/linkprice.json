@@ -1,0 +1,9 @@
+{
+  "_설명": "링크프라이스 딥링크 (어필리에이트 센터 '딥링크 변환'과 같은 형식, 2026-12-06 G마켓·옥션 자동 승인). 링크 페이지 카테고리별 바로가기에 검색 결과 버튼으로. 대가성 문구는 링크프라이스 지정 문구",
+  "affiliateId": "A100711149",
+  "disclosure": "이 포스팅은 제휴마케팅이 포함된 광고로 커미션을 지급 받습니다.",
+  "merchants": [
+    { "id": "gmarket", "name": "G마켓", "color": "#00a650", "search": "https://www.gmarket.co.kr/n/search?keyword=" },
+    { "id": "auction", "name": "옥션", "color": "#e4002b", "search": "https://www.auction.co.kr/n/search?keyword=" }
+  ]
+}

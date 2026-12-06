@@ -43,14 +43,19 @@ function marketBox(history) {
 }
 
 // coupang·ali: config/{coupang,ali}-links.json 의 검색 결과 링크 (가격 없음). categories: config/keywords.json
-export function renderPage(history, { limit = 14, handle = '', coupang = [], ali = [], categories = {} } = {}) {
+// 링크프라이스 딥링크 (센터의 '딥링크 변환' 결과와 같은 형식)
+export const lpLink = (lp, m, kw) =>
+  `https://click.linkprice.com/click.php?m=${m.id}&a=${lp.affiliateId}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(m.search + encodeURIComponent(kw))}`;
+
+export function renderPage(history, { limit = 14, handle = '', coupang = [], ali = [], categories = {}, linkprice = null } = {}) {
+  const lpm = linkprice?.affiliateId ? linkprice.merchants || [] : [];
   const recent = [...history].reverse().filter((r) => linksOf(r).length).slice(0, limit);
   const cp = new Map(coupang.map((l) => [l.keyword, l.url]));
   const al = new Map(ali.map((l) => [l.keyword, l.url]));
   const programs = [...new Set([...recent.flatMap((r) => linksOf(r).map((l) => PLATFORM[l.platform].program)),
     ...(coupang.length ? [PLATFORM.coupang.program] : []), ...(ali.length ? [PLATFORM.aliexpress.program] : [])])];
   const btn = (url, cls, name) => url ? `<a class="go ${cls}" href="${esc(url)}" rel="sponsored nofollow noopener" target="_blank">${name}</a>` : '';
-  const row = (kw) => `<div class="kw"><span>${esc(kw)}</span>${btn(cp.get(kw), 'cp', '쿠팡')}${btn(al.get(kw), 'al', '알리')}</div>`;
+  const row = (kw) => `<div class="kw"><span>${esc(kw)}</span><span class="bt">${btn(cp.get(kw), 'cp', '쿠팡')}${btn(al.get(kw), 'al', '알리')}${lpm.map((m) => btn(lpLink(linkprice, m, kw), `lp" style="background:${m.color}`, esc(m.name))).join('')}</span></div>`;
   let cats = Object.entries(categories).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v))
     .map(([k, v]) => [k, v.filter((kw) => cp.has(kw) || al.has(kw))]).filter(([, v]) => v.length);
   const listed = new Set(cats.flatMap(([, v]) => v));
@@ -92,7 +97,8 @@ a.f{display:inline;background:none;padding:0;margin:0;color:#94a3b8;text-decorat
 .mk small{color:#94a3b8}.up{color:#f87171}.dn{color:#60a5fa}
 details{background:#1e293b;border-radius:10px;margin:8px 0;padding:4px 12px}
 summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:15px}summary small{color:#94a3b8;font-weight:400;margin-left:4px}
-.kw{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #334155;font-size:14px}.kw span{flex:1}
+.kw{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #334155;font-size:14px}.kw>span:first-child{flex:1}.bt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+a.lp{color:#fff}
 a.go{display:inline-block;margin:0;padding:6px 11px;border-radius:14px;font-size:12px;font-weight:700}
 a.cp{background:#e11d48;color:#fff}a.al{background:#f97316;color:#fff}
 .hint{background:#1e293b;border-radius:10px;padding:14px;font-size:14px;color:#cbd5e1;line-height:1.6}
@@ -104,7 +110,7 @@ a.cp{background:#e11d48;color:#fff}a.al{background:#f97316;color:#fff}
 <p class="sub">같은 물건, 어디가 제일 쌀까?<br>알리·쿠팡·11번가 검색 상위 최저가를 매일 비교해요</p>
 <div class="sns">${SNS.map(([n, u, c]) => `<a href="${u}" style="background:${c}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
 </header>
-${programs.length ? `<p class="ad">이 포스팅은 ${esc(programs.join(", "))} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격은 게시 시점 기준이며 바뀔 수 있어요.</p>` : ''}
+${programs.length ? `<p class="ad">이 포스팅은 ${esc(programs.join(", "))} 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.${lpm.length ? ` ${esc(lpm.map((m) => m.name).join('·'))} 링크: ${esc(linkprice.disclosure)}` : ''} 가격은 게시 시점 기준이며 바뀔 수 있어요.</p>` : ''}
 ${cards ? `<h2 style="margin-bottom:10px">⚡ 최근 최저가</h2>${cards}` : `<section><p class="hint">⚡ 매일 저녁 새 최저가 비교가 올라와요. 영상·글에서 본 상품 링크가 여기에 모입니다.</p></section>`}
 ${marketBox(history)}
 ${shelf}
@@ -122,7 +128,7 @@ export function writePage(history, opts) {
   mkdirSync(dir, { recursive: true });
   const cfg = (f) => { try { return JSON.parse(readFileSync(join(ROOT, 'config', f), 'utf8')); } catch { return {}; } };
   writeFileSync(join(dir, 'index.html'), renderPage(history, {
-    coupang: cfg('coupang-links.json').links || [], ali: cfg('ali-links.json').links || [], categories: cfg('keywords.json'), ...opts,
+    coupang: cfg('coupang-links.json').links || [], ali: cfg('ali-links.json').links || [], categories: cfg('keywords.json'), linkprice: cfg('linkprice.json'), ...opts,
   }));
   return join(dir, 'index.html');
 }

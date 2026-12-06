@@ -4,10 +4,10 @@
 // 2순위: Google Cloud Text-to-Speech (GOOGLE_TTS_API_KEY) — Gemini 실패(한도 초과 등) 시 대체. 억양은 표준어
 //   https://cloud.google.com/text-to-speech/docs/reference/rest/v1/text/synthesize
 export const STYLE =
-  '부산 자갈치시장에서 삼십 년 생선 판 오십대 아지매처럼 읽어라. 목소리는 까랑까랑하고 쨍쨍하게, 높고 날카롭게 ' +
-  '시장 바닥이 쩌렁쩌렁 울리도록. 성격이 급해서 말이 빠르고 툭툭 내뱉는다. ' +
+  '부산 사투리 쓰는 귀여운 아기 호랑이 캐릭터처럼 읽어라. 목소리는 밝고 앳되고 통통 튀게. ' +
+  '성격이 급해서 말이 빠르고 툭툭 내뱉는다. 말끝을 길게 끌지 마라. ' +
   '진한 경상도 사투리 억양 그대로, 높낮이를 크게 살려서, 표준어처럼 읽지 마라.';
-// 사용자가 고른 목소리: Gacrux(기본), Laomedeia(대안) — 2026-12-04
+// 목소리: 12/6 캐릭터 호멍이(아기 호랑이)에 맞춰 Laomedeia 로 (전: Gacrux 자갈치 아지매). Autonoe 는 말끝을 끌어서 탈락
 const GEMINI_MODEL = 'gemini-2.5-flash-preview-tts';
 const RATE = 24000; // Gemini 출력: 24kHz mono s16le
 
@@ -85,7 +85,7 @@ async function gemini(prompt, env, { tries = 3, wait = 25000 } = {}) {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.TTS_GEMINI_VOICE || 'Gacrux' } } },
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: env.TTS_GEMINI_VOICE || 'Laomedeia' } } },
         },
       }),
     });

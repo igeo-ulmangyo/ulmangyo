@@ -54,7 +54,7 @@
 - [x] 요일별 편성 자동 선택, 형식 ②④⑤⑥ + 단독 대체 (샘플 데이터로 검증, 테스트 21개)
 - [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
 - [~] 실제 키로 첫 호출 검증 — ✅ 알리 product.query·link.generate 서명 검증 (2026-12-04). 검색 응답 링크가 1000자 넘어 link.generate 로 짧은 링크로 바꿈, 한국어 검색은 엉뚱한 상품이 섞여 `config/ali-queries.json` 영어 검색어 사용, 관련도는 제목 앞부분만 봄. ⏳ hotproduct 는 Advanced API 권한 심사 중(Pending). 쿠팡 CEA 서명은 키 나오면 검증
-- [~] 비교 대상 확장 (2026-12-05 조사): ⑦ KAMIS 코드 완료(샘플로 검증, 테스트 29개) → ⏳ 사용자가 kamis.or.kr 사용신청·키 발급. 링크프라이스 가입(아이디 ulmangyo)·매체 5개 등록·11번가 승인 요청·딥링크 API 문의(12/5) — 상품 검색 API 는 없음. ✅ 11번가 OpenAPI 실키 검증(12/5, 알리 vs 11번가 비교 동작, 시크릿 등록). G마켓·옥션은 공개 검색 API 없어 불가. 11번가 OpenAPI 는 키 180일 만료. 오피넷은 영리 이용 사전 협의 필요라 보류, 참가격·부산 생필품은 월간이라 보류
+- [~] 비교 대상 확장 (2026-12-05 조사): ⑦ KAMIS 코드 완료(샘플로 검증, 테스트 29개) → ⏳ 사용자가 kamis.or.kr 사용신청·키 발급. 링크프라이스 가입(아이디 ulmangyo)·매체 5개 등록·11번가 승인 요청·딥링크 API 문의(12/5) — 상품 검색 API 는 없음. ✅ 11번가 OpenAPI 실키 검증(12/5, 알리 vs 11번가 비교 동작, 시크릿 등록). ⚠️ Actions(해외 IP)에선 HTTP 520 (12/5 20시 실행) — 로컬은 정상 → 해외 IP 차단 추정, 자동 실행에선 11번가 빠짐. G마켓·옥션은 공개 검색 API 없어 불가. 11번가 OpenAPI 는 키 180일 만료. 오피넷은 영리 이용 사전 협의 필요라 보류, 참가격·부산 생필품은 월간이라 보류
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)
 - [x] YouTube 업로드 실호출 성공 (2026-12-04, 샘플 영상 비공개 업로드 — upload/youtube.mjs 검증됨)
@@ -68,7 +68,7 @@
 2. ~~네이버 검색 API 키~~ (발급 완료했으나 쇼핑 API 종료로 미사용)
 3. ✅ 알리: 포털 승인(Tracking ID `default`) → Open Platform 개발자(Affiliates individual, 여권) 승인 → 앱 **ulmangyo** (Affiliates API, App Key 563748, 상태 Test) 생성, 기본 API Active. ⏳ Advanced API(hotproduct) 신청 Pending (2026-12-04)
 4. ✅ 12/4 쿠팡 파트너스 가입 (개인, 채널 5개 등록: Threads·YouTube·Instagram·TikTok·링크 페이지). ⏳ 최종 승인은 실적 + 파트너스 링크 게시 스크린샷(마이페이지) 필요 → 그 뒤 API 키. ✅ 12/5 링크 페이지에 쿠팡 검색 결과 링크 9개(`config/coupang-links.json`, 파트너스 사이트에서 검색 → 링크 아이콘으로 생성) + 쿠팡 지정 대가성 문구 게시, 스크린샷 `C:\sidejob\coupang-link-page-2026-12-05.jpg`(저장소 밖)
-5. (12/4 두 번 시도, 둘 다 막힘 → 페이스북 '평소 사용하지 않는 기기' 보안 제한으로 개발자 등록 막힘, 며칠 뒤 재시도) Meta 개발자 앱 → Threads 권한(threads_basic, threads_content_publish) → 토큰
+5. ✅ 12/6 Meta 개발자 등록 성공 (12/4 두 번은 '평소 사용하지 않는 기기' 보안 제한으로 막힘). 앱 사용 사례 'Threads API 액세스' 단독, 테스터 @igeo.ulmangyo → 대시보드 '사용자 토큰 생성기' 토큰은 **이미 장기 토큰**이라 `token exchange` 는 실패(Session key invalid), `token refresh --update-env` 로 연장. `.env`·시크릿 THREADS_ACCESS_TOKEN 등록 (12/6, 59일). ⏳ Instagram 사용 사례(안 붙으면 별도 앱)
 6. (쇼츠) ~~Instagram 부계정 프로페셔널(크리에이터) 전환~~ ✅ 12/4 → Meta 앱에 Instagram 사용 사례 추가 → `IG_ACCESS_TOKEN`
 7. (쇼츠, 12/4 진행) ✅ 구글 부계정·유튜브 채널, Cloud 프로젝트 `ulmangyo`, YouTube Data API 사용, OAuth 클라이언트(데스크톱)·테스트 사용자 등록, refresh token 발급(.env). ✅ OAuth 앱 **프로덕션** 전환(홈페이지·개인정보처리방침 = GitHub Pages), 전환 후 refresh token 재발급(만료 없음). ✅ 12/4 결제 등록(무료 체험판, 크레딧 ₩403,070, 2027-03-05 만료 — 직접 업그레이드 전엔 카드 청구 없음) → TTS API 사용 설정, TTS 전용 제한 키(`tts-only`) → `GOOGLE_TTS_API_KEY`, 샘플 음성 생성 확인. 프로젝트 ID 는 `ulmangyo-516708`(조직 없음). ⚠️ 12/4 AI Studio 에서 Gemini 키 만들다 결제 계정이 **유료로 전환됨**(크레딧 ₩403,070 은 2027-03-05 까지 유지, 초과분은 카드 청구) → 같은 날 예산 알림 월 ₩5,000(50/90/100% 메일) 설정. 결제된 프로젝트의 Gemini API 는 선불 충전이 필요해, 결제 없는 **Default Gemini Project** 에 무료 키(`FREE_GEMINI_API_KEY`)를 따로 만듦 (무료 등급 하루 10회, 17시 KST 초기화). ✅ GitHub 시크릿 `FREE_GEMINI_API_KEY` 등록됨 (12/5 확인). 원래 계획: YouTube Data API·Text-to-Speech 사용 설정, OAuth 클라이언트(데스크톱) → `node src/cli.mjs auth youtube`. OAuth 동의 화면은 '프로덕션'으로(테스트면 7일 뒤 만료). 공개 업로드는 API 감사 신청 필요
 8. (쇼츠) TikTok 계정 + TikTok for Developers 앱(Content Posting API) → 감사 신청. 감사 전엔 나만 보기

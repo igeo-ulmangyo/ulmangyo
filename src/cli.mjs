@@ -20,7 +20,7 @@ import { ROOT, loadEnv } from './env.mjs';
 import { autoPost, buildPost, buildBasket, buildMarket, readHistory, kstDate } from './auto.mjs';
 import { kstStamp } from './compose.mjs';
 import * as threads from './threads.mjs';
-import { buildScript } from './video/script.mjs';
+import { buildScript, hashtags, topicTag } from './video/script.mjs';
 import { render, variantFile } from './video/render.mjs';
 import * as youtube from './upload/youtube.mjs';
 import * as instagram from './upload/instagram.mjs';
@@ -41,6 +41,7 @@ function show(r, mock) {
   console.log(`[${r.format}${r.sale ? ` · ${r.sale}` : ''}] ${r.keyword}`);
   console.log('---------- 본문 ----------\n' + r.post.body);
   r.post.replies.forEach((t, i) => console.log(`---------- 댓글 ${i + 1} ----------\n${t}`));
+  console.log(`---------- 태그 ----------\n쓰레드 주제: ${topicTag(r)} · 쇼츠: ${hashtags(r).map((t) => `#${t}`).join(' ')}`);
   return true;
 }
 
@@ -96,7 +97,7 @@ function saveRotatedToken(name, value) {
 async function publish(r, mock, { shorts = true } = {}) {
   if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
   if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
-  const postId = await threads.postText(r.post.body, process.env);
+  const postId = await threads.postText(r.post.body, process.env, undefined, { topic: topicTag(r) });
   // 댓글은 줄줄이 답글로 (첫 댓글은 본문에, 다음 댓글은 앞 댓글에)
   const replyIds = [];
   for (const text of r.post.replies) replyIds.push(await threads.postText(text, process.env, replyIds.at(-1) || postId));

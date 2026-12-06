@@ -101,3 +101,12 @@ test('splitPcm: 한 번에 읽은 음성을 가장 긴 쉼에서 장면 수만�
   assert.equal(splitPcm(pcm, 5), null, '쉼이 모자라면 null');
   assert.equal(splitPcm(gap(2), 2), null, '무음이면 null');
 });
+
+test('해시태그: 최대 5개, 키워드 공백 제거, 설명 끝에 붙음', async () => {
+  const { hashtags, topicTag } = await import('../src/video/script.mjs');
+  const r = { format: 'compare', keyword: '휴대용 손난로' };
+  const tags = hashtags(r);
+  assert.ok(tags.length <= 5 && tags.includes('휴대용손난로') && tags[0] === '이거얼만교');
+  assert.equal(topicTag(r), '휴대용손난로');
+  assert.equal(topicTag({ format: 'market', keyword: '장바구니 물가' }), '장바구니물가');
+});

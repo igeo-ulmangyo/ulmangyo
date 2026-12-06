@@ -17,9 +17,18 @@ async function call(path, params, env) {
   return json;
 }
 
-export async function postText(text, env, replyTo) {
+// topic: 주제 태그 1개 (# 없이, 글자 수에 안 들어감). 거절되면 태그 없이 다시
+export async function postText(text, env, replyTo, { topic } = {}) {
   const uid = env.THREADS_USER_ID || 'me';
-  const container = await call(`${uid}/threads`, { media_type: 'TEXT', text, ...(replyTo ? { reply_to_id: replyTo } : {}) }, env);
+  const params = { media_type: 'TEXT', text, ...(replyTo ? { reply_to_id: replyTo } : {}) };
+  let container;
+  try {
+    container = await call(`${uid}/threads`, { ...params, ...(topic ? { topic_tag: topic } : {}) }, env);
+  } catch (e) {
+    if (!topic) throw e;
+    console.warn(`threads: 주제 태그 거절 → 태그 없이 (${e.message.slice(0, 150)})`);
+    container = await call(`${uid}/threads`, params, env);
+  }
   for (let i = 0; ; i++) {
     try {
       return (await call(`${uid}/threads_publish`, { creation_id: container.id }, env)).id;

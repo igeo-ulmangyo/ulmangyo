@@ -47,6 +47,20 @@ function verdictSay(picks) {
 }
 
 // scene: { lines: string[], sub?: string[], image?: url, say: 내레이션, min?: 최소 초, mood?: 캐릭터 표정(render.mjs MOODS) }
+// 해시태그 (# 없이): 계정 이름 + 형식 + 키워드. 인스타 권장(3~5개)에 맞춰 최대 5개.
+// 쓰레드는 글당 주제 태그 1개만 → topicTag(r)
+const FORMAT_TAGS = {
+  compare: ['최저가', '가격비교'], single: ['최저가', '알리익스프레스'], betrayal: ['최저가', '실결제금액'],
+  quiz: ['가격맞히기', '가성비'], basket: ['장바구니', '가성비템'], trending: ['유행템', '알리익스프레스'],
+  market: ['장바구니물가', '물가', '부산'],
+};
+const tagify = (s) => String(s || '').replace(/[^가-힣A-Za-z0-9]/g, '');
+export function hashtags(r) {
+  const kw = r.format === 'market' ? null : tagify(r.keyword);
+  return [...new Set(['이거얼만교', ...(FORMAT_TAGS[r.format] || ['최저가']), kw, r.sale ? '세일' : null].filter(Boolean))].slice(0, 5);
+}
+export const topicTag = (r) => (r.format === 'market' ? '장바구니물가' : tagify(r.keyword) || '최저가').slice(0, 50);
+
 export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = {}) {
   const { format, keyword, data, post } = r;
   const linked = post.linked?.length > 0;
@@ -145,12 +159,13 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
 
   // 설명: 글 본문(대가성 문구가 첫 줄) + 링크 안내. 쇼츠 설명란 링크는 눌리지 않으니 프로필 링크로 안내
   const body = post.body.replace(/\n?링크는 댓글에 👇/, '');
-  const description = [body, linked ? '\n최저가 링크는 프로필 링크에서 확인하세요.' : null].filter(Boolean).join('\n');
+  const tags = hashtags(r).map((t) => `#${t}`).join(' ');
+  const description = [body, linked ? '\n최저가 링크는 프로필 링크에서 확인하세요.' : null, `\n${tags}`].filter(Boolean).join('\n');
   // TikTok 은 팔로워 1,000명 전엔 프로필 링크가 안 눌림 → 마지막 장면·설명만 바꾼 판을 따로 (render 가 short-tiktok.mp4 로)
   const variants = linked ? {
     tiktok: {
       scene: { lines: ['최저가 링크는', '인스타·쓰레드에'], sub: [`@${handle}`], mood: 'bye', say: '링크는 인스타, 쓰레드 이거얼만교에 있다. 퍼뜩 가봐라!' },
-      description: `${body}\n\n최저가 링크는 인스타그램·쓰레드 @${handle} 프로필에 있어요.`,
+      description: `${body}\n\n최저가 링크는 인스타그램·쓰레드 @${handle} 프로필에 있어요.\n\n${tags}`,
     },
   } : {};
   return { scenes, title: cut(title, 90), description, linked, variants };

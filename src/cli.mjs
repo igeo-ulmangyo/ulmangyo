@@ -8,6 +8,7 @@
 //   node src/cli.mjs post    "<키워드>" [--format …] [--publish]
 //   node src/cli.mjs links                              프로필 링크 페이지(docs/index.html) 다시 만들기
 //   node src/cli.mjs token check|exchange|refresh|ig-refresh|ig-page|ig-check [--update-env | --stdout]
+//   node src/cli.mjs lunch [--publish]                  점심 투표 (Threads 2번째 글, 링크 없음, 정답은 저녁 게시 때 댓글)
 //   node src/cli.mjs stats                              최근 글 반응(Threads 인사이트·인스타 좋아요) → data/stats.json + 형식별 요약
 //   node src/cli.mjs auth youtube                       YouTube refresh token 받기 (최초 1회)
 //   node src/cli.mjs auth tiktok                        TikTok refresh token 받기 (최초 1회, 코드 붙여 넣기)
@@ -18,7 +19,8 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadEnv } from './env.mjs';
-import { autoPost, buildPost, buildBasket, buildMarket, readHistory, kstDate } from './auto.mjs';
+import { autoPost, buildPost, buildBasket, buildMarket, readHistory, kstDate, lunchPost, lunchToReveal } from './auto.mjs';
+import { pollAnswer } from './formats.mjs';
 import { kstStamp } from './compose.mjs';
 import * as threads from './threads.mjs';
 import { buildScript, hashtags, topicTag } from './video/script.mjs';
@@ -41,6 +43,7 @@ function show(r, mock) {
   if (mock) console.log('==================== [샘플 데이터 — 실제 가격 아님, 게시 불가] ====================');
   console.log(`[${r.format}${r.sale ? ` · ${r.sale}` : ''}] ${r.keyword}`);
   console.log('---------- 본문 ----------\n' + r.post.body);
+  if (r.post.poll) console.log(`---------- 투표 ----------\n${r.post.poll.options.map((o, i) => `${i === r.post.poll.answer ? '✔' : ' '} ${o}`).join('\n')}\n(저녁 정답 댓글) ${pollAnswer(r.post.poll)}`);
   r.post.replies.forEach((t, i) => console.log(`---------- 댓글 ${i + 1} ----------\n${t}`));
   console.log(`---------- 태그 ----------\n쓰레드 주제: ${topicTag(r)} · 쇼츠: ${hashtags(r).map((t) => `#${t}`).join(' ')}`);
   return true;
@@ -109,6 +112,32 @@ async function publish(r, mock, { shorts = true } = {}) {
   const rec = { at: new Date().toISOString(), format: r.format, keyword: r.keyword, sale: r.sale || undefined, postId, replyIds, shorts: shortsResult, data: r.data };
   appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify(rec) + '\n');
   writePage(readHistory(), { handle: process.env.THREADS_HANDLE });
+  await revealLunch();
+}
+
+// 점심 투표 글: 링크·영상 없음
+async function publishLunch(r, mock) {
+  if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
+  if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
+  const postId = await threads.postText(r.post.body, process.env, undefined, { topic: topicTag(r), poll: r.post.poll.options });
+  console.log(`\n✅ Threads 점심 투표 게시 완료: ${postId}`);
+  mkdirSync(join(ROOT, 'data'), { recursive: true });
+  const rec = { at: new Date().toISOString(), slot: 'lunch', format: r.format, keyword: r.keyword, postId, replyIds: [], data: r.data };
+  appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify(rec) + '\n');
+}
+
+// 저녁 게시 뒤: 오늘 점심 투표의 정답을 그 글 댓글로. 실패해도 저녁 글엔 영향 없음
+async function revealLunch(now = new Date()) {
+  const file = join(ROOT, 'data', 'posted.jsonl');
+  const h = lunchToReveal(readHistory(), now);
+  if (!h?.data?.poll) return;
+  try {
+    const id = await threads.postText(pollAnswer(h.data.poll), process.env, h.postId);
+    const lines = readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean)
+      .map((l) => { const x = JSON.parse(l); return x.postId === h.postId ? JSON.stringify({ ...x, revealed: id }) : l; });
+    writeFileSync(file, lines.join('\n') + '\n');
+    console.log(`✅ 점심 투표 정답 댓글: ${id}`);
+  } catch (e) { console.error(`✗ 점심 투표 정답 댓글 실패: ${e.message.slice(0, 200)}`); }
 }
 
 async function token(sub, flags) {
@@ -150,7 +179,7 @@ function emitToken(name, { token: t, expiresInDays }, flags) {
 
 async function main() {
   const [cmd, arg, ...rest] = process.argv.slice(2);
-  const noArg = ['auto', 'shorts', 'links', 'stats'].includes(cmd);
+  const noArg = ['auto', 'shorts', 'links', 'stats', 'lunch'].includes(cmd);
   const flags = noArg ? [arg, ...rest].filter(Boolean) : rest;
   const mock = flags.includes('--mock');
   loadEnv();
@@ -207,6 +236,12 @@ ${tiktok.authUrl(env, state)}
   const date = flagValue(flags, '--date');
   // --date 는 그날 20시(KST)로 가정해 편성 확인용
   const now = date ? new Date(`${date}T20:00:00+09:00`) : new Date();
+  if (cmd === 'lunch') {
+    r = await lunchPost(process.env, { mock, now, history: date ? readHistory().filter((h) => h.slot !== 'lunch' || kstDate(new Date(h.at)) !== kstDate(now)) : readHistory() });
+    if (!show(r, mock)) process.exit(0);
+    if (flags.includes('--publish')) await publishLunch(r, mock);
+    return;
+  }
   if (cmd === 'auto' || cmd === 'shorts') {
     r = await autoPost(process.env, { mock, now, history: date || cmd === 'shorts' ? readHistory().filter((h) => kstDate(new Date(h.at)) !== kstDate(now)) : readHistory() });
   } else if (['preview', 'post'].includes(cmd) && arg) {
@@ -220,7 +255,7 @@ ${tiktok.authUrl(env, state)}
       r = await buildBasket(theme, process.env, { mock });
     } else r = await buildPost(format, arg, process.env, { mock });
   } else {
-    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | links | stats | token … | auth youtube|tiktok');
+    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | lunch [--publish] | links | stats | token … | auth youtube|tiktok');
     process.exit(2);
   }
 

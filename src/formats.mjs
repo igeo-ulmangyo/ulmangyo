@@ -137,6 +137,29 @@ export function composeQuiz(keyword, picks, { now = new Date() } = {}) {
   return finish(body, [reply], []);
 }
 
+// 점심 투표 (Threads 2번째 글, 링크 없음): 가격 맞히기를 Threads 투표로. 정답은 저녁 게시 때 댓글로 (pollAnswer)
+export function composePoll(keyword, picks, { now = new Date() } = {}) {
+  const p = picks.aliexpress ? 'aliexpress' : present(picks)[0];
+  if (!p) return { skip: '상품 없음' };
+  const price = picks[p].price;
+  const { opts, answer } = quizOptions(price, 'poll' + keyword + kstStamp(now));
+  const body = lines(
+    `🤔 이거 얼마 같노?`,
+    `${PLATFORM[p].name}에서 '${keyword}' 검색하면 최저가가 얼마게?`,
+    '',
+    '찍어 보고, 정답은 저녁 6시 반쯤 댓글로 알려 줄게 👇',
+  );
+  const post = finish(body, [], []);
+  return { ...post, poll: { options: opts.map(won), answer, price, platform: PLATFORM[p].name, stamp: kstStamp(now) } };
+}
+
+export function pollAnswer(poll) {
+  return lines(
+    `정답은 ${poll.options[poll.answer]}! 맞힌 사람 손 🙋`,
+    `(${poll.stamp} 기준 ${poll.platform} 검색 상위 상품 최저가 · 배송비·쿠폰 제외)`,
+  );
+}
+
 // ⑤ 유행템: 알리 인기 상품 TOP3 (+ 쿠팡에 비슷한 상품이 있으면 최저가)
 export function composeTrending(keyword, hotItems, picks, { now = new Date(), sale = null } = {}) {
   const top = hotItems.slice(0, 3);

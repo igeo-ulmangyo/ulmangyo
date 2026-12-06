@@ -1,0 +1,52 @@
+# 점심 투표 (Threads 2번째 글, 링크·영상 없음, 2026-12-06): 매일 12시(KST) 예약 → 실제 12시 반쯤 점심시간.
+# 가격 맞히기를 Threads 투표로 올리고, 정답은 저녁 daily-post 가 그 글 댓글로 단다. 수요일은 저녁이 퀴즈라 쉰다.
+# 저장소 변수 AUTO_PUBLISH 가 'true' 일 때만 실제 게시.
+name: lunch-poll
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: posted-jsonl
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 점심 투표 만들기 / 게시
+        env:
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          ELEVENST_API_KEY: ${{ secrets.ELEVENST_API_KEY }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: me
+          THREADS_HANDLE: ${{ vars.THREADS_HANDLE }}
+        run: |
+          if [ "${{ vars.AUTO_PUBLISH }}" = "true" ]; then
+            node src/cli.mjs lunch --publish
+          else
+            echo "AUTO_PUBLISH 가 꺼져 있어 미리보기만 합니다"
+            node src/cli.mjs lunch
+          fi
+      - name: 게시 기록 저장
+        run: |
+          if [ -n "$(git status --porcelain data)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "점심 투표 기록 $(TZ=Asia/Seoul date +%F)"
+            git pull --rebase -q
+            git push
+          fi

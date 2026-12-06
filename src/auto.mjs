@@ -9,7 +9,7 @@ import * as atprice from './providers/atprice.mjs';
 import * as elevenst from './providers/elevenst.mjs';
 import { summarize, relevance } from './pick.mjs';
 import { composeCompare } from './compose.mjs';
-import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket } from './formats.mjs';
+import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket, composePoll } from './formats.mjs';
 
 // 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
 export const PROVIDERS = [coupang, elevenst, aliexpress];
@@ -170,7 +170,7 @@ export async function buildMarket(env, { mock = false, now = new Date() } = {}) 
 // 오늘 올릴 글 하나. 이미 오늘 올렸으면 { skip }
 export async function autoPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
   const today = kstDate(now);
-  if (history.some((h) => kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 이미 게시함` };
+  if (history.some((h) => h.slot !== 'lunch' && kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 이미 게시함` };
   let plan = PLAN[kstDay(now)];
   if (!plan) return { skip: '휴식' };
   if (plan.format === 'market') {
@@ -197,3 +197,22 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
   }
   return { skip: '쓸 수 있는 키워드 없음', notes: tried };
 }
+
+// 점심 투표 (Threads 2번째 글, 링크·영상 없음, 12/6): 노출을 늘리려고 하루 1개 더. 수요일은 저녁이 퀴즈라 쉰다
+export async function lunchPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
+  const today = kstDate(now);
+  if (history.some((h) => h.slot === 'lunch' && kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 점심 글 이미 게시함` };
+  if (kstDay(now) === 3) return { skip: '수요일은 저녁 퀴즈가 있어 점심 투표 쉼' };
+  const tried = [];
+  for (const kw of orderKeywords(allKeywords(readJson(join(ROOT, 'config', 'keywords.json'))), history, now).slice(0, 3)) {
+    const { picks, notes } = await gather(kw, env, { mock });
+    const post = Object.keys(picks).length ? composePoll(kw, picks, { now }) : { skip: '상품 없음' };
+    if (!post.skip) return { format: 'poll', slot: 'lunch', keyword: kw, post, data: { picks, poll: post.poll }, notes: [...tried, ...notes] };
+    tried.push(...notes, `'${kw}': ${post.skip} → 다음 키워드`);
+  }
+  return { skip: '쓸 수 있는 키워드 없음', notes: tried };
+}
+
+// 오늘 점심 투표 중 정답을 아직 안 알린 것 (저녁 게시 때 댓글로 공개)
+export const lunchToReveal = (history, now = new Date()) =>
+  history.find((h) => h.slot === 'lunch' && h.postId && !h.revealed && kstDate(new Date(h.at)) === kstDate(now));

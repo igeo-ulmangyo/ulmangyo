@@ -18,9 +18,14 @@ async function call(path, params, env) {
 }
 
 // topic: 주제 태그 1개 (# 없이, 글자 수에 안 들어감). 거절되면 태그 없이 다시
-export async function postText(text, env, replyTo, { topic } = {}) {
+// poll: 보기 2~4개 문자열 배열 → Threads 투표 (poll_attachment, 12/6 컨테이너 생성 확인)
+export async function postText(text, env, replyTo, { topic, poll } = {}) {
   const uid = env.THREADS_USER_ID || 'me';
-  const params = { media_type: 'TEXT', text, ...(replyTo ? { reply_to_id: replyTo } : {}) };
+  const keys = ['option_a', 'option_b', 'option_c', 'option_d'];
+  const params = {
+    media_type: 'TEXT', text, ...(replyTo ? { reply_to_id: replyTo } : {}),
+    ...(poll ? { poll_attachment: JSON.stringify(Object.fromEntries(poll.slice(0, 4).map((o, i) => [keys[i], o]))) } : {}),
+  };
   let container;
   try {
     container = await call(`${uid}/threads`, { ...params, ...(topic ? { topic_tag: topic } : {}) }, env);

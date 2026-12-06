@@ -21,6 +21,7 @@
 | 금 | ④ 5만 원 장바구니 (플랫폼별 구성표) | 데스크테리어/자취방/차량 순환 |
 | 토 | ⑤ 비슷한 제품 찾기 ("원본/짝퉁" 단정 금지) | 유행템 (알리 hotproduct API) |
 | 일 | ⑦ 장바구니 물가 (링크 없음, aT 부산 소매가격(KAMIS, 키 없으면 공공데이터포털) 1주 전 대비 오른/내린 TOP3, 출처 표기) — 키 없으면 휴식, 세일 특집 영향 안 받음 (2026-12-05) | 채소·과일·축산·수산 |
+- **점심 투표 (12/6 추가, 노출 늘리기)**: 매일 12시(실제 12시 반쯤) Threads 2번째 글 — '이거 얼마 같노?' 가격 맞히기를 Threads 투표(`poll_attachment`)로, 링크·영상 없음. 정답은 저녁 게시 직후 그 글에 댓글. 수요일은 저녁이 퀴즈라 쉼. `.github/workflows/lunch.yml`, `node src/cli.mjs lunch [--publish]`, 기록은 `posted.jsonl` 에 `slot:'lunch'`(저녁 중복 방지와 분리)
 - ③ 동시 주문 배송 경쟁은 실제 구매가 필요해 자동화 대상 아님
 
 ## 절대 규칙
@@ -47,6 +48,7 @@
 - `src/upload/{youtube,instagram,tiktok}.mjs` — 플랫폼별 업로드, 하나 실패해도 나머지 진행. YouTube 는 유료 PPL 표시, TikTok 은 공개일 때 브랜디드 콘텐츠 표시
 - `src/links.mjs` — 링크 페이지(밝은 주황 테마, 호멍이 그림 `docs/img/*.webp` = 원본 240px 축소본 6장, 사용자 요청으로 공개 12/6): SNS 버튼, 카테고리 탭, G마켓·옥션 자유 검색창, 최근 14개 제휴 글(퀴즈 제외, rel=sponsored), 이번 주 장바구니 물가, 카테고리별 바로가기(키워드마다 쿠팡 `config/coupang-links.json`(파트너스 사이트 수동 생성)·알리 `config/ali-links.json`(`scripts/ali-links.mjs`)·G마켓·옥션 `config/linkprice.json`(링크프라이스 딥링크) 검색 결과 버튼). 키워드 추가 시 쿠팡 링크는 파트너스 사이트에서, 알리는 스크립트로
 - `src/stats.mjs` — 반응 기록(12/6): 게시 전 매일 최근 30일 글의 Threads 인사이트(조회·좋아요·댓글(내 링크 댓글 제외)·리포스트·인용·공유)·인스타 좋아요/댓글 → `data/stats.json`, 형식별 평균·TOP3 를 Actions 요약에. 인스타 조회·도달·저장은 `instagram_manage_insights` 권한 생기면 자동 수집, YouTube·TikTok 은 비공개라 안 모음. **1~2주 쌓이면 잘 되는 형식을 늘리고 영상 첫 1~2초 훅·댓글 유도 마무리 손보기** (사용자와 합의한 다음 단계)
+- `src/seo.mjs` — 검색 유입용(12/6): 키워드마다 `docs/k/<키워드>.html`(쇼핑몰 검색 버튼·비교 기록·구매 전 체크·같은 카테고리 링크, 퀴즈·투표 기록 제외), `docs/market.html`(장바구니 물가 전체표), `docs/sitemap.xml`. `writePage` 가 같이 만든다. ⏳ 사용자가 구글 서치 콘솔·네이버 서치어드바이저에 URL 접두어 `https://igeo-ulmangyo.github.io/ulmangyo/` 등록 → 받은 확인 HTML 파일을 `docs/` 에 두고 사이트맵 제출
 - `.github/workflows/daily.yml` 매일 18시 KST 예약(실제 18시 반~19시 퇴근길, 12/6 20시에서 당김) (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
 - 의존성 없음 (Node 20+). 테스트: `npm test`
 

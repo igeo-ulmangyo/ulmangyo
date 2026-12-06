@@ -110,3 +110,19 @@ test('해시태그: 최대 5개, 키워드 공백 제거, 설명 끝에 붙음',
   assert.equal(topicTag(r), '휴대용손난로');
   assert.equal(topicTag({ format: 'market', keyword: '장바구니 물가' }), '장바구니물가');
 });
+
+test('검색용 키워드 페이지: 제휴 표기·sponsored·정규 주소, 퀴즈·투표 기록은 안 나옴', async () => {
+  const { keywordPage, sitemap, kwPath } = await import('../src/seo.mjs');
+  const history = [
+    { at: '2026-12-07T09:30:00Z', format: 'single', keyword: '손난로', data: { picks: { aliexpress: { title: '손난로 A', price: 7400, affiliateUrl: 'https://s.click.aliexpress.com/x' } } } },
+    { at: '2026-12-08T03:30:00Z', format: 'poll', keyword: '손난로', data: { picks: { aliexpress: { title: '정답 노출', price: 1, affiliateUrl: 'https://s.click.aliexpress.com/y' } } } },
+  ];
+  const html = keywordPage('손난로', { category: '생활', siblings: ['모기채'], history, ali: 'https://s.click.aliexpress.com/s' });
+  assert.match(html, /알리익스프레스 어필리에이트 활동의 일환/);
+  assert.match(html, /rel="sponsored nofollow noopener"/);
+  assert.match(html, /7,400원/);
+  assert.doesNotMatch(html, /정답 노출/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/igeo-ulmangyo\.github\.io\/ulmangyo\/k\/%EC%86%90/);
+  assert.equal(kwPath('C타입 고속충전기 20W'), 'k/C타입-고속충전기-20W.html');
+  assert.match(sitemap([{ path: '' }, { path: kwPath('손난로') }]), /<loc>https:\/\/igeo-ulmangyo\.github\.io\/ulmangyo\/<\/loc>/);
+});

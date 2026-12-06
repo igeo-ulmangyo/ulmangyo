@@ -5,13 +5,14 @@ import { join } from 'node:path';
 import { ROOT } from './env.mjs';
 import { PLATFORM, won, kstStamp } from './compose.mjs';
 import { marketMoves, itemLabel } from './formats.mjs';
+import { writeSeo, kwPath } from './seo.mjs';
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const TITLE = { compare: '어디가 제일 쌀까', single: '최저가 확인', betrayal: '최저가의 함정', trending: '인기 TOP3', basket: '5만 원 장바구니' };
 
 // 게시 기록 1건 → 링크 목록 [{ platform, label, price, url }]
 export function linksOf(rec) {
-  if (rec.format === 'quiz') return []; // 퀴즈는 링크 없는 글 (페이지에 올리면 정답도 드러남)
+  if (rec.format === 'quiz' || rec.format === 'poll') return []; // 퀴즈는 링크 없는 글 (페이지에 올리면 정답도 드러남)
   const d = rec.data || {};
   const out = [];
   for (const [p, it] of Object.entries(d.picks || {})) if (it.affiliateUrl) out.push({ platform: p, label: rec.keyword, price: it.price, url: it.affiliateUrl, image: it.image });
@@ -28,7 +29,7 @@ const SNS = [
 ];
 const CAT_ICON = { '스마트폰 액세서리': '📱', 'PC 주변기기·데스크테리어': '🖥️', '공산품': '🧰', '자취·생활 꿀템': '🏠', '차량용품': '🚗', 'SNS 유행템': '🔥' };
 // 호멍이 그림: docs/img/*.webp (assets/homeong 원본을 240px 로 줄인 것, 사용자 허락 2026-12-06)
-const img = (name, alt, cls = '') => `<img class="mascot ${cls}" src="img/${name}.webp" alt="${alt}" width="120" loading="lazy">`;
+export const img = (name, alt, cls = '') => `<img class="mascot ${cls}" src="img/${name}.webp" alt="${alt}" width="120" loading="lazy">`;
 
 // 가장 최근 ⑦ 장바구니 물가 (링크 없음) → 요약 상자
 function marketBox(history) {
@@ -41,56 +42,12 @@ function marketBox(history) {
     <div class="head">${img('idea', '호멍이 아이디어', 'sm')}<div><h2>이번 주 ${esc(r.data.region || '')} 장바구니 물가</h2>
     <p class="when">${esc(kstStamp(new Date(r.at)))} 기준 · 1주 전과 비교 · 출처 한국농수산식품유통공사</p></div></div>
     <ul class="mk">${up.map(li).join('')}${down.map(li).join('')}</ul>
+    <p class="when" style="text-align:right;margin-top:6px"><a href="market.html" style="color:#ea580c;font-weight:700">전체 품목 보기 ›</a></p>
   </section>`;
 }
 
-// 링크프라이스 딥링크 (센터의 '딥링크 변환' 결과와 같은 형식)
-export const lpLink = (lp, m, kw) =>
-  `https://click.linkprice.com/click.php?m=${m.id}&a=${lp.affiliateId}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(m.search + encodeURIComponent(kw))}`;
-
-// coupang·ali: config/{coupang,ali}-links.json 의 검색 결과 링크 (가격 없음). categories: config/keywords.json. linkprice: config/linkprice.json
-export function renderPage(history, { limit = 14, handle = '', coupang = [], ali = [], categories = {}, linkprice = null } = {}) {
-  const lpm = linkprice?.affiliateId ? linkprice.merchants || [] : [];
-  const recent = [...history].reverse().filter((r) => linksOf(r).length).slice(0, limit);
-  const cp = new Map(coupang.map((l) => [l.keyword, l.url]));
-  const al = new Map(ali.map((l) => [l.keyword, l.url]));
-  const programs = [...new Set([...recent.flatMap((r) => linksOf(r).map((l) => PLATFORM[l.platform].program)),
-    ...(coupang.length ? [PLATFORM.coupang.program] : []), ...(ali.length ? [PLATFORM.aliexpress.program] : [])])];
-  const btn = (url, cls, name, style = '') => url ? `<a class="go ${cls}"${style ? ` style="${style}"` : ''} href="${esc(url)}" rel="sponsored nofollow noopener" target="_blank">${name}</a>` : '';
-  const row = (kw) => `<div class="kw"><span class="nm">${esc(kw)}</span><span class="bt">${btn(cp.get(kw), 'cp', '쿠팡')}${btn(al.get(kw), 'al', '알리')}${lpm.map((m) => btn(lpLink(linkprice, m, kw), 'lp', esc(m.name), `background:${m.color}`)).join('')}</span></div>`;
-  const cats = Object.entries(categories).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v))
-    .map(([k, v]) => [k, v.filter((kw) => cp.has(kw) || al.has(kw))]).filter(([, v]) => v.length);
-  const listed = new Set(cats.flatMap(([, v]) => v));
-  const rest = [...new Set([...cp.keys(), ...al.keys()])].filter((kw) => !listed.has(kw));
-  if (rest.length) cats.push(['기타', rest]);
-  const shelf = cats.length ? `
-  <section>
-    <div class="head">${img('parcel', '택배 든 호멍이', 'sm')}<div><h2>카테고리별 바로가기</h2><p class="when">누르면 각 쇼핑몰 검색 결과로 가요 · 가격 비교해 보고 사이소</p></div></div>
-    <div class="tabs">${cats.map(([k], i) => `<button class="tab${i ? '' : ' on'}" data-i="${i}">${CAT_ICON[k] || '📦'} ${esc(k)}</button>`).join('')}</div>
-    ${cats.map(([, v], i) => `<div class="panel${i ? '' : ' on'}" data-i="${i}">${v.map(row).join('')}</div>`).join('\n    ')}
-  </section>` : '';
-  const search = lpm.length ? `
-  <section class="card search">
-    <div class="head">${img('think', '고민하는 호멍이', 'sm')}<div><h2>찾는 물건 따로 있나?</h2><p class="when">검색어 넣고 쇼핑몰 골라 보이소</p></div></div>
-    <form id="q" autocomplete="off"><input name="q" placeholder="예: 블루투스 스피커" required>
-    <div class="bt">${lpm.map((m) => `<button type="submit" data-m="${m.id}" style="background:${m.color}">${esc(m.name)}에서 찾기</button>`).join('')}</div></form>
-  </section>` : '';
-  const cards = recent.map((r, i) => `
-  <section class="card deal">
-    ${i === 0 ? `<span class="badge">NEW</span>` : ''}
-    <h3>${esc(r.keyword)} <small>${esc(TITLE[r.format] || '')}</small></h3>
-    <p class="when">${esc(kstStamp(new Date(r.at)))} 기준 가격 · 지금은 다를 수 있어요</p>
-    ${linksOf(r).map((l) => `<a class="item" href="${esc(l.url)}" rel="sponsored nofollow noopener" target="_blank">
-      ${l.image ? `<img src="${esc(l.image)}" alt="" width="52" height="52" loading="lazy" onerror="this.remove()">` : ''}<span class="pf">${esc(PLATFORM[l.platform].name)}</span><span class="lb">${esc(l.label)}</span><b>${esc(won(l.price))}</b><span class="arr">›</span></a>`).join('\n    ')}
-  </section>`).join('\n');
-  const lpJson = lpm.length ? JSON.stringify({ a: linkprice.affiliateId, m: Object.fromEntries(lpm.map((m) => [m.id, m.search])) }).replace(/</g, '\\u003c') : 'null';
-  return `<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>이거 얼만교? 최저가 링크</title>
-<meta name="description" content="같은 물건, 어디가 제일 쌀까? 알리·쿠팡·11번가 검색 상위 최저가를 매일 비교합니다.">
-<meta property="og:title" content="이거 얼만교? 최저가 링크"><meta property="og:image" content="img/hello.webp">
-<style>
-*{box-sizing:border-box}
+// 링크 페이지·키워드 페이지(seo.mjs) 공용 스타일
+export const CSS = `*{box-sizing:border-box}
 body{margin:0;font-family:'Pretendard',system-ui,-apple-system,'Malgun Gothic',sans-serif;background:#fff7ed;color:#1f2937;-webkit-font-smoothing:antialiased}
 main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
 a{color:inherit;text-decoration:none}
@@ -134,7 +91,55 @@ a.cp{background:#e11d48}a.al{background:#f97316}
 footer{text-align:center;color:#a8a29e;font-size:11.5px;line-height:1.8;margin-top:28px}
 footer .mascot{width:96px;height:auto;display:block;margin:0 auto}
 footer a{text-decoration:underline}
-</style></head><body><main>
+`;
+
+// 링크프라이스 딥링크 (센터의 '딥링크 변환' 결과와 같은 형식)
+export const lpLink = (lp, m, kw) =>
+  `https://click.linkprice.com/click.php?m=${m.id}&a=${lp.affiliateId}&l=9999&l_cd1=3&l_cd2=0&tu=${encodeURIComponent(m.search + encodeURIComponent(kw))}`;
+
+// coupang·ali: config/{coupang,ali}-links.json 의 검색 결과 링크 (가격 없음). categories: config/keywords.json. linkprice: config/linkprice.json
+export function renderPage(history, { limit = 14, handle = '', coupang = [], ali = [], categories = {}, linkprice = null } = {}) {
+  const lpm = linkprice?.affiliateId ? linkprice.merchants || [] : [];
+  const recent = [...history].reverse().filter((r) => linksOf(r).length).slice(0, limit);
+  const cp = new Map(coupang.map((l) => [l.keyword, l.url]));
+  const al = new Map(ali.map((l) => [l.keyword, l.url]));
+  const programs = [...new Set([...recent.flatMap((r) => linksOf(r).map((l) => PLATFORM[l.platform].program)),
+    ...(coupang.length ? [PLATFORM.coupang.program] : []), ...(ali.length ? [PLATFORM.aliexpress.program] : [])])];
+  const btn = (url, cls, name, style = '') => url ? `<a class="go ${cls}"${style ? ` style="${style}"` : ''} href="${esc(url)}" rel="sponsored nofollow noopener" target="_blank">${name}</a>` : '';
+  const row = (kw) => `<div class="kw"><a class="nm" href="${esc(kwPath(kw))}">${esc(kw)} <small style="color:#fb923c">비교 기록 ›</small></a><span class="bt">${btn(cp.get(kw), 'cp', '쿠팡')}${btn(al.get(kw), 'al', '알리')}${lpm.map((m) => btn(lpLink(linkprice, m, kw), 'lp', esc(m.name), `background:${m.color}`)).join('')}</span></div>`;
+  const cats = Object.entries(categories).filter(([k, v]) => !k.startsWith('_') && Array.isArray(v))
+    .map(([k, v]) => [k, v.filter((kw) => cp.has(kw) || al.has(kw))]).filter(([, v]) => v.length);
+  const listed = new Set(cats.flatMap(([, v]) => v));
+  const rest = [...new Set([...cp.keys(), ...al.keys()])].filter((kw) => !listed.has(kw));
+  if (rest.length) cats.push(['기타', rest]);
+  const shelf = cats.length ? `
+  <section>
+    <div class="head">${img('parcel', '택배 든 호멍이', 'sm')}<div><h2>카테고리별 바로가기</h2><p class="when">누르면 각 쇼핑몰 검색 결과로 가요 · 가격 비교해 보고 사이소</p></div></div>
+    <div class="tabs">${cats.map(([k], i) => `<button class="tab${i ? '' : ' on'}" data-i="${i}">${CAT_ICON[k] || '📦'} ${esc(k)}</button>`).join('')}</div>
+    ${cats.map(([, v], i) => `<div class="panel${i ? '' : ' on'}" data-i="${i}">${v.map(row).join('')}</div>`).join('\n    ')}
+  </section>` : '';
+  const search = lpm.length ? `
+  <section class="card search">
+    <div class="head">${img('think', '고민하는 호멍이', 'sm')}<div><h2>찾는 물건 따로 있나?</h2><p class="when">검색어 넣고 쇼핑몰 골라 보이소</p></div></div>
+    <form id="q" autocomplete="off"><input name="q" placeholder="예: 블루투스 스피커" required>
+    <div class="bt">${lpm.map((m) => `<button type="submit" data-m="${m.id}" style="background:${m.color}">${esc(m.name)}에서 찾기</button>`).join('')}</div></form>
+  </section>` : '';
+  const cards = recent.map((r, i) => `
+  <section class="card deal">
+    ${i === 0 ? `<span class="badge">NEW</span>` : ''}
+    <h3>${esc(r.keyword)} <small>${esc(TITLE[r.format] || '')}</small></h3>
+    <p class="when">${esc(kstStamp(new Date(r.at)))} 기준 가격 · 지금은 다를 수 있어요</p>
+    ${linksOf(r).map((l) => `<a class="item" href="${esc(l.url)}" rel="sponsored nofollow noopener" target="_blank">
+      ${l.image ? `<img src="${esc(l.image)}" alt="" width="52" height="52" loading="lazy" onerror="this.remove()">` : ''}<span class="pf">${esc(PLATFORM[l.platform].name)}</span><span class="lb">${esc(l.label)}</span><b>${esc(won(l.price))}</b><span class="arr">›</span></a>`).join('\n    ')}
+  </section>`).join('\n');
+  const lpJson = lpm.length ? JSON.stringify({ a: linkprice.affiliateId, m: Object.fromEntries(lpm.map((m) => [m.id, m.search])) }).replace(/</g, '\\u003c') : 'null';
+  return `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이거 얼만교? 최저가 링크</title>
+<meta name="description" content="같은 물건, 어디가 제일 쌀까? 알리·쿠팡·11번가 검색 상위 최저가를 매일 비교합니다.">
+<meta property="og:title" content="이거 얼만교? 최저가 링크"><meta property="og:image" content="img/hello.webp">
+<style>
+${CSS}</style></head><body><main>
 <header class="hero">
 <div class="bubble">어서 온나~ 오늘 뭐 사러 왔노?</div>
 ${img('hello', '손 흔드는 호멍이')}
@@ -174,8 +179,8 @@ export function writePage(history, opts) {
   const dir = join(ROOT, 'docs');
   mkdirSync(dir, { recursive: true });
   const cfg = (f) => { try { return JSON.parse(readFileSync(join(ROOT, 'config', f), 'utf8')); } catch { return {}; } };
-  writeFileSync(join(dir, 'index.html'), renderPage(history, {
-    coupang: cfg('coupang-links.json').links || [], ali: cfg('ali-links.json').links || [], categories: cfg('keywords.json'), linkprice: cfg('linkprice.json'), ...opts,
-  }));
+  const conf = { coupang: cfg('coupang-links.json').links || [], ali: cfg('ali-links.json').links || [], categories: cfg('keywords.json'), linkprice: cfg('linkprice.json') };
+  writeFileSync(join(dir, 'index.html'), renderPage(history, { ...conf, ...opts }));
+  writeSeo(dir, history, conf);
   return join(dir, 'index.html');
 }

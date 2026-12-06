@@ -73,7 +73,7 @@ export const score = (p) => {
     + (i.likes || 0) + 3 * (i.comments || 0) + 4 * ((i.shares || 0) + (i.saved || 0));
 };
 
-const NAMES = { compare: '① 비교', single: '① 단독', quiz: '② 퀴즈', basket: '④ 장바구니', trending: '⑤ 유행템', betrayal: '⑥ 최저가의 배신', market: '⑦ 장바구니 물가' };
+const NAMES = { poll: '점심 투표', compare: '① 비교', single: '① 단독', quiz: '② 퀴즈', basket: '④ 장바구니', trending: '⑤ 유행템', betrayal: '⑥ 최저가의 배신', market: '⑦ 장바구니 물가' };
 
 // 형식별 평균 + 반응 좋은 글 TOP3 (마크다운, Actions 요약에도 씀)
 export function report(stats) {

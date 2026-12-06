@@ -148,3 +148,20 @@ test('공공데이터포털 소매가격: 같은 시장끼리 1주 전과 비교
   assert.equal(rows.length, 1);
   assert.deepEqual([rows[0].kind, rows[0].rank, rows[0].price, rows[0].week, rows[0].day], ['국산 냉장', '상품', 7000, 8000, '2026-12-03']);
 });
+
+test('점심 투표: 링크 없음, 보기 4개에 정답 포함, 저녁 글 중복 방지와 분리', async () => {
+  const { composePoll, pollAnswer } = await import('../src/formats.mjs');
+  const { lunchToReveal } = await import('../src/auto.mjs');
+  const { linksOf } = await import('../src/links.mjs');
+  const now = new Date('2026-12-07T03:30:00Z');
+  const picks = { aliexpress: { platform: 'aliexpress', title: 't', price: 7400, url: 'u', affiliateUrl: 'https://s.click.aliexpress.com/x' } };
+  const p = composePoll('손난로', picks, { now });
+  assert.equal(p.poll.options.length, 4);
+  assert.equal(p.poll.options[p.poll.answer], '7,400원');
+  assert.ok(!/https?:/.test(p.body) && p.replies.length === 0);
+  assert.match(pollAnswer(p.poll), /정답은 7,400원/);
+  const rec = { at: now.toISOString(), slot: 'lunch', format: 'poll', keyword: '손난로', postId: '1', data: { picks, poll: p.poll } };
+  assert.deepEqual(linksOf(rec), []);
+  assert.equal(lunchToReveal([rec], new Date('2026-12-07T09:40:00Z')), rec);
+  assert.equal(lunchToReveal([{ ...rec, revealed: '9' }], new Date('2026-12-07T09:40:00Z')), undefined);
+});

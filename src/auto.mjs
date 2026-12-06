@@ -149,18 +149,22 @@ export async function buildBasket(theme, env, { mock = false, now = new Date() }
   return { format: 'basket', keyword: theme.name, post: composeBasket(theme.name, baskets, { now }), data: { baskets }, notes };
 }
 
-// ⑦ 장바구니 물가: 부산 소매가격 (링크 없는 글). 공공데이터포털(DATA_GO_KR_KEY) 우선, 없으면 KAMIS 키
+// ⑦ 장바구니 물가: 부산 소매가격 (링크 없는 글). KAMIS 키 있으면 KAMIS(12/6 사용자 결정), 없으면 공공데이터포털(DATA_GO_KR_KEY)
 export async function buildMarket(env, { mock = false, now = new Date() } = {}) {
   let m;
-  const src = atprice.enabled(env) ? atprice : kamis.enabled(env) ? kamis : null;
+  const notes = [];
+  const srcs = [kamis, atprice].filter((s) => s.enabled(env)); // 앞이 실패하면 다음 것
   if (mock) m = { region: '부산', rows: Object.entries(readJson(join(ROOT, 'fixtures', 'kamis.json'))).flatMap(([c, j]) => kamis.normalize(j, c)) };
-  else if (!src) return { format: 'market', keyword: '장바구니 물가', post: { skip: '농수산물 가격 키 없음(DATA_GO_KR_KEY·KAMIS) → 일요일 휴식' }, notes: [] };
+  else if (!srcs.length) return { format: 'market', keyword: '장바구니 물가', post: { skip: '농수산물 가격 키 없음(DATA_GO_KR_KEY·KAMIS) → 일요일 휴식' }, notes };
   else {
-    try { m = await src.market(env, { now }); }
-    catch (e) { return { format: 'market', keyword: '장바구니 물가', post: { skip: `${src.id} 오류 (${e.message.slice(0, 200)})` }, notes: [] }; }
+    for (const s of srcs) {
+      try { m = await s.market(env, { now }); if (m.rows.length) break; notes.push(`${s.id}: 자료 없음`); }
+      catch (e) { notes.push(`${s.id} 오류 (${e.message.slice(0, 200)})`); m = null; }
+    }
+    if (!m?.rows.length) return { format: 'market', keyword: '장바구니 물가', post: { skip: notes.join(' / ') }, notes };
   }
   const keyword = `${m.region} 장바구니 물가`;
-  return { format: 'market', keyword, post: composeMarket(m.region, m.rows, { now, source: m.source }), data: { region: m.region, rows: m.rows, source: m.source }, notes: [] };
+  return { format: 'market', keyword, post: composeMarket(m.region, m.rows, { now, source: m.source }), data: { region: m.region, rows: m.rows, source: m.source }, notes };
 }
 
 // 오늘 올릴 글 하나. 이미 오늘 올렸으면 { skip }

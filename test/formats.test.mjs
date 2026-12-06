@@ -52,6 +52,7 @@ test('퀴즈 보기: 4개, 서로 다름, 양수, 정답 포함, 같은 입력�
     assert.ok(opts.every((o) => o > 0));
     assert.equal(opts[answer], price);
     assert.deepEqual(quizOptions(price, 'seed'), { opts, answer });
+    if (price < 50000) assert.ok(new Set(opts.map((o) => o % 1000)).size > 1, `끝자리가 모두 같음: ${opts}`);
   }
 });
 

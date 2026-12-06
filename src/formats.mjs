@@ -96,14 +96,18 @@ function rng(seedText) {
 }
 
 // 오답은 정답과 끝자리를 맞춰 티가 덜 나게 한다
+// 보기: 정답과 거리가 있는 그럴듯한 가격 3개. 정답보다 싼 보기도 섞는다.
+// 끝자리로 정답이 티 나지 않게: 같은 끝자리 반복(778·1,778·2,778) 금지, 단위는 정답과 맞춘다(778 이면 보기도 1원 단위, 7,400 이면 100원 단위)
 export function quizOptions(price, seedText) {
   const rand = rng(seedText);
-  const tail = price % 1000;
+  let g = 1;
+  while (price % (g * 10) === 0 && g < 1000) g *= 10;
   const mults = [0.45, 0.65, 1.5, 1.9, 2.6].sort(() => rand() - 0.5).slice(0, 3);
   const set = new Set([price]);
   for (const m of mults) {
-    let d = Math.round((price * m) / 1000) * 1000 + tail;
-    while (d <= 0 || set.has(d)) d += 1000;
+    let d = Math.max(g, Math.round((price * m * (0.95 + rand() * 0.1)) / g) * g);
+    if ((d / g) % 10 === 0) d += g * (1 + Math.floor(rand() * 9)); // 정답이 778 처럼 안 둥글면 보기도 안 둥글게
+    while ([...set].some((x) => Math.abs(x - d) < price * 0.15)) d += Math.max(g, Math.round((price * 0.2) / g) * g);
     set.add(d);
   }
   const opts = [...set].sort((a, b) => a - b);

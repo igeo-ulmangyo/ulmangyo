@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="./">
+<title>부산 장바구니 물가 — 이번 주 오른 것·내린 것 | 이거 얼만교?</title>
+<meta name="description" content="부산 채소·과일·고기·생선 소매가격을 1주 전과 비교했습니다. 12/6 19시 기준, 한국농수산식품유통공사 자료.">
+<link rel="canonical" href="https://igeo-ulmangyo.github.io/ulmangyo/market.html">
+<meta property="og:title" content="부산 장바구니 물가 — 이번 주 오른 것·내린 것 | 이거 얼만교?"><meta property="og:description" content="부산 채소·과일·고기·생선 소매가격을 1주 전과 비교했습니다. 12/6 19시 기준, 한국농수산식품유통공사 자료."><meta property="og:image" content="https://igeo-ulmangyo.github.io/ulmangyo/img/hello.webp">
+<style>*{box-sizing:border-box}
+body{margin:0;font-family:'Pretendard',system-ui,-apple-system,'Malgun Gothic',sans-serif;background:#fff7ed;color:#1f2937;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+a{color:inherit;text-decoration:none}
+.hero{text-align:center;padding:10px 0 6px}
+.hero .mascot{width:132px;height:auto;display:block;margin:0 auto -6px}
+.bubble{display:inline-block;position:relative;background:#fff;border:2px solid #fdba74;border-radius:16px;padding:7px 14px;font-size:14px;font-weight:700;color:#c2410c;margin-bottom:6px}
+.bubble:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#fdba74;border-bottom:0}
+h1{font-size:28px;margin:6px 0 2px;letter-spacing:-.5px}h1 small{display:block;font-size:13px;color:#9a3412;font-weight:500;margin-top:2px}
+.sub{color:#78716c;font-size:14px;margin:6px 0 12px;line-height:1.5}
+.sns{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.sns a{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.ad{background:#fff;border:1px dashed #fdba74;border-radius:12px;padding:9px 12px;font-size:11.5px;color:#78716c;margin:0 0 16px;line-height:1.5}
+section{margin-bottom:16px}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(194,65,12,.08);position:relative}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.head h2{font-size:17px;margin:0}
+.mascot.sm{width:56px;height:auto;flex:none}
+.when{color:#a8a29e;font-size:12px;margin:2px 0 0}
+h3{font-size:16px;margin:0}h3 small{color:#ea580c;font-size:12px;font-weight:600;margin-left:4px}
+.badge{position:absolute;top:12px;right:12px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+.item{display:flex;align-items:center;gap:8px;background:#fff7ed;border-radius:12px;padding:9px;margin-top:8px;transition:transform .1s}
+.item:active{transform:scale(.98)}.item img{border-radius:8px;object-fit:cover;flex:none}
+.pf{font-size:11px;background:#fed7aa;color:#9a3412;border-radius:6px;padding:2px 6px;white-space:nowrap;font-weight:700}
+.lb{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+b{color:#dc2626;white-space:nowrap;font-size:15px}.arr{color:#fb923c;font-size:20px;font-weight:700}
+.empty{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.6;color:#57534e}
+.mk{list-style:none;padding:0;margin:0}.mk li{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-top:1px solid #f5f5f4;font-size:14px}
+.mk small{color:#a8a29e}.mk b{font-size:14px}.up{color:#dc2626}.dn{color:#2563eb}
+.search form{display:flex;flex-direction:column;gap:8px}
+.search input{width:100%;padding:12px 14px;border:2px solid #fed7aa;border-radius:12px;font-size:15px;outline:none;background:#fffbf5}
+.search input:focus{border-color:#fb923c}
+.search .bt{display:flex;gap:8px}.search button{flex:1;border:0;border-radius:12px;padding:11px;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:#fff;color:#57534e;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tab.on{background:#f97316;color:#fff}
+.panel{display:none;background:#fff;border-radius:18px;padding:4px 12px;box-shadow:0 2px 10px rgba(194,65,12,.08)}.panel.on{display:block}
+.kw{padding:10px 0;border-top:1px solid #f5f5f4}.kw:first-child{border-top:0}
+.nm{display:block;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.bt{display:flex;flex-wrap:wrap;gap:5px}
+a.go{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff}
+a.cp{background:#e11d48}a.al{background:#f97316}
+footer{text-align:center;color:#a8a29e;font-size:11.5px;line-height:1.8;margin-top:28px}
+footer .mascot{width:96px;height:auto;display:block;margin:0 auto}
+footer a{text-decoration:underline}
+
+.crumb{font-size:12.5px;color:#9a3412;margin:4px 0 10px}.crumb a{text-decoration:underline}
+.note{font-size:13px;color:#57534e;line-height:1.7}.note li{margin:2px 0}
+.rel a{display:inline-block;margin:3px 4px 3px 0;padding:6px 11px;border-radius:999px;background:#fff;font-size:12.5px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td,th{padding:7px 4px;border-top:1px solid #f5f5f4;text-align:left}th{color:#a8a29e;font-weight:600;font-size:12px}
+td.n{text-align:right;white-space:nowrap}
+</style></head><body><main>
+<p class="crumb"><a href="./">🏠 이거 얼만교?</a> › 부산 장바구니 물가 — 이번 주 오른 것·내린 것</p>
+
+<header class="hero">
+<div class="bubble">이번 주 장보기, 뭐가 올랐노?</div>
+<img class="mascot " src="img/idea.webp" alt="아이디어 호멍이" width="120" loading="lazy">
+<h1>부산 장바구니 물가</h1>
+<p class="sub">채소·과일·축산·수산 소매가격, 1주 전과 비교<br>12/6 19시 기준 · 매주 일요일 갱신</p>
+</header>
+<section class="card"><table><tr><th>품목</th><th>단위</th><th class="n">가격</th><th class="n">1주 전 대비</th></tr>
+<tr><td>생강(국산)</td><td>1kg</td><td class="n">13,160원</td><td class="n up">▲58%</td></tr>
+<tr><td>조기(굴비)</td><td>1마리</td><td class="n">3,850원</td><td class="n up">▲35%</td></tr>
+<tr><td>토마토</td><td>1kg</td><td class="n">5,920원</td><td class="n up">▲25%</td></tr>
+<tr><td>호박(애호박)</td><td>1개</td><td class="n">1,860원</td><td class="n up">▲24%</td></tr>
+<tr><td>양파</td><td>1kg</td><td class="n">2,940원</td><td class="n up">▲24%</td></tr>
+<tr><td>풋고추(오이맛고추)</td><td>100g</td><td class="n">1,140원</td><td class="n up">▲19%</td></tr>
+<tr><td>파(대파)</td><td>1kg</td><td class="n">3,470원</td><td class="n up">▲18%</td></tr>
+<tr><td>배(신고)</td><td>10개</td><td class="n">36,300원</td><td class="n up">▲18%</td></tr>
+<tr><td>포도(샤인머스켓)</td><td>2kg</td><td class="n">13,000원</td><td class="n up">▲18%</td></tr>
+<tr><td>오이(가시계통)</td><td>10개</td><td class="n">14,650원</td><td class="n up">▲17%</td></tr>
+<tr><td>오이(다다기계통)</td><td>10개</td><td class="n">12,290원</td><td class="n up">▲17%</td></tr>
+<tr><td>감귤(노지)</td><td>10개</td><td class="n">4,290원</td><td class="n up">▲15%</td></tr>
+<tr><td>돼지(목심)</td><td>100g</td><td class="n">2,610원</td><td class="n up">▲14%</td></tr>
+<tr><td>시금치</td><td>100g</td><td class="n">1,170원</td><td class="n up">▲13%</td></tr>
+<tr><td>얼갈이배추</td><td>1kg</td><td class="n">2,980원</td><td class="n up">▲13%</td></tr>
+<tr><td>사과(후지)</td><td>10개</td><td class="n">20,730원</td><td class="n up">▲13%</td></tr>
+<tr><td>계란(XL30구)</td><td>30구</td><td class="n">7,540원</td><td class="n up">▲13%</td></tr>
+<tr><td>조기(참조기 신선 냉장)</td><td>1마리</td><td class="n">1,430원</td><td class="n up">▲13%</td></tr>
+<tr><td>사과(시나노골드)</td><td>10개</td><td class="n">19,230원</td><td class="n up">▲12%</td></tr>
+<tr><td>양배추</td><td>1포기</td><td class="n">3,800원</td><td class="n up">▲10%</td></tr>
+<tr><td>고등어(국산 냉동)</td><td>1마리</td><td class="n">4,360원</td><td class="n up">▲10%</td></tr>
+<tr><td>당근(무세척 국산)</td><td>1kg</td><td class="n">5,400원</td><td class="n up">▲9%</td></tr>
+<tr><td>수입 소고기(갈비살)</td><td>100g</td><td class="n">5,320원</td><td class="n up">▲9%</td></tr>
+<tr><td>돼지(삼겹살)</td><td>100g</td><td class="n">2,740원</td><td class="n up">▲7%</td></tr>
+<tr><td>굴</td><td>1kg</td><td class="n">25,840원</td><td class="n up">▲7%</td></tr>
+<tr><td>붉은고추</td><td>100g</td><td class="n">2,180원</td><td class="n up">▲5%</td></tr>
+<tr><td>마른멸치</td><td>100g</td><td class="n">2,460원</td><td class="n up">▲5%</td></tr>
+<tr><td>배추(가을)</td><td>1포기</td><td class="n">2,410원</td><td class="n up">▲4%</td></tr>
+<tr><td>무(가을)</td><td>1개</td><td class="n">1,860원</td><td class="n up">▲4%</td></tr>
+<tr><td>고등어(국산 염장)</td><td>1손</td><td class="n">4,710원</td><td class="n up">▲4%</td></tr>
+<tr><td>깐마늘(국산)(깐마늘 국산)</td><td>1kg</td><td class="n">10,610원</td><td class="n up">▲3%</td></tr>
+<tr><td>망고(수입)</td><td>1개</td><td class="n">5,050원</td><td class="n up">▲3%</td></tr>
+<tr><td>돼지(앞다리)</td><td>100g</td><td class="n">1,570원</td><td class="n up">▲3%</td></tr>
+<tr><td>호박(쥬키니)</td><td>1개</td><td class="n">2,530원</td><td class="n up">▲2%</td></tr>
+<tr><td>명태(냉동 원양수입통합)</td><td>1마리</td><td class="n">3,230원</td><td class="n up">▲2%</td></tr>
+<tr><td>김(구운김)</td><td>10장</td><td class="n">2,090원</td><td class="n up">▲2%</td></tr>
+<tr><td>새우젓</td><td>1kg</td><td class="n">22,680원</td><td class="n up">▲2%</td></tr>
+<tr><td>상추(적)</td><td>100g</td><td class="n">1,490원</td><td class="n up">▲1%</td></tr>
+<tr><td>상추(청)</td><td>100g</td><td class="n">1,450원</td><td class="n up">▲1%</td></tr>
+<tr><td>고등어(국산 신선 냉장)</td><td>1마리</td><td class="n">5,030원</td><td class="n up">▲1%</td></tr>
+<tr><td>파인애플(수입)</td><td>1개</td><td class="n">7,200원</td><td class="n ">0%</td></tr>
+<tr><td>레몬(수입)</td><td>10개</td><td class="n">8,330원</td><td class="n ">0%</td></tr>
+<tr><td>소(갈비)</td><td>100g</td><td class="n">11,040원</td><td class="n ">0%</td></tr>
+<tr><td>닭(육계11호)</td><td>1kg</td><td class="n">500원</td><td class="n ">0%</td></tr>
+<tr><td>닭(육계 kg)</td><td>1kg</td><td class="n">4,980원</td><td class="n ">0%</td></tr>
+<tr><td>수입 소고기(갈비)</td><td>100g</td><td class="n">5,240원</td><td class="n ">0%</td></tr>
+<tr><td>꽁치(냉동 수입)</td><td>5마리</td><td class="n">7,490원</td><td class="n ">0%</td></tr>
+<tr><td>조기(참조기 냉동)</td><td>1마리</td><td class="n">1,500원</td><td class="n ">0%</td></tr>
+<tr><td>물오징어(원양 냉동)</td><td>1마리</td><td class="n">5,000원</td><td class="n ">0%</td></tr>
+<tr><td>김(마른김)</td><td>10장</td><td class="n">1,450원</td><td class="n ">0%</td></tr>
+<tr><td>마른미역</td><td>100g</td><td class="n">3,830원</td><td class="n ">0%</td></tr>
+<tr><td>깻잎</td><td>50g</td><td class="n">1,470원</td><td class="n dn">▼1%</td></tr>
+<tr><td>미나리</td><td>100g</td><td class="n">1,940원</td><td class="n dn">▼2%</td></tr>
+<tr><td>블루베리(수입 냉동)</td><td>1kg</td><td class="n">11,170원</td><td class="n dn">▼4%</td></tr>
+<tr><td>돼지(갈비)</td><td>100g</td><td class="n">1,560원</td><td class="n dn">▼4%</td></tr>
+<tr><td>계란(XL10구)</td><td>10구</td><td class="n">4,350원</td><td class="n dn">▼4%</td></tr>
+<tr><td>파(쪽파)</td><td>1kg</td><td class="n">3,140원</td><td class="n dn">▼5%</td></tr>
+<tr><td>소(양지)</td><td>100g</td><td class="n">6,510원</td><td class="n dn">▼5%</td></tr>
+<tr><td>갈치(국산 냉동)</td><td>1마리</td><td class="n">5,280원</td><td class="n dn">▼5%</td></tr>
+<tr><td>풋고추(풋고추 녹광 등)</td><td>100g</td><td class="n">1,380원</td><td class="n dn">▼6%</td></tr>
+<tr><td>바나나(수입)</td><td>100g</td><td class="n">320원</td><td class="n dn">▼6%</td></tr>
+<tr><td>소(안심)</td><td>100g</td><td class="n">15,340원</td><td class="n dn">▼7%</td></tr>
+<tr><td>브로콜리(브로콜리 국산)</td><td>1개</td><td class="n">2,070원</td><td class="n dn">▼8%</td></tr>
+<tr><td>단감(부유)</td><td>5개</td><td class="n">7,500원</td><td class="n dn">▼8%</td></tr>
+<tr><td>소(설도)</td><td>100g</td><td class="n">4,750원</td><td class="n dn">▼8%</td></tr>
+<tr><td>딸기(설향)</td><td>500g</td><td class="n">14,180원</td><td class="n dn">▼9%</td></tr>
+<tr><td>풋고추(청양고추)</td><td>100g</td><td class="n">1,010원</td><td class="n dn">▼9%</td></tr>
+<tr><td>소(등심)</td><td>100g</td><td class="n">10,300원</td><td class="n dn">▼10%</td></tr>
+<tr><td>파프리카</td><td>1개</td><td class="n">1,010원</td><td class="n dn">▼11%</td></tr>
+<tr><td>명태(냉동가공)</td><td>1kg</td><td class="n">5,630원</td><td class="n dn">▼11%</td></tr>
+<tr><td>갈치(국산 냉장)</td><td>1마리</td><td class="n">7,270원</td><td class="n dn">▼12%</td></tr>
+<tr><td>알배기배추</td><td>1포기</td><td class="n">2,380원</td><td class="n dn">▼22%</td></tr>
+<tr><td>풋고추(꽈리고추)</td><td>100g</td><td class="n">1,070원</td><td class="n dn">▼32%</td></tr>
+<tr><td>사과(홍로)</td><td>10개</td><td class="n">24,900원</td><td class="n ">-</td></tr>
+<tr><td>물오징어(연근해 냉동)</td><td>1마리</td><td class="n">4,950원</td><td class="n ">-</td></tr>
+</table><p class="when">출처: 한국농수산식품유통공사 (공공데이터포털) · 소매가격, 시장별 평균</p></section>
+<footer><img class="mascot " src="img/peek.webp" alt="빼꼼 호멍이" width="120" loading="lazy"><a href="./">최저가 링크 모음으로</a> · 캐릭터 호멍이 그림의 저작권은 원작자에게 있습니다.</footer>
+</main></body></html>

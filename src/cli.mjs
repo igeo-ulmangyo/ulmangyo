@@ -81,7 +81,14 @@ async function uploadShorts(r) {
       // 그 플랫폼용 판(마지막 장면·설명이 다름)이 있으면 그걸 올린다 (TikTok: 프로필 링크 안 눌림)
       const v = video.script.variants?.[u.id];
       const file = v && existsSync(variantFile(video.file, u.id)) ? variantFile(video.file, u.id) : video.file;
-      const res = await u.upload(file, v ? { ...video.script, description: v.description } : video.script, process.env);
+      const meta = v ? { ...video.script, description: v.description } : video.script;
+      // 인스타·페북은 가끔 'ProcessingFailedError' 같은 일시 오류 → 30초 뒤 한 번 더 (12/6 인스타가 재시도로 성공). 유튜브·틱톡은 중복 업로드 위험이라 안 함
+      const res = await u.upload(file, meta, process.env).catch(async (e) => {
+        if (!['instagram', 'facebook'].includes(u.id)) throw e;
+        console.warn(`  ↻ ${u.id} 다시 시도: ${e.message.slice(0, 120)}`);
+        await new Promise((ok) => setTimeout(ok, 30000));
+        return u.upload(file, meta, process.env);
+      });
       if (res.newRefreshToken) saveRotatedToken('TIKTOK_REFRESH_TOKEN', res.newRefreshToken);
       delete res.newRefreshToken;
       results[u.id] = res;

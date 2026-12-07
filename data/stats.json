@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-06T09:53:16.506Z",
+ "updated": "2026-12-07T10:17:39.113Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
    "format": "quiz",
    "keyword": "케이블 정리 클립",
    "threads": {
-    "views": 5,
+    "views": 6,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -19,6 +19,40 @@
     "views": 111,
     "reach": 103,
     "saved": 0,
+    "shares": 0
+   }
+  },
+  "17921057034552693": {
+   "at": "2026-12-06T10:11:44.284Z",
+   "format": "market",
+   "keyword": "부산 장바구니 물가",
+   "threads": {
+    "views": 12,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 115,
+    "reach": 96,
+    "saved": 0,
+    "shares": 0
+   }
+  },
+  "18130245883928439": {
+   "at": "2026-12-07T03:55:18.595Z",
+   "format": "poll",
+   "keyword": "셀카봉 삼각대",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
     "shares": 0
    }
   }

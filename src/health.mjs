@@ -201,8 +201,8 @@ export async function healthReport(env, history, { github = true, now = new Date
   const out = ['## 연결 상태', ...checks.map((c) => `${ICON[c.status]} ${c.name}: ${c.detail}`),
     '', '## 최근 게시', ...fromHistory(history, now)];
   if (github) out.push('', '## GitHub Actions', ...fromGitHub());
-  const [posts, accounts, money] = await Promise.all([postNumbers(history, env, { now }), accountNumbers(env), revenue(env, { now })]);
-  out.push('', '## 계정', ...accounts.map((x) => `- ${x}`), '', '## 최근 7일 글 반응', ...(posts.length ? posts : ['- 없음']), '', '## 수익', ...money.map((x) => `- ${x}`));
+  const [posts, accounts, money, visits] = await Promise.all([postNumbers(history, env, { now }), accountNumbers(env), revenue(env, { now }), siteVisits(env, { now })]);
+  out.push('', '## 계정', ...accounts.map((x) => `- ${x}`), '', '## 링크 페이지·블로그 방문', ...visits.map((x) => `- ${x}`), '', '## 최근 7일 글 반응', ...(posts.length ? posts : ['- 없음']), '', '## 수익', ...money.map((x) => `- ${x}`));
   out.push('', '## 만료 예정', ...deadlines(now));
   const bad = checks.filter((c) => c.status === 'fail').length;
   return { text: out.join('\n'), failed: bad };
@@ -255,6 +255,35 @@ export async function postNumbers(history, env, { now = new Date(), days = 7 } =
     if (h.shorts?.tiktok) parts.push(`틱톡 ${h.shorts.tiktok.privacy === 'SELF_ONLY' ? '나만 보기' : '공개'}`);
     return `- ${ymd(h.at)} ${fmt[h.format] || h.format} '${h.keyword}': ${parts.join(' / ')}`;
   });
+}
+
+// 링크 페이지·블로그 방문 (Cloudflare Web Analytics, 12/7): 어제·최근 7일 방문·페이지뷰, 어제 많이 본 페이지
+export async function siteVisits(env, { now = new Date() } = {}) {
+  if (!env.CF_API_TOKEN || !env.CF_ACCOUNT_ID || !env.CF_SITE_TAG) return ['Cloudflare 읽기 토큰 없음 (CF_API_TOKEN) — 대시보드 Web Analytics 에서 확인'];
+  const day = (k) => ymd(new Date(now.getTime() - k * 86400000));
+  const y = day(1);
+  const query = `query($a:String!,$s:String!,$from:Date!,$to:Date!,$y:Date!){viewer{accounts(filter:{accountTag:$a}){
+    days: rumPageloadEventsAdaptiveGroups(limit:31, filter:{siteTag:$s, date_geq:$from, date_leq:$to}, orderBy:[date_ASC]){count sum{visits} dimensions{date}}
+    paths: rumPageloadEventsAdaptiveGroups(limit:5, filter:{siteTag:$s, date_geq:$y, date_leq:$y}, orderBy:[count_DESC]){count dimensions{requestPath}}}}}`;
+  try {
+    const res = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST', headers: { authorization: `Bearer ${env.CF_API_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ query, variables: { a: env.CF_ACCOUNT_ID, s: env.CF_SITE_TAG, from: day(7), to: y, y } }),
+    });
+    const j = await res.json();
+    if (j.errors?.length) throw new Error(j.errors[0].message);
+    const acc = j.data?.viewer?.accounts?.[0] || {};
+    const days = acc.days || [];
+    const sum = (rows, f) => rows.reduce((t, r) => t + f(r), 0);
+    const yd = days.filter((r) => r.dimensions.date === y);
+    const out = [
+      `어제(${y.slice(5)}) 방문 ${n(sum(yd, (r) => r.sum.visits))} · 페이지뷰 ${n(sum(yd, (r) => r.count))}`,
+      `최근 7일 방문 ${n(sum(days, (r) => r.sum.visits))} · 페이지뷰 ${n(sum(days, (r) => r.count))}`,
+    ];
+    const paths = (acc.paths || []).map((r) => `${decodeURIComponent(r.dimensions.requestPath).replace('/ulmangyo/', '/') || '/'} ${r.count}`);
+    if (paths.length) out.push(`어제 많이 본 페이지: ${paths.join(', ')}`);
+    return out;
+  } catch (e) { return [`방문 수 ? (${short(e)})`]; }
 }
 
 export async function accountNumbers(env) {

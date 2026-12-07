@@ -8,6 +8,8 @@ import { marketMoves, itemLabel } from './formats.mjs';
 import { writeSeo, kwPath } from './seo.mjs';
 import { seasonOn } from './auto.mjs';
 
+// 방문 통계 (12/7): Cloudflare Web Analytics — 쿠키 없음·개인 추적 없음, 토큰은 페이지에 공개되는 값. 모든 생성 페이지 끝에 붙인다
+export const BEACON = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "d1d2b0a8109041559f27d4a95f9175dd"}'></script>`;
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const TITLE = { compare: '어디가 제일 쌀까', single: '최저가 확인', betrayal: '최저가의 함정', trending: '인기 TOP3', basket: '5만 원 장바구니', drop: '최저가 갱신' };
 
@@ -173,6 +175,7 @@ if (f && LP) f.onsubmit = (e) => {
   if (q) window.open('https://click.linkprice.com/click.php?m=' + m + '&a=' + LP.a + '&l=9999&l_cd1=3&l_cd2=0&tu=' + encodeURIComponent(LP.m[m] + encodeURIComponent(q)), '_blank', 'noopener');
 };
 </script>
+${BEACON}
 </body></html>
 `;
 }

@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync, readdirSync, unlinkSync, existsSync } from 'n
 import { join } from 'node:path';
 import { PLATFORM, won, kstStamp } from './compose.mjs';
 import { itemLabel } from './formats.mjs';
-import { CSS, esc, img, lpLink } from './links.mjs';
+import { CSS, esc, img, lpLink, BEACON } from './links.mjs';
 import { writeBlog, postsFor, postPath, headline } from './blog.mjs';
 
 export const SITE = 'https://igeo-ulmangyo.github.io/ulmangyo/';
@@ -30,7 +30,7 @@ td.n{text-align:right;white-space:nowrap}${extraCss}
 <p class="crumb"><a href="./">🏠 이거 얼만교?</a> › ${esc(title.split(' | ')[0])}</p>
 ${body}
 <footer>${img('peek', '빼꼼 호멍이')}<a href="./">최저가 링크 모음으로</a> · <a href="blog/">블로그</a> · 캐릭터 호멍이 그림의 저작권은 원작자에게 있습니다.</footer>
-</main></body></html>
+</main>${BEACON}</body></html>
 `;
 
 const btn = (url, cls, name, style = '') => url ? `<a class="go ${cls}"${style ? ` style="${style}"` : ''} href="${esc(url)}" rel="sponsored nofollow noopener" target="_blank">${name}</a>` : '';

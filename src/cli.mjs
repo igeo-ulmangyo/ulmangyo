@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } fr
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadEnv } from './env.mjs';
-import { autoPost, buildPost, buildBasket, buildMarket, readHistory, kstDate, lunchPost, lunchToReveal } from './auto.mjs';
+import { autoPost, buildPost, buildBasket, buildMarket, buildDrop, collectPrices, readHistory, kstDate, lunchPost, lunchToReveal } from './auto.mjs';
 import { pollAnswer } from './formats.mjs';
 import { kstStamp } from './compose.mjs';
 import * as threads from './threads.mjs';
@@ -32,7 +32,7 @@ import * as tiktok from './upload/tiktok.mjs';
 import * as facebook from './upload/facebook.mjs';
 import { writePage } from './links.mjs';
 
-const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket', 'market'];
+const FORMATS = ['compare', 'single', 'betrayal', 'quiz', 'trending', 'basket', 'market', 'drop'];
 const UPLOADERS = [youtube, instagram, facebook, tiktok];
 const flagValue = (flags, name) => {
   const i = flags.indexOf(name);
@@ -193,7 +193,7 @@ function emitToken(name, { token: t, expiresInDays }, flags) {
 
 async function main() {
   const [cmd, arg, ...rest] = process.argv.slice(2);
-  const noArg = ['auto', 'shorts', 'links', 'stats', 'lunch', 'check'].includes(cmd);
+  const noArg = ['auto', 'shorts', 'links', 'stats', 'lunch', 'check', 'prices'].includes(cmd);
   const flags = noArg ? [arg, ...rest].filter(Boolean) : rest;
   const mock = flags.includes('--mock');
   loadEnv();
@@ -253,6 +253,8 @@ ${tiktok.authUrl(env, state)}
     if (failed) process.exitCode = 1;
     return;
   }
+  // 가격 기록 (⑧ 최저가 갱신용): 저녁 게시 전에 매일 (Actions·PC 둘 다, 같은 날 다시 돌면 덮어씀)
+  if (cmd === 'prices') { (await collectPrices(process.env)).notes.forEach((n) => console.log(n)); return; }
   if (cmd === 'links') { console.log(`✅ ${writePage(readHistory(), { handle: process.env.THREADS_HANDLE })}`); return; }
 
   let r;
@@ -271,6 +273,7 @@ ${tiktok.authUrl(env, state)}
     const format = flagValue(flags, '--format') || 'compare';
     if (!FORMATS.includes(format)) throw new Error(`--format 은 ${FORMATS.join('|')}`);
     if (format === 'market') r = await buildMarket(process.env, { mock });
+    else if (format === 'drop') r = await buildDrop(process.env);
     else if (format === 'basket') {
       const { themes } = JSON.parse(readFileSync(join(ROOT, 'config', 'baskets.json'), 'utf8'));
       const theme = themes.find((t) => t.name === arg);
@@ -278,7 +281,7 @@ ${tiktok.authUrl(env, state)}
       r = await buildBasket(theme, process.env, { mock });
     } else r = await buildPost(format, arg, process.env, { mock });
   } else {
-    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | lunch [--publish] | links | stats | token … | auth youtube|tiktok');
+    console.error('사용법: node src/cli.mjs auto [--publish] | shorts | <preview|post> "<키워드>" [--format …] [--mock] [--publish] | lunch [--publish] | prices | links | stats | token … | auth youtube|tiktok');
     process.exit(2);
   }
 

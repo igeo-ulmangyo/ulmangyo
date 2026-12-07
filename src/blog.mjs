@@ -41,6 +41,7 @@ export function headline(h) {
   const kw = h.keyword;
   if (h.format === 'market') return { title: `${md(h.at)} ${kw} — 이번 주 오른 것·내린 것`, desc: `${kw}: 채소·과일·고기·생선 소매가격을 1주 전과 비교했어요.` };
   if (h.format === 'basket') return { title: `5만 원으로 ${kw}, 몇 개 담길까? (${md(h.at)})`, desc: `${kw} 테마로 쇼핑몰별 5만 원 장바구니를 채워 봤어요.` };
+  if (h.format === 'drop') return { title: `알리 최저가 갱신 TOP${(d.drops || []).length} (${md(h.at)})`, desc: `매일 기록한 알리익스프레스 가격 중 오늘이 가장 싼 상품: ${(d.drops || []).map((t) => t.kw).join(', ')}.` };
   if (h.format === 'trending') return { title: `${kw} 알리 인기 TOP${(d.hot || []).slice(0, 3).length} (${md(h.at)})`, desc: `요즘 알리익스프레스에서 인기상품으로 꼽힌 ${kw}를 모았어요.` };
   const ps = Object.entries(d.picks || {}).sort(([, a], [, b]) => a.price - b.price);
   const lo = ps[0];
@@ -79,6 +80,13 @@ ${Object.entries(d.baskets || {}).filter(([, b]) => b.cart?.length).map(([p, b])
 ${b.cart.map((c) => { const inner = `<span class="lb">${esc(c.keyword)}</span><b>${esc(won(c.price))}</b>`; return c.affiliateUrl ? sponsoredA(c.affiliateUrl, `${inner}<span class="arr">›</span>`) : `<div class="item">${inner}</div>`; }).join('\n')}</section>`).join('\n')}
 ${check}`;
   }
+  if (h.format === 'drop') {
+    const days = Math.max(0, ...(d.drops || []).map((t) => t.days));
+    return `
+<p>이 계정이 매일 같은 시간대에 기록한 알리익스프레스 검색 가격(가장 싼 옵션 기준)이에요. 같은 상품 번호의 최근 ${days}일 기록 중 ${esc(stamp)} 가격이 가장 낮은 상품만 모았어요. 쿠폰·환율·시간대에 따라 바뀔 수 있어요.</p>
+<section class="card">${(d.drops || []).map((t, i) => itemRow('aliexpress', { ...t, title: `${i + 1}. ${t.title} — 평소 ${won(t.usual)}, ▼${t.pct}%` })).join('\n')}</section>
+${check}`;
+  }
   if (h.format === 'trending') {
     return `
 <p>${esc(stamp)} 알리익스프레스에서 '${esc(kw)}'로 많이 팔리는 상품이에요 (판매량은 알리 API 값).</p>
@@ -98,7 +106,7 @@ ${tipBox}${check}`;
 
 export function articlePage(h, { prev, next } = {}) {
   const { title, desc } = headline(h);
-  const kwLink = h.format === 'market' ? '' : `<a href="${esc(kwPath(h.keyword))}">'${esc(h.keyword)}' 쇼핑몰별 검색·지난 비교 기록 ›</a>`;
+  const kwLink = h.format === 'market' || h.format === 'drop' ? '' : `<a href="${esc(kwPath(h.keyword))}">'${esc(h.keyword)}' 쇼핑몰별 검색·지난 비교 기록 ›</a>`;
   const nav = [prev ? `<a href="${esc(postPath(prev))}">‹ ${esc(prev.keyword)}</a>` : '', '<a href="blog/">글 목록</a>', next ? `<a href="${esc(postPath(next))}">${esc(next.keyword)} ›</a>` : ''].filter(Boolean);
   const body = `
 <header class="hero">

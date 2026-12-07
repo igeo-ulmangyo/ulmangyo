@@ -184,6 +184,25 @@ export function composeTrending(keyword, hotItems, picks, { now = new Date(), sa
   return finish(body, packReplies(blocks), linkedPlatforms);
 }
 
+// ⑧ 최저가 갱신 (12/7): 이 계정이 매일 기록한 알리 검색 가격(data/prices.json) 중 오늘이 가장 싼 상품. 같은 상품 번호끼리만 비교
+export function composeDrop(items, { now = new Date() } = {}) {
+  if (items.length < 2) return { skip: '최저가 갱신 상품 2개 미만' };
+  const linked = items.some((t) => t.affiliateUrl) ? ['aliexpress'] : [];
+  const days = Math.max(...items.map((t) => t.days));
+  const body = lines(
+    disclosure(linked), linked.length ? '' : null,
+    `🔻 알리 최저가 갱신 TOP${items.length}`,
+    `(${kstStamp(now)} 기준 · 이 계정이 매일 기록한 최근 ${days}일 가격 중 오늘이 제일 쌈)`,
+    '',
+    ...items.map((t, i) => `${i + 1}. ${short(t.title)} (${t.kw})\n   ${won(t.price)} ← 평소 ${won(t.usual)} ▼${t.pct}%`),
+    '',
+    '※ 알리 검색 가격(가장 싼 옵션) 기준 · 쿠폰·환율·시간대에 따라 바뀔 수 있어요',
+    linked.length ? '\n링크는 댓글에 👇' : null,
+  );
+  const blocks = items.filter((t) => t.affiliateUrl).map((t, i) => `${i + 1}. ${t.kw} ${won(t.price)}\n${t.affiliateUrl}`);
+  return finish(body, packReplies(blocks), linked);
+}
+
 // ④ 5만 원 장바구니: 테마 키워드를 순서대로 담아 5만 원 안에서 몇 개 담기나
 export const BUDGET = 50000;
 

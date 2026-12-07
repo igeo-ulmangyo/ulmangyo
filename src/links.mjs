@@ -9,7 +9,7 @@ import { writeSeo, kwPath } from './seo.mjs';
 import { seasonOn } from './auto.mjs';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const TITLE = { compare: '어디가 제일 쌀까', single: '최저가 확인', betrayal: '최저가의 함정', trending: '인기 TOP3', basket: '5만 원 장바구니' };
+const TITLE = { compare: '어디가 제일 쌀까', single: '최저가 확인', betrayal: '최저가의 함정', trending: '인기 TOP3', basket: '5만 원 장바구니', drop: '최저가 갱신' };
 
 // 게시 기록 1건 → 링크 목록 [{ platform, label, price, url }]
 export function linksOf(rec) {
@@ -18,6 +18,7 @@ export function linksOf(rec) {
   const out = [];
   for (const [p, it] of Object.entries(d.picks || {})) if (it.affiliateUrl) out.push({ platform: p, label: rec.keyword, price: it.price, url: it.affiliateUrl, image: it.image });
   for (const [i, it] of (d.hot || []).entries()) if (it.affiliateUrl) out.push({ platform: 'aliexpress', label: `${i + 1}위 ${it.title}`, price: it.price, url: it.affiliateUrl, image: it.image });
+  for (const t of d.drops || []) if (t.affiliateUrl) out.push({ platform: 'aliexpress', label: `${t.kw} (평소 ${won(t.usual)} ▼${t.pct}%)`, price: t.price, url: t.affiliateUrl, image: t.image });
   for (const [p, b] of Object.entries(d.baskets || {})) for (const c of b.cart) if (c.affiliateUrl) out.push({ platform: p, label: c.keyword, price: c.price, url: c.affiliateUrl });
   return out;
 }

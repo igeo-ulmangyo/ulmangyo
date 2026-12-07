@@ -68,14 +68,14 @@ function verdictSay(picks) {
 const FORMAT_TAGS = {
   compare: ['최저가', '가격비교'], single: ['최저가', '알리익스프레스'], betrayal: ['최저가', '실결제금액'],
   quiz: ['가격맞히기', '가성비'], basket: ['장바구니', '가성비템'], trending: ['유행템', '알리익스프레스'],
-  market: ['장바구니물가', '물가', '부산'],
+  market: ['장바구니물가', '물가', '부산'], drop: ['최저가갱신', '알리익스프레스', '할인'],
 };
 const tagify = (s) => String(s || '').replace(/[^가-힣A-Za-z0-9]/g, '');
 export function hashtags(r) {
-  const kw = r.format === 'market' ? null : tagify(r.keyword);
+  const kw = r.format === 'market' || r.format === 'drop' ? null : tagify(r.keyword);
   return [...new Set(['이거얼만교', ...(FORMAT_TAGS[r.format] || ['최저가']), kw, r.sale ? '세일' : null].filter(Boolean))].slice(0, 5);
 }
-export const topicTag = (r) => (r.format === 'market' ? '장바구니물가' : tagify(r.keyword) || '최저가').slice(0, 50);
+export const topicTag = (r) => (r.format === 'market' ? '장바구니물가' : r.format === 'drop' ? '최저가갱신' : tagify(r.keyword) || '최저가').slice(0, 50);
 
 export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = {}) {
   const { format, keyword, data, post } = r;
@@ -132,6 +132,23 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       { lines: ['🤔 가격 맞히기'], sub: [hookOf(keyword).pain, ...wrap(`${PLATFORM[p].name} '${keyword}' 최저가는?`, 14)].filter(Boolean), image: it.image, mood: 'quiz', say: `${hookOf(keyword).pain ? hookOf(keyword).pain + ' ' : ''}${hook(keyword)} ${PLATFORM[p].name}에서 최저가가 얼만지 맞혀 봐래이.` },
       { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: opts.map((o, i) => `${i + 1}번 ${sayWon(o)}`).join(', ') + '.', mood: 'think', min: 5 },
       { lines: [`정답은 ${NUM[answer]}`, won(it.price)], sub: [stamp], mood: 'yay', say: `정답은 ${answer + 1}번! ${sayWon(it.price)}이다!` },
+      outro,
+    ];
+  } else if (format === 'drop') {
+    // ⑧ 최저가 갱신: 첫 장면 = 가장 많이 떨어진 % (big) + 그 상품 사진. 같은 상품의 지난 기록과만 비교
+    const top = data.drops.slice(0, 3);
+    const days = Math.max(...top.map((t) => t.days));
+    title = `알리 최저가 갱신 TOP${top.length} (최근 ${days}일 중 최저)`;
+    scenes = [
+      { lines: [`▼${top[0].pct}%`], sub: ['알리 최저가 갱신', `${cut(top[0].kw, 12)} ${won(top[0].price)}`], image: top[0].image, big: true, mood: 'wow', say: `아따마, ${readNum(top[0].pct)} 퍼센트 떨어졌다! 알리 최저가 갱신, 이거 얼만교!` },
+      ...top.map((t, i) => ({
+        lines: [`${i + 1}. ${won(t.price)}`],
+        sub: [cut(t.kw, 14), `평소 ${won(t.usual)} ▼${t.pct}%`],
+        image: t.image,
+        mood: 'wow',
+        say: `${t.kw}, ${sayWon(t.price)}. 평소엔 ${sayWon(t.usual)} 하던 기다.`,
+      })),
+      { lines: ['매일 기록한 가격', `최근 ${days}일 중 최저`], sub: ['쿠폰·환율 따라 바뀜'], mood: 'cool', say: '매일 적어 둔 가격 중에 오늘이 제일 싸다. 쿠폰이랑 환율 따라 바뀌니까 퍼뜩 봐라.' },
       outro,
     ];
   } else if (format === 'trending') {

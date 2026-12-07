@@ -9,7 +9,8 @@ import * as atprice from './providers/atprice.mjs';
 import * as elevenst from './providers/elevenst.mjs';
 import { summarize, relevance } from './pick.mjs';
 import { composeCompare } from './compose.mjs';
-import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket, composePoll } from './formats.mjs';
+import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket, composePoll, composeDrop } from './formats.mjs';
+import { readPrices, writePrices, trackable, record, prune, drops } from './prices.mjs';
 
 // 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
 export const PROVIDERS = [coupang, elevenst, aliexpress];
@@ -21,7 +22,7 @@ export const PLAN = {
   1: { format: 'compare', category: '스마트폰 액세서리' },
   2: { format: 'betrayal', category: '자취·생활 꿀템' },
   3: { format: 'quiz', category: '공산품' },
-  4: { format: 'compare', category: 'PC 주변기기·데스크테리어' },
+  4: { format: 'drop', category: 'PC 주변기기·데스크테리어' }, // ⑧ 최저가 갱신 (12/7). 갱신 상품이 2개 미만이면 이 카테고리 ① 비교
   5: { format: 'basket' },
   6: { format: 'trending', category: 'SNS 유행템' },
 };
@@ -181,6 +182,33 @@ export async function buildMarket(env, { mock = false, now = new Date() } = {}) 
   return { format: 'market', keyword, post: composeMarket(m.region, m.rows, { now, source: m.source }), data: { region: m.region, rows: m.rows, source: m.source }, notes };
 }
 
+// 가격 기록 (⑧ 최저가 갱신용): 키워드마다 알리 검색 1번 (짧은 링크 변환 없이) → data/prices.json
+export async function collectPrices(env, { now = new Date(), db = readPrices() } = {}) {
+  if (!aliexpress.enabled(env)) return { db, notes: ['aliexpress 키 없음 → 가격 기록 안 함'] };
+  const today = kstDate(now);
+  const notes = [];
+  let n = 0;
+  for (const kw of withSeason(null, readJson(join(ROOT, 'config', 'keywords.json')), seasonOn(now))) {
+    try {
+      const items = aliexpress.normalize(await aliexpress.request('aliexpress.affiliate.product.query', { keywords: aliexpress.query(kw) }, env));
+      const t = trackable(items, kw);
+      record(db, kw, t, today);
+      n += t.length;
+    } catch (e) { notes.push(`'${kw}' 가격 기록 실패: ${e.message.slice(0, 120)}`); }
+  }
+  prune(db, today);
+  writePrices(db);
+  notes.unshift(`가격 기록 ${today}: 상품 ${n}개 (추적 중 ${Object.keys(db.products).length}개)`);
+  return { db, notes };
+}
+
+// ⑧ 최저가 갱신: 오늘 기록이 최근 기록 중 가장 싼 상품 → 짧은 제휴 링크 붙여 글로
+export async function buildDrop(env, { now = new Date(), db = readPrices() } = {}) {
+  let items = drops(db, kstDate(now));
+  if (items.length >= 2 && aliexpress.enabled(env)) items = await aliexpress.shorten(items, env);
+  return { format: 'drop', keyword: '최저가 갱신', post: composeDrop(items, { now }), data: { drops: items }, notes: [] };
+}
+
 // 오늘 올릴 글 하나. 이미 오늘 올렸으면 { skip }
 export async function autoPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
   const today = kstDate(now);
@@ -193,6 +221,15 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
   }
   const sale = saleOn(now);
   if (sale) plan = { format: 'trending', category: plan.category, sale };
+
+  if (plan.format === 'drop') {
+    if (!mock) {
+      const r = await buildDrop(env, { now });
+      if (!r.post.skip) return r;
+      r.notes.push(`⑧ ${r.post.skip} → ① 비교로`);
+    }
+    plan = { format: 'compare', category: plan.category };
+  }
 
   if (plan.format === 'basket') {
     const { themes } = readJson(join(ROOT, 'config', 'baskets.json'));

@@ -25,6 +25,7 @@ $envFile = Join-Path $root '.env'
 $tiktokBefore = (Select-String -Path $envFile -Pattern '^TIKTOK_REFRESH_TOKEN=' | Select-Object -First 1).Line
 
 & $node src/cli.mjs stats 2>&1 | ForEach-Object { Write-Log $_ }
+& $node src/cli.mjs prices 2>&1 | ForEach-Object { Write-Log $_ }  # ⑧ 최저가 갱신용 가격 기록
 if ($auto -eq 'true') { & $node src/cli.mjs auto --publish 2>&1 | ForEach-Object { Write-Log $_ } }
 else { Write-Log 'AUTO_PUBLISH 꺼짐 → 미리보기만'; & $node src/cli.mjs auto 2>&1 | ForEach-Object { Write-Log $_ } }
 

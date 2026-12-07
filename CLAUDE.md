@@ -63,7 +63,7 @@
 - [x] 네이버 실키 호출 → 쇼핑 API 종료 확인, 제외
 - [x] 요일별 편성 자동 선택, 형식 ②④⑤⑥ + 단독 대체 (샘플 데이터로 검증, 테스트 21개)
 - [x] 예약 실행(GitHub Actions)·토큰 자동 연장 워크플로 작성 — **GitHub 저장소 생성·시크릿 등록 전이라 미실행**
-- [~] 실제 키로 첫 호출 검증 — ✅ 알리 product.query·link.generate 서명 검증 (2026-12-04). 검색 응답 링크가 1000자 넘어 link.generate 로 짧은 링크로 바꿈, 한국어 검색은 엉뚱한 상품이 섞여 `config/ali-queries.json` 영어 검색어 사용, 관련도는 제목 앞부분만 봄. ⏳ hotproduct 는 Advanced API 권한 심사 중(Pending). 쿠팡 CEA 서명은 키 나오면 검증
+- [~] 실제 키로 첫 호출 검증 — ✅ 알리 product.query·link.generate 서명 검증 (2026-12-04). 검색 응답 링크가 1000자 넘어 link.generate 로 짧은 링크로 바꿈, 한국어 검색은 엉뚱한 상품이 섞여 `config/ali-queries.json` 영어 검색어 사용, 관련도는 제목 앞부분만 봄. ✅ hotproduct(Advanced API) 12/7 승인·실호출 확인 — `sort=LAST_VOLUME_DESC` 가 실제론 판매량순이 아니라 `auto.mjs` 에서 `sold` 로 다시 정렬. 쿠팡 CEA 서명은 키 나오면 검증
 - [~] 비교 대상 확장 (2026-12-05 조사): ⑦ KAMIS 코드 완료(샘플로 검증, 테스트 29개) → ⏳ 사용자가 kamis.or.kr 사용신청·키 발급. 링크프라이스 가입(아이디 ulmangyo)·매체 5개 등록·11번가 승인 요청·딥링크 API 문의(12/5). ✅ 12/6 G마켓·옥션 자동 승인(0.6%, 앱 구매도 인정) → 링크 페이지 버튼. 11번가는 가전·디지털 전체 커미션 미인정·앱 구매 미인정이라 승인돼도 생활용품만 의미. 롯데온(1.4%, 앱 미인정)은 안 함 — 상품 검색 API 는 없음. ✅ 11번가 OpenAPI 실키 검증(12/5, 알리 vs 11번가 비교 동작, 시크릿 등록). ⚠️ Actions(해외 IP)에선 HTTP 520 (12/5 20시 실행) — 로컬은 정상 → 해외 IP 차단 추정, 자동 실행에선 11번가 빠짐. G마켓·옥션은 공개 검색 API 없어 불가. 11번가 OpenAPI 는 키 180일 만료. 오피넷은 영리 이용 사전 협의 필요라 보류, 참가격·부산 생필품은 월간이라 보류
 - [ ] KAMIS 키 나오면 (12/6 결정): ① 실키로 kamis.mjs 응답 형식 검증 후 `.env`·시크릿에 → KAMIS 가 메인, 공공데이터포털은 대체 (사용자: KAMIS 메인이어도 됨). ⚠️ 메인 전환 전 꼭 검증 — 지금 코드는 문서 기준 ② 자동 게시 1주 반응 본 뒤, KAMIS 의 평년·1년 전 가격으로 '평년보다 비싼/작년보다 싼 품목' 글 → 평일 점심 쓰레드 2번째 글(링크 없음, 영상 없음)
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
@@ -77,7 +77,7 @@
 ## 사용자가 직접 할 초기 세팅
 1. ~~쓰레드 부계정 생성~~ ✅ **@igeo.ulmangyo** (표시 이름: 이거 얼만교? | 알리·쿠팡 최저가 비교, 본계정과 계정센터 분리)
 2. ~~네이버 검색 API 키~~ (발급 완료했으나 쇼핑 API 종료로 미사용)
-3. ✅ 알리: 포털 승인(Tracking ID `default`) → Open Platform 개발자(Affiliates individual, 여권) 승인 → 앱 **ulmangyo** (Affiliates API, App Key 563748, 상태 Test) 생성, 기본 API Active. ⏳ Advanced API(hotproduct) 신청 Pending (2026-12-04)
+3. ✅ 알리: 포털 승인(Tracking ID `default`) → Open Platform 개발자(Affiliates individual, 여권) 승인 → 앱 **ulmangyo** (Affiliates API, App Key 563748, 상태 Test) 생성, 기본 API Active. ✅ Advanced API(hotproduct) 승인 (2026-12-07)
 4. ✅ 12/4 쿠팡 파트너스 가입 (개인, 채널 5개 등록: Threads·YouTube·Instagram·TikTok·링크 페이지). ⏳ 최종 승인은 실적 + 파트너스 링크 게시 스크린샷(마이페이지) 필요 → 그 뒤 API 키. ✅ 12/5 링크 페이지에 쿠팡 검색 결과 링크 9개(`config/coupang-links.json`, 파트너스 사이트에서 검색 → 링크 아이콘으로 생성) + 쿠팡 지정 대가성 문구 게시, 스크린샷 `C:\sidejob\coupang-link-page-2026-12-05.jpg`(저장소 밖)
 5. ✅ 12/6 Meta 개발자 등록 성공 (12/4 두 번은 '평소 사용하지 않는 기기' 보안 제한으로 막힘). 앱 사용 사례 'Threads API 액세스' 단독, 테스터 @igeo.ulmangyo → 대시보드 '사용자 토큰 생성기' 토큰은 **이미 장기 토큰**이라 `token exchange` 는 실패(Session key invalid), `token refresh --update-env` 로 연장. `.env`·시크릿 THREADS_ACCESS_TOKEN 등록 (12/6, 59일). ⏳ Instagram 사용 사례(안 붙으면 별도 앱)
 6. (쇼츠) ✅ Instagram 부계정 크리에이터 전환(12/4). ✅ 12/6 토큰: Instagram 로그인 방식은 앱에 비즈니스 포트폴리오 필수인데 포트폴리오 생성 한도에 막혀 **Facebook 로그인 방식**으로 — 앱 `ulmangyo-reels`(ID 1450843067032891, 개발 모드), 페이스북 페이지 **이거 얼만교**(facebook.com/igeo.ulmangyo, ⚠️ Meta 개발자·앱·페이지가 **본계정 페이스북** 소유 — 사용자 확인 후 진행) 에 인스타 연결 → Graph API 탐색기 사용자 토큰 → `token ig-page` 로 페이지 토큰(만료 없음)·IG_USER_ID(17841470033005187) → `.env`·시크릿 등록. ⚠️ 데이터 액세스 만료 **2027-03-06** — 그전에 탐색기 토큰 다시 받아 `token ig-page` + 시크릿 갱신. ✅ 12/6 첫 실제 게시(퀴즈)로 릴스 업로드 성공

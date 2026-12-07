@@ -109,10 +109,13 @@ export function withSeason(category, kwConfig, season) {
 }
 const allKeywords = (kw) => Object.entries(kw).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v);
 
+export const bySold = (a, b) => (b.sold ?? -1) - (a.sold ?? -1);
+
 async function hotItems(keyword, env, { mock }) {
   if (mock) return aliexpress.normalize(readJson(join(ROOT, 'fixtures', 'aliexpress-hot.json')));
   if (!aliexpress.enabled(env)) return [];
-  return (await aliexpress.hot(keyword, env)).filter((it) => relevance(it.title, keyword) >= 0.5); // 알리가 이미 키워드로 걸렀으니 기준을 조금 낮춘다
+  // 알리가 이미 키워드로 걸렀으니 관련도 기준을 조금 낮춘다. sort=LAST_VOLUME_DESC 를 줘도 판매량순이 아니라서(12/7 확인) 직접 판매 많은 순으로
+  return (await aliexpress.hot(keyword, env)).filter((it) => relevance(it.title, keyword) >= 0.5).sort(bySold);
 }
 
 // 한 키워드로 해당 형식의 글을 만든다. 데이터가 부족하면 { skip }

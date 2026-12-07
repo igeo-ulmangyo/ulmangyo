@@ -172,7 +172,7 @@ export function composeTrending(keyword, hotItems, picks, { now = new Date(), sa
   const body = lines(
     disclosure(linkedPlatforms), linkedPlatforms.length ? '' : null,
     sale ? `🔥 ${sale} 기간, 알리에서 많이 팔리는 '${keyword}' TOP${top.length}` : `요즘 알리에서 많이 팔리는 '${keyword}' TOP${top.length}`,
-    `(${kstStamp(now)} 기준 · 최근 판매량순${sale ? ' · 세일가는 시간대별로 바뀔 수 있어요' : ''})`,
+    `(${kstStamp(now)} 기준 · ${top.some((t) => t.sold) ? '최근 판매 많은 순' : '알리 인기상품'}${sale ? ' · 세일가는 시간대별로 바뀔 수 있어요' : ''})`,
     '',
     ...top.map((t, i) => `${i + 1}. ${short(t.title)}\n   ${won(t.price)}${t.sold ? ` · 판매 ${t.sold.toLocaleString('ko-KR')}개` : ''}`),
     coupang ? `\n🟦 쿠팡 비슷한 상품 최저 ${won(coupang.price)}${coupang.shipping ? ' · ' + coupang.shipping : ''}` : null,

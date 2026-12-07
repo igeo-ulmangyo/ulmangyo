@@ -41,7 +41,7 @@ export function headline(h) {
   const kw = h.keyword;
   if (h.format === 'market') return { title: `${md(h.at)} ${kw} — 이번 주 오른 것·내린 것`, desc: `${kw}: 채소·과일·고기·생선 소매가격을 1주 전과 비교했어요.` };
   if (h.format === 'basket') return { title: `5만 원으로 ${kw}, 몇 개 담길까? (${md(h.at)})`, desc: `${kw} 테마로 쇼핑몰별 5만 원 장바구니를 채워 봤어요.` };
-  if (h.format === 'trending') return { title: `${kw} 알리 인기 TOP${(d.hot || []).slice(0, 3).length} (${md(h.at)})`, desc: `요즘 알리익스프레스에서 많이 팔리는 ${kw}를 판매량 순으로 모았어요.` };
+  if (h.format === 'trending') return { title: `${kw} 알리 인기 TOP${(d.hot || []).slice(0, 3).length} (${md(h.at)})`, desc: `요즘 알리익스프레스에서 인기상품으로 꼽힌 ${kw}를 모았어요.` };
   const ps = Object.entries(d.picks || {}).sort(([, a], [, b]) => a.price - b.price);
   const lo = ps[0];
   if (h.format === 'quiz') return { title: `${kw} 최저가 맞히기 정답 (${md(h.at)})`, desc: lo ? `${kw}, ${PLATFORM[lo[0]].name} 검색 최저가는 얼마였을까? 정답과 고르는 요령.` : kw };

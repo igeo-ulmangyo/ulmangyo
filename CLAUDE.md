@@ -73,7 +73,7 @@
 - [x] TikTok 업로드 실호출 성공 (2026-12-04, Sandbox 키 + 비공개 계정 + SELF_ONLY, `auth tiktok` 으로 토큰 발급). ✅ 앱 심사 **제출 완료 (2026-12-04)**, 데모 영상 = 로컬 녹화본. ⏳ 결과 대기 (개발자 포털·메일). 심사 전엔 틱톡 계정을 **비공개 계정**으로 둬야 업로드됨. 통과 후: 정식 키로 교체·`auth tiktok` 다시·계정 공개 전환·`TIKTOK_PRIVACY=PUBLIC_TO_EVERYONE`
 - [x] 쇼츠 업로드 실키 검증 (12/6 첫 실제 게시: Threads·Instagram 공개, YouTube·TikTok 비공개 모두 성공) — 문서 기반. **YouTube·TikTok 은 감사(audit) 전엔 비공개로만 올라감** → 감사 신청 필요. Instagram 은 개발 모드(본인 계정 테스터)로 가능할 것
 - [x] 링크 페이지 공개 (GitHub Pages)
-- [x] YouTube API 감사 신청 **제출 완료 (2026-12-04)** — 증빙 `docs/audit/`, 이용약관 `docs/terms.html`. ⏳ 구글 답장 대기 (부계정 지메일). 통과 후 `.env`·시크릿의 `YT_PRIVACY` 를 지우거나 public 으로
+- [x] YouTube API 감사 신청 **제출 완료 (2026-12-04)** — 증빙 `docs/audit/`, 이용약관 `docs/terms.html`. ✅ 12/7 Actions 업로드(YT_PRIVACY 없음 → public)가 실제 공개로 보임(oEmbed 200, 잠금 없음) → `.env` 도 `YT_PRIVACY=public`. 감사 답장 메일은 아직 확인 안 함
 
 ## 사용자가 직접 할 초기 세팅
 1. ~~쓰레드 부계정 생성~~ ✅ **@igeo.ulmangyo** (표시 이름: 이거 얼만교? | 알리·쿠팡 최저가 비교, 본계정과 계정센터 분리)

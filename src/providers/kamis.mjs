@@ -14,17 +14,17 @@ const num = (s) => {
 };
 
 // 응답 JSON → [{ category, name, kind, rank, unit, price, day, week, month, year }]. 같은 품목·품종은 '상품' 등급 우선
-export function normalize(json, category) {
+export function normalize(json, category, regday) {
   const items = Array.isArray(json?.data?.item) ? json.data.item : [];
   const best = new Map();
   for (const it of items) {
     const row = {
       category: CATEGORIES[category] || String(category),
       name: String(it.item_name || '').trim(),
-      kind: String(it.kind_name || '').trim(),
+      kind: String(it.kind_name || '').replace(/\([^()]*\)\s*$/, '').trim(), // '국산(1kg)' → '국산' (단위는 unit 에 따로 있음)
       rank: String(it.rank || '').trim(),
       unit: String(it.unit || '').trim(),
-      price: num(it.dpr1), day: it.day1,
+      price: num(it.dpr1), day: regday || it.day1,
       week: num(it.dpr3), month: num(it.dpr5), year: num(it.dpr6),
     };
     if (!row.name || !row.price) continue;
@@ -35,13 +35,14 @@ export function normalize(json, category) {
   return [...best.values()];
 }
 
-async function daily(category, env, country) {
+async function daily(category, env, country, regday) {
   const params = new URLSearchParams({
     action: 'dailyPriceByCategoryList',
     p_cert_key: env.KAMIS_CERT_KEY, p_cert_id: env.KAMIS_CERT_ID, p_returntype: 'json',
     p_product_cls_code: '01', // 소매
     p_item_category_code: String(category),
     p_convert_kg_yn: 'N',
+    p_regday: regday, // 12/7 실키 확인: 날짜를 안 주면 error_code 200(자료 없음), 주말·공휴일은 001
   });
   if (country) params.set('p_country_code', String(country));
   const res = await fetch(`${ENDPOINT}?${params}`);
@@ -49,14 +50,22 @@ async function daily(category, env, country) {
   const json = await res.json();
   const code = json?.data?.error_code ?? (Array.isArray(json?.data) ? json.data[0] : undefined);
   if (code && code !== '000' && code !== '001') throw new Error(`kamis: error_code ${code}`); // 001 = 데이터 없음
-  return normalize(json, category);
+  return normalize(json, category, regday);
 }
 
-// 부산 소매가격. 부산 자료가 너무 적으면 전국으로
-export async function market(env, { country = 2100 } = {}) {
+// 부산 소매가격. 오늘부터 하루씩 거슬러 자료가 갖춰진 가장 최근 조사일. 12/7 실키 확인: 축산은 매일 차지만 채소·과일·수산은
+// 며칠 늦게 채워져(월요일에 12/4 금요일분이 '-') 부류 3개 이상에 값이 있는 날을 쓴다. 부산 자료가 너무 적으면 그날 전국으로
+const kstDay = (d) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+const enough = (rows) => rows.length >= 10 && new Set(rows.map((r) => r.category)).size >= 3;
+export async function market(env, { country = 2100, now = new Date(), days = 10 } = {}) {
   const cats = Object.keys(CATEGORIES);
-  let rows = (await Promise.all(cats.map((c) => daily(c, env, country)))).flat();
-  let region = REGIONS[country] || '';
-  if (rows.length < 10) { rows = (await Promise.all(cats.map((c) => daily(c, env)))).flat(); region = '전국'; }
-  return { region, rows };
+  const all = (regday, c) => Promise.all(cats.map((cat) => daily(cat, env, c, regday))).then((r) => r.flat());
+  for (let back = 0; back < days; back++) {
+    const regday = kstDay(new Date(now.getTime() - back * 86400e3));
+    let rows = await all(regday, country);
+    if (enough(rows)) return { region: REGIONS[country] || '', rows, source: 'kamis', regday };
+    rows = await all(regday);
+    if (enough(rows)) return { region: '전국', rows, source: 'kamis', regday };
+  }
+  return { region: REGIONS[country] || '', rows: [], source: 'kamis' };
 }

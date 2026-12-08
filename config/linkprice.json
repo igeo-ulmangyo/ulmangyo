@@ -3,7 +3,21 @@
   "affiliateId": "A100711149",
   "disclosure": "이 포스팅은 제휴마케팅이 포함된 광고로 커미션을 지급 받습니다.",
   "merchants": [
-    { "id": "gmarket", "name": "G마켓", "color": "#00a650", "search": "https://www.gmarket.co.kr/n/search?keyword=" },
-    { "id": "auction", "name": "옥션", "color": "#e4002b", "search": "https://www.auction.co.kr/n/search?keyword=" }
-  ]
+    {
+      "id": "gmarket",
+      "name": "G마켓",
+      "color": "#00a650",
+      "search": "https://www.gmarket.co.kr/n/search?keyword="
+    },
+    {
+      "id": "auction",
+      "name": "옥션",
+      "color": "#e4002b",
+      "search": "https://www.auction.co.kr/n/search?keyword="
+    }
+  ],
+  "elevenst": {
+    "_설명": "11번가 상품 링크(글·댓글). 승인 여부는 실행 때마다 딥링크로 자동 확인 — 승인 전엔 링크 없이 가격만. 11번가는 가전·디지털 커미션·앱 구매 미인정 (12/8)",
+    "id": "11st"
+  }
 }

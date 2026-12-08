@@ -165,3 +165,10 @@ test('점심 투표: 링크 없음, 보기 4개에 정답 포함, 저녁 글 중
   assert.equal(lunchToReveal([rec], new Date('2026-12-07T09:40:00Z')), rec);
   assert.equal(lunchToReveal([{ ...rec, revealed: '9' }], new Date('2026-12-07T09:40:00Z')), undefined);
 });
+
+test('11번가 딥링크: 링크프라이스 click.php 형식', async () => {
+  const { deepLink } = await import('../src/providers/elevenst.mjs');
+  assert.equal(deepLink('https://www.11st.co.kr/products/123', { affiliateId: 'A1', elevenst: { id: '11st' } }),
+    'https://click.linkprice.com/click.php?m=11st&a=A1&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.11st.co.kr%2Fproducts%2F123');
+  assert.equal(deepLink('https://x', { affiliateId: 'A1' }), null);
+});

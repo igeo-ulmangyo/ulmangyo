@@ -89,7 +89,8 @@ export const CHECKS = {
     if (!elevenst.enabled(env)) return ['off', '키 없음'];
     if (env.GITHUB_ACTIONS) return ['off', 'Actions(해외 IP)에선 막혀 안 씀 — 로컬에서만'];
     const items = await elevenst.search('케이블', env);
-    return ['ok', `상품 검색 정상 (${items.length}개) · Actions(해외 IP)에선 막힘`];
+    const lk = await elevenst.linkApproved().catch((e) => ({ ok: false, why: e.message }));
+    return ['ok', `상품 검색 정상 (${items.length}개) · 링크프라이스 제휴 링크: ${lk.ok ? '✅ 승인됨 → 글에 11번가 링크 붙음' : lk.why} · Actions(해외 IP)에선 막힘`];
   },
   async '공공데이터포털(장바구니 물가)'(env) {
     if (!env.DATA_GO_KR_KEY) return ['off', '키 없음'];

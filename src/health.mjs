@@ -12,6 +12,7 @@ import * as instagram from './upload/instagram.mjs';
 import * as facebook from './upload/facebook.mjs';
 import * as tiktok from './upload/tiktok.mjs';
 import * as coupang from './providers/coupang.mjs';
+import * as kamis from './providers/kamis.mjs';
 import { existsSync as has } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './env.mjs';
@@ -102,7 +103,10 @@ export const CHECKS = {
     return ['ok', `정상 (배추 최근 1주 ${json.response.body?.totalCount ?? '?'}건)`];
   },
   async KAMIS(env) {
-    return env.KAMIS_CERT_KEY ? ['warn', '키 있음 — 응답 형식 실키 검증 필요'] : ['off', '키 발급 전 (공공데이터포털로 대체 중)'];
+    if (!kamis.enabled(env)) return ['off', '키 발급 전 (공공데이터포털로 대체 중)'];
+    const m = await kamis.market(env, { days: 10 });
+    if (!m.rows.length) return ['warn', '최근 10일 자료 부족 → 일요일엔 공공데이터포털로 대체'];
+    return ['ok', `정상 (${m.region} ${m.regday} 조사분 ${m.rows.length}개)`];
   },
   async 'AI 음성(Gemini)'(env) {
     if (!env.FREE_GEMINI_API_KEY) return ['off', '키 없음 → Cloud TTS 로'];

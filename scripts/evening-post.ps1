@@ -15,7 +15,7 @@ if ($h -lt 17 -or $h -ge 22) { Write-Log "저녁 시간이 아니라($h 시) 건
 $node = 'C:\nvm4w\nodejs\node.exe'; if (-not (Test-Path $node)) { $node = 'node' }
 $gh = 'C:\Program Files\GitHub CLI\gh.exe'
 $repo = 'igeo-ulmangyo/ulmangyo'
-$cred = @('-c', 'credential.helper=', '-c', "credential.helper=!`"C:/Program Files/GitHub CLI/gh.exe`" auth git-credential")
+$cred = @('-c', 'credential.helper=', '-c', "credential.helper=!'C:/Program Files/GitHub CLI/gh.exe' auth git-credential") # PS 5.1 은 인수 속 큰따옴표를 지움 → 작은따옴표 (12/8)
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 git @cred pull --rebase -q 2>&1 | ForEach-Object { Write-Log "git: $_" }

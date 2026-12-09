@@ -85,31 +85,61 @@ function mascotSpot(scene) {
   return { top, size: Math.max(240, Math.min(480, H - 190 - top)) };
 }
 
+// 상품 사진 움직이기 (Ken Burns, 12/9 연출 — 1차 8% 는 '별로 안 바뀐다'는 의견이라 키움): 정사각형 칸에 맞춘 뒤
+// 장면 동안 1.0↔1.18배 확대/축소 + 좌우 120px 이동. 장면마다 방향을 바꿈(확대·축소 × 왼쪽·오른쪽). 칸 가운데 기준
+const KB_ZOOM = 0.18, KB_PAN = 120;
+export function kenBurns(size, i, dur, bg) {
+  const p = `(t/${dur})`;
+  const z = i % 2 ? `(${1 + KB_ZOOM}-${KB_ZOOM}*${p})` : `(1+${KB_ZOOM}*${p})`;
+  const dx = (i % 4 < 2 ? 1 : -1) * KB_PAN;
+  const base = Math.round(size / (1 + KB_ZOOM)); // 가장 커졌을 때 원래 칸(size)에 맞게 → 아래 글과 안 겹침
+  return `[1:v]scale=${base}:${base}:force_original_aspect_ratio=decrease,format=rgba,pad=${base}:${base}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,` +
+    `scale=w='trunc(${base}*${z}/2)*2':h=-2:eval=frame[im];` +
+    `[${bg}][im]overlay=x='(W-w)/2+${dx}*(${p}-0.5)':y='${IMG_Y}+(${size}-h)/2':eval=frame[bg]`;
+}
+
+// 글 등장 (12/9 연출): pop = 큰 숫자가 40%→112%(0.25초)→100%(0.4초) 로 튀어나옴, 그 밖의 줄은 0.12초 간격으로
+// 차례로 아래에서 50px 올라오며 0.25초 페이드. 광고 표시·하단 기준 시각은 처음부터 고정
+const POP = (sz) => `${sz}*if(lt(t,0.25),0.4+2.88*t,max(1,1.12-0.8*(t-0.25)))`;
+const rise = (d) => `max(0,1-max(0,t-${d})/0.25)`; // 1→0
+
 // 한 장면의 drawtext 필터들
 function textFilters(scene, i, { hasImage, banner, footer, dir }) {
   const fs = [];
   let n = 0;
-  const draw = (text, size, color, y, box = false) => {
+  let order = 0; // 등장 순서
+  const draw = (text, size, color, y, box = false, anim = null) => {
     const tf = `t${i}_${n++}.txt`;
     writeFileSync(join(dir, tf), clean(text));
-    fs.push(`drawtext=fontfile=font:expansion=none:textfile=${tf}:fontsize=${size}:fontcolor=${color}:x=(w-text_w)/2:y=${y}` +
-      (box ? ':box=1:boxcolor=black@0.55:boxborderw=18' : ''));
+    let fsz = size, yy = y, alpha = '';
+    if (anim === 'pop') {
+      fsz = `'${POP(size)}'`;
+      yy = `'${y}+(${size}-${POP(size)})/2'`;
+      alpha = `:alpha='min(1,t/0.15)'`;
+    } else if (anim === 'rise') {
+      const d = (order++ * 0.12).toFixed(2);
+      yy = `'${y}+50*${rise(d)}'`;
+      alpha = `:alpha='if(lt(t,${d}),0,min(1,(t-${d})/0.25))'`;
+    }
+    fs.push(`drawtext=fontfile=font:expansion=none:textfile=${tf}:fontsize=${fsz}:fontcolor=${color}:x=(w-text_w)/2:y=${yy}` +
+      alpha + (box ? ':box=1:boxcolor=black@0.55:boxborderw=18' : ''));
   };
+  const mainAnim = scene.big ? 'pop' : 'rise';
   if (banner) draw(banner, 38, COLORS.banner, 110, true);
   const main = scene.lines.map(clean).filter(Boolean);
   const sub = (scene.sub || []).map(clean).filter(Boolean);
   const mainSize = scene.big ? 150 : main.length > 3 ? 78 : 100; // big: 첫 장면 훅(가격 차이)
   const subSize = sub.length > 4 ? 46 : 56;
   if (hasImage) {
-    main.forEach((l, k) => draw(l, mainSize, scene.big ? COLORS.hot : COLORS.main, 250 + k * (mainSize + 22)));
+    main.forEach((l, k) => draw(l, mainSize, scene.big ? COLORS.hot : COLORS.main, 250 + k * (mainSize + 22), false, mainAnim));
     const top = IMG_Y + imgSize(scene) + 70;
-    sub.forEach((l, k) => draw(l, subSize, COLORS.sub, top + k * (subSize + 18)));
+    sub.forEach((l, k) => draw(l, subSize, COLORS.sub, top + k * (subSize + 18), false, 'rise'));
   } else {
     const blockH = textBlockH(main.length, sub.length, mainSize, subSize);
     let y = Math.round((H - blockH) / 2);
-    main.forEach((l) => { draw(l, mainSize, scene.big ? COLORS.hot : COLORS.main, y); y += mainSize + 22; });
+    main.forEach((l) => { draw(l, mainSize, scene.big ? COLORS.hot : COLORS.main, y, false, mainAnim); y += mainSize + 22; });
     y += sub.length ? 60 : 0;
-    sub.forEach((l) => { draw(l, subSize, COLORS.sub, y); y += subSize + 18; });
+    sub.forEach((l) => { draw(l, subSize, COLORS.sub, y, false, 'rise'); y += subSize + 18; });
   }
   if (footer) draw(footer, 34, COLORS.dim, H - 150);
   return fs;
@@ -155,7 +185,7 @@ export async function render(script, outDir, env, { footer } = {}) {
     const parts = [];
     let bg = '0:v';
     if (img) {
-      parts.push(`[1:v]scale=${imgSize(scene)}:${imgSize(scene)}:force_original_aspect_ratio=decrease[im];[${bg}][im]overlay=(W-w)/2:${IMG_Y}[bg]`);
+      parts.push(kenBurns(imgSize(scene), i, dur, bg));
       bg = 'bg';
     }
     if (mascot) { // 위아래로 살짝 통통. 사진 있으면 오른쪽 아래 구석, 없으면 글 아래 가운데 크게

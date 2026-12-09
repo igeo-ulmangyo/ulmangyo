@@ -147,3 +147,11 @@ test('블로그: 저녁 글마다 글 1편, 점심 투표 제외, 대가성 문�
   assert.doesNotMatch(html, /써 ?봤|써 ?보니/);
   assert.equal(weeks(posts).length, 1);
 });
+
+test('연출: 사진 Ken Burns 는 장면마다 방향이 바뀌고 가장 커져도 원래 칸 안', async () => {
+  const { kenBurns } = await import('../src/video/render.mjs');
+  const a = kenBurns(860, 0, '3.00', '0:v'), b = kenBurns(860, 1, '3.00', '0:v');
+  assert.notEqual(a, b);
+  assert.match(a, /scale=729:729/); // 860/1.18 → 최대 860
+  assert.match(a, /overlay=.*eval=frame\[bg\]$/);
+});

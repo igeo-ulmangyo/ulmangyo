@@ -200,7 +200,8 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
   } else throw new Error(`영상 대본 없음: ${format}`);
 
   // 설명: 글 본문(대가성 문구가 첫 줄) + 링크 안내. 쇼츠 설명란 링크는 눌리지 않으니 프로필 링크로 안내
-  const body = post.body.replace(/\n?링크는 댓글에 👇/, '');
+  // 퀴즈의 '정답은 답글에' 는 Threads 전용(답글로 정답) — 영상 플랫폼엔 답글이 없고 영상 끝에 정답이 나오니 바꾼다 (12/9 사용자: 인스타에 답글 없음)
+  const body = post.body.replace(/\n?링크는 댓글에 👇/, '').replace(/정답은 답글에 👇/, '정답은 영상 끝에 👀');
   const tags = hashtags(r).map((t) => `#${t}`).join(' ');
   const description = [body, linked ? '\n최저가 링크는 프로필 링크에서 확인하세요.' : null, `\n${tags}`].filter(Boolean).join('\n');
   // TikTok 은 팔로워 1,000명 전엔 프로필 링크가 안 눌림 → 마지막 장면·설명만 바꾼 판을 따로 (render 가 short-tiktok.mp4 로)

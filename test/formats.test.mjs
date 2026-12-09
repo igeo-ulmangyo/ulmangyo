@@ -36,12 +36,17 @@ test('⑥ 최저가의 배신: 체크리스트 포함, 500자 이내', () => {
   assert.ok(within(p));
 });
 
-test('② 퀴즈: 링크·대가성 문구 없음, 정답은 실제 가격', () => {
+test('② 퀴즈: 링크·대가성 문구 없음, 정답은 실제 가격', async () => {
   const { picks } = aliOnly();
   const p = composeQuiz(KW, picks, { now: NOW });
   assert.doesNotMatch(p.body + p.replies.join(''), /http|수수료/);
   assert.equal(p.linked.length, 0);
   assert.match(p.replies[0], new RegExp(`${picks.aliexpress.price.toLocaleString('ko-KR')}원`));
+  // 영상 설명(인스타·유튜브·틱톡·페북)엔 답글이 없으니 '영상 끝에'로
+  const { buildScript } = await import('../src/video/script.mjs');
+  const sc = buildScript({ format: 'quiz', keyword: KW, post: p, data: { picks } }, { now: NOW });
+  assert.doesNotMatch(sc.description, /답글에/);
+  assert.match(sc.description, /정답은 영상 끝에/);
 });
 
 test('퀴즈 보기: 4개, 서로 다름, 양수, 정답 포함, 같은 입력이면 같은 결과', () => {

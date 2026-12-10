@@ -59,6 +59,15 @@ export async function collect(history, env, { now = new Date(), days = 30, prev 
     }
     posts[h.postId] = rec;
   }
+  // YouTube 조회수 (12/10, youtube.readonly 권한 있을 때만) — 한 번에 묶어서
+  const yt = history.filter((h) => h.postId && posts[h.postId] && h.shorts?.youtube?.id && now - Date.parse(h.at) <= days * 86400000);
+  if (yt.length && env.YT_REFRESH_TOKEN) {
+    try {
+      const { videoStats } = await import('./upload/youtube.mjs');
+      const s = await videoStats(yt.map((h) => h.shorts.youtube.id), env);
+      for (const h of yt) if (s[h.shorts.youtube.id]) posts[h.postId].youtube = s[h.shorts.youtube.id];
+    } catch (e) { notes.push(`youtube: ${e.message.slice(0, 120)}`); }
+  }
   return { stats: { updated: now.toISOString(), posts }, notes };
 }
 
@@ -83,14 +92,14 @@ export function report(stats) {
   for (const p of list) (by[p.format] ||= []).push(p);
   const avg = (a, f) => Math.round(a.reduce((s, p) => s + (f(p) || 0), 0) / a.length);
   const rows = Object.entries(by)
-    .map(([f, a]) => ({ f, n: a.length, views: avg(a, (p) => p.threads?.views), replies: avg(a, (p) => p.threads?.replies), igLikes: avg(a, (p) => p.instagram?.likes), score: avg(a, score) }))
+    .map(([f, a]) => ({ f, n: a.length, views: avg(a, (p) => p.threads?.views), replies: avg(a, (p) => p.threads?.replies), igLikes: avg(a, (p) => p.instagram?.likes), ytViews: avg(a, (p) => p.youtube?.views), score: avg(a, score) }))
     .sort((a, b) => b.score - a.score);
   const top = [...list].sort((a, b) => score(b) - score(a) || (b.threads?.views || 0) - (a.threads?.views || 0)).slice(0, 3);
   return [
     `## 반응 요약 (${list.length}개 글, ${stats.updated?.slice(0, 10) || ''} 기준)`,
-    '| 형식 | 글 수 | Threads 조회(평균) | 남의 댓글(평균) | 인스타 좋아요(평균) | 반응 점수(평균) |',
-    '|---|---|---|---|---|---|',
-    ...rows.map((r) => `| ${NAMES[r.f] || r.f} | ${r.n} | ${r.views} | ${r.replies} | ${r.igLikes} | ${r.score} |`),
+    '| 형식 | 글 수 | Threads 조회(평균) | 남의 댓글(평균) | 인스타 좋아요(평균) | 유튜브 조회(평균) | 반응 점수(평균) |',
+    '|---|---|---|---|---|---|---|',
+    ...rows.map((r) => `| ${NAMES[r.f] || r.f} | ${r.n} | ${r.views} | ${r.replies} | ${r.igLikes} | ${r.ytViews} | ${r.score} |`),
     '',
     '### 반응 좋은 글 TOP3',
     ...top.map((p, i) => `${i + 1}. ${p.at.slice(0, 10)} ${NAMES[p.format] || p.format} '${p.keyword}' — 조회 ${p.threads?.views ?? '-'}, 점수 ${score(p)}`),

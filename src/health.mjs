@@ -238,9 +238,13 @@ async function fbNums(id, env) {
   return { views: r.views };
 }
 
-// 최근 글마다 플랫폼별 조회수 (Threads·인스타·페이스북). YouTube·TikTok 은 비공개 업로드라 조회수 없음
+// 최근 글마다 플랫폼별 조회수 (Threads·인스타·페이스북·유튜브(youtube.readonly 권한 있을 때, 12/10)). TikTok 은 나만 보기라 없음
 export async function postNumbers(history, env, { now = new Date(), days = 7 } = {}) {
   const posts = history.filter((h) => h.postId && now - Date.parse(h.at) <= days * 86400000).reverse();
+  let yt = {}, ytErr = null;
+  if (youtube.enabled(env)) {
+    try { yt = await youtube.videoStats(posts.map((h) => h.shorts?.youtube?.id), env); } catch (e) { ytErr = /insufficient|scope|403/i.test(e.message) ? '권한 없음' : '오류'; }
+  }
   const rows = await Promise.all(posts.map(async (h) => {
     const safe = (p) => p.catch(() => null);
     const [th, ig, fb] = await Promise.all([
@@ -256,7 +260,8 @@ export async function postNumbers(history, env, { now = new Date(), days = 7 } =
     const parts = [`Threads 조회 ${n(th?.views)}·좋아요 ${n(th?.likes)}·댓글 ${n(th?.replies)}`];
     if (h.shorts?.instagram) parts.push(`인스타 릴스 조회 ${n(ig?.views)}·도달 ${n(ig?.reach)}·좋아요 ${n(ig?.likes)}`);
     if (h.shorts?.facebook) parts.push(`페북 릴스 조회 ${n(fb?.views)}`);
-    if (h.shorts?.youtube) parts.push(`유튜브 ${h.shorts.youtube.privacy === 'private' ? '비공개' : '공개'}`);
+    const y = yt[h.shorts?.youtube?.id];
+    if (h.shorts?.youtube) parts.push(y ? `유튜브 조회 ${n(y.views)}·좋아요 ${n(y.likes)}` : `유튜브 ${h.shorts.youtube.privacy === 'private' ? '비공개' : '공개'}${ytErr ? ` (조회수 ${ytErr} — node src/cli.mjs auth youtube)` : ''}`);
     if (h.shorts?.tiktok) parts.push(`틱톡 ${h.shorts.tiktok.privacy === 'SELF_ONLY' ? '나만 보기' : '공개'}`);
     return `- ${ymd(h.at)} ${fmt[h.format] || h.format} '${h.keyword}': ${parts.join(' / ')}`;
   });

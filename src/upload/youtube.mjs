@@ -7,7 +7,8 @@ import { readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 export const id = 'youtube';
-const SCOPE = 'https://www.googleapis.com/auth/youtube.upload';
+// youtube.readonly: 올린 쇼츠의 조회·좋아요·댓글 수 (12/10 추가 — 그전 토큰은 upload 만이라 다시 auth youtube 필요)
+const SCOPE = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
 
 export function enabled(env) {
   return Boolean(env.YT_CLIENT_ID && env.YT_CLIENT_SECRET && env.YT_REFRESH_TOKEN);
@@ -55,6 +56,24 @@ export async function upload(file, meta, env) {
   const json = await put.json();
   if (!put.ok || !json.id) throw new Error(`youtube upload: ${put.status} ${JSON.stringify(json.error || json).slice(0, 300)}`);
   return { id: json.id, url: `https://youtube.com/shorts/${json.id}`, privacy: json.status?.privacyStatus };
+}
+
+// 영상 통계 (videos.list part=statistics, 50개씩). 반환 { id: { views, likes, comments } }. 권한(readonly) 없으면 throw
+export async function videoStats(ids, env) {
+  const out = {};
+  const list = [...new Set(ids.filter(Boolean))];
+  if (!list.length) return out;
+  const token = await accessToken(env);
+  for (let i = 0; i < list.length; i += 50) {
+    const res = await fetch('https://www.googleapis.com/youtube/v3/videos?' + new URLSearchParams({ part: 'statistics', id: list.slice(i, i + 50).join(',') }), { headers: { authorization: `Bearer ${token}` } });
+    const json = await res.json();
+    if (!res.ok) throw new Error(`youtube stats: ${res.status} ${json.error?.message || ''}`.trim());
+    for (const v of json.items || []) {
+      const s = v.statistics || {};
+      out[v.id] = { views: Number(s.viewCount ?? 0), likes: s.likeCount == null ? null : Number(s.likeCount), comments: s.commentCount == null ? null : Number(s.commentCount) };
+    }
+  }
+  return out;
 }
 
 // 최초 1회: 브라우저로 로그인 → refresh token 받기 (로컬 PC 에서 실행)

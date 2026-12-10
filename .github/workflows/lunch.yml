@@ -1,5 +1,5 @@
 # 점심 투표 (Threads 2번째 글, 링크 없음, 2026-12-06). 12/10부터 같은 문제를 쇼츠로 유튜브·인스타·페북에도 (틱톡 제외): 매일 12시(KST) 예약 → 실제 12시 반쯤 점심시간.
-# 가격 맞히기를 Threads 투표로 올리고, 정답은 저녁 daily-post 가 그 글 댓글로 단다. 수요일은 저녁이 퀴즈라 쉰다.
+# 가격 맞히기를 Threads 투표로 올리고, 정답은 저녁 daily-post 가 그 글 댓글로 단다. 수요일은 저녁이 퀴즈라 투표 대신 해외직구 리콜 TOP3 (12/11, 링크 없음).
 # 저장소 변수 AUTO_PUBLISH 가 'true' 일 때만 실제 게시.
 name: lunch-poll
 on:
@@ -54,6 +54,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+          CONSUMER24_FOREIGN_KEY: ${{ secrets.CONSUMER24_FOREIGN_KEY }}
         run: |
           if [ "${{ vars.AUTO_PUBLISH }}" = "true" ]; then
             node src/cli.mjs lunch --publish

@@ -63,7 +63,7 @@ async function makeVideo(r, mock, now = new Date()) {
   const script = buildScript(r, { now, handle: process.env.THREADS_HANDLE || undefined });
   const dir = join(ROOT, 'data', 'shorts', `${kstDate(now)}-${r.format}`);
   const file = await render(script, dir, process.env, {
-    footer: mock ? '샘플 데이터 · 실제 가격 아님' : `${kstStamp(now)} 기준 · 가격은 바뀔 수 있어요`,
+    footer: mock ? '샘플 데이터 · 실제 가격 아님' : r.format === 'recall' ? '출처: 소비자24 해외리콜 정보 (한국소비자원)' : `${kstStamp(now)} 기준 · 가격은 바뀔 수 있어요`,
   });
   return { script, file };
 }
@@ -128,8 +128,8 @@ async function publish(r, mock, { shorts = true } = {}) {
 async function publishLunch(r, mock, { shorts = true } = {}) {
   if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
   if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
-  const postId = await threads.postText(r.post.body, process.env, undefined, { topic: topicTag(r), poll: r.post.poll.options });
-  console.log(`\n✅ Threads 점심 투표 게시 완료: ${postId}`);
+  const postId = await threads.postText(r.post.body, process.env, undefined, { topic: topicTag(r), poll: r.post.poll?.options }); // 수요일 리콜 글은 투표 없음
+  console.log(`\n✅ Threads 점심 ${r.post.poll ? '투표' : `글(${r.format})`} 게시 완료: ${postId}`);
   // 틱톡은 나만 보기인 데다 refresh token 이 바뀌어 저녁(PC)과 엇갈릴 수 있어 뺀다
   const shortsResult = shorts ? await uploadShorts(r, { only: ['youtube', 'instagram', 'facebook'] }) : { skipped: '--no-shorts' };
   mkdirSync(join(ROOT, 'data'), { recursive: true });

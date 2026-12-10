@@ -271,3 +271,30 @@ export function composeMarket(region, rows, { now = new Date(), source } = {}) {
   );
   return finish(body, [], []);
 }
+
+// ⑨ 해외직구 리콜 TOP3 (12/11, 수요일 점심 — 링크 없음). 소비자24(한국소비자원) 해외리콜 요약을 그대로, 판매처 단정 없이
+const RECALL_SOURCE = { CPSC: '미국 CPSC', 'Safety Gate': '유럽 Safety Gate', ACCC: '호주 ACCC', TGA: '호주 TGA', MBIE: '뉴질랜드 MBIE', 'Health Canada': '캐나다 보건부', CTSI: '영국 CTSI', OPSS: '영국 OPSS', 'Rappel Consommateur': '프랑스 Rappel Conso' };
+export const recallSource = (s) => RECALL_SOURCE[s] || s || '해외 기관';
+const recallLine = (r, i) => lines(
+  `${['1️⃣', '2️⃣', '3️⃣'][i]} ${r.desc}${r.country && !/알수없음|선택/.test(r.country) ? ` (${r.country}산)` : ''}`,
+  `→ ${r.reason} (${recallSource(r.source)})`,
+);
+export function composeRecall(items, { since, until } = {}) {
+  if (items.length < 2) return { skip: '이번 주 해외리콜 2건 미만' };
+  const md = (d) => d.replace(/^\d{4}-0?(\d+)-0?(\d+)$/, '$1/$2');
+  const build = (list) => lines(
+    `🚨 해외직구 리콜 TOP${list.length}`,
+    `(소비자원 ${since ? md(since) + '~' : ''}${until ? md(until) : ''} 공개분 · 해외에서 리콜된 제품)`,
+    '',
+    ...list.flatMap((r, i) => [recallLine(r, i), '']),
+    '집에 비슷한 게 있으면 사용을 멈추고 구매처에 문의하세요.',
+    '직구할 땐 제품명·모델명으로 리콜 이력 한 번 검색!',
+    '출처: 소비자24 해외리콜 정보 (한국소비자원)',
+  );
+  // 500자 넘으면 개수를 줄인다
+  for (let n = items.length; n >= 2; n--) {
+    const body = build(items.slice(0, n));
+    if (len(body) <= THREADS_LIMIT) return { ...finish(body, [], []), count: n };
+  }
+  return { skip: '리콜 글이 500자를 넘음' };
+}

@@ -2,7 +2,7 @@
 // 글과 같은 API 값만 쓴다. 사용 경험·평가 문구 없음 (큐레이션·비교 입장).
 import { readFileSync } from 'node:fs';
 import { PLATFORM, ORDER, won, verdict, verdictParts, ga, kstStamp } from '../compose.mjs';
-import { CHECKLIST, quizOptions, marketMoves, itemLabel } from '../formats.mjs';
+import { CHECKLIST, quizOptions, marketMoves, itemLabel, recallSource } from '../formats.mjs';
 
 const NUM = ['①', '②', '③', '④'];
 
@@ -68,14 +68,14 @@ function verdictSay(picks) {
 const FORMAT_TAGS = {
   compare: ['최저가', '가격비교'], single: ['최저가', '알리익스프레스'], betrayal: ['최저가', '실결제금액'],
   quiz: ['가격맞히기', '가성비'], poll: ['가격맞히기', '이거얼마같노'], basket: ['장바구니', '가성비템'], trending: ['유행템', '알리익스프레스'],
-  market: ['장바구니물가', '물가', '부산'], drop: ['최저가갱신', '알리익스프레스', '할인'],
+  market: ['장바구니물가', '물가', '부산'], recall: ['리콜', '해외직구', '안전'], drop: ['최저가갱신', '알리익스프레스', '할인'],
 };
 const tagify = (s) => String(s || '').replace(/[^가-힣A-Za-z0-9]/g, '');
 export function hashtags(r) {
   const kw = r.format === 'market' || r.format === 'drop' ? null : tagify(r.keyword);
   return [...new Set(['이거얼만교', ...(FORMAT_TAGS[r.format] || ['최저가']), kw, r.sale ? '세일' : null].filter(Boolean))].slice(0, 5);
 }
-export const topicTag = (r) => (r.format === 'market' ? '장바구니물가' : r.format === 'drop' ? '최저가갱신' : tagify(r.keyword) || '최저가').slice(0, 50);
+export const topicTag = (r) => (r.format === 'market' ? '장바구니물가' : r.format === 'recall' ? '해외직구리콜' : r.format === 'drop' ? '최저가갱신' : tagify(r.keyword) || '최저가').slice(0, 50);
 
 export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = {}) {
   const { format, keyword, data, post } = r;
@@ -199,6 +199,23 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       ...(down.length ? [{ lines: ['📉 내린 것'], sub: down.map(row), mood: 'happy', say: `${say(down, '내렸다')}. 이거 사라!`, min: 4 }] : []),
       { lines: ['출처', data.source === 'atprice' ? '공공데이터포털' : 'KAMIS'], sub: ['한국농수산식품유통공사'], mood: 'cool', say: '장 보기 전에 함 보고 가래이.' },
       outro,
+    ];
+  } else if (format === 'recall') {
+    // ⑨ 해외직구 리콜 (12/11, 수요일 점심): 상품 사진은 해외 기관 것이라 안 씀 — 글자·호멍이만. 판매처 단정 없음
+    const top = data.items;
+    title = `해외직구 리콜 TOP${top.length}, 집에 있나 확인!`;
+    scenes = [
+      { lines: ['리콜 경보'], sub: ['최근 해외직구', `리콜 TOP${top.length}`], big: true, mood: 'stop', say: `잠깐만! 해외직구 리콜 톱 ${readNum(top.length)}, 집에 있는지 퍼뜩 봐라!` },
+      ...top.map((t, i) => ({
+        lines: wrap(`${i + 1}. ${cut(t.desc, 22)}`, 11),
+        sub: [...wrap(cut(t.reason, 30), 14), [t.country && !/알수없음|선택/.test(t.country) ? `${t.country}산` : '', recallSource(t.source)].filter(Boolean).join(' · ')],
+        mood: 'strict',
+        say: `${i + 1}번, ${t.desc}. ${t.reason} 때문에 리콜됐다.`,
+        min: 4,
+      })),
+      { lines: ['집에 있으면'], sub: ['사용 멈추고', '구매처에 문의', '직구 전 리콜 검색!'], mood: 'idea', say: '집에 있으믄 쓰지 말고 구매처에 물어봐래이. 직구하기 전에 리콜 이력 함 검색하고!' },
+      { lines: ['출처', '소비자24'], sub: ['한국소비자원 해외리콜 정보'], mood: 'cool', say: '출처는 소비자24 해외리콜 정보다.' },
+      { lines: ['팔로우하고', '매주 확인하세요'], mood: 'bye', say: '팔로우해 놓고 매주 확인해래이! 또 보재이!' },
     ];
   } else throw new Error(`영상 대본 없음: ${format}`);
 

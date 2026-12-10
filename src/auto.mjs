@@ -7,9 +7,10 @@ import * as coupang from './providers/coupang.mjs';
 import * as kamis from './providers/kamis.mjs';
 import * as atprice from './providers/atprice.mjs';
 import * as elevenst from './providers/elevenst.mjs';
+import * as recall from './providers/recall.mjs';
 import { summarize, relevance } from './pick.mjs';
 import { composeCompare } from './compose.mjs';
-import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket, composePoll, composeDrop } from './formats.mjs';
+import { composeSingle, composeBetrayal, composeQuiz, composeTrending, composeBasket, fillBasket, composeMarket, composePoll, composeDrop, composeRecall } from './formats.mjs';
 import { readPrices, writePrices, trackable, record, prune, drops } from './prices.mjs';
 
 // 네이버 쇼핑 검색 API 는 2026-07-31 종료(SE05) → 제외. providers/naver.mjs 는 대체 API 가 생길 때를 위해 남겨 둠
@@ -255,7 +256,7 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
 export async function lunchPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
   const today = kstDate(now);
   if (history.some((h) => h.slot === 'lunch' && kstDate(new Date(h.at)) === today)) return { skip: `오늘(${today}) 점심 글 이미 게시함` };
-  if (kstDay(now) === 3) return { skip: '수요일은 저녁 퀴즈가 있어 점심 투표 쉼' };
+  if (kstDay(now) === 3) return recallPost(env, { mock, now, history });
   const tried = [];
   for (const kw of orderKeywords(withSeason(null, readJson(join(ROOT, 'config', 'keywords.json')), seasonOn(now)), history, now).slice(0, 3)) {
     const { picks, notes } = await gather(kw, env, { mock });
@@ -264,6 +265,20 @@ export async function lunchPost(env, { mock = false, now = new Date(), history =
     tried.push(...notes, `'${kw}': ${post.skip} → 다음 키워드`);
   }
   return { skip: '쓸 수 있는 키워드 없음', notes: tried };
+}
+
+// ⑨ 수요일 점심 (12/11): 저녁이 퀴즈라 투표 대신 이번 주 해외직구 리콜 TOP3 — 링크 없음, 투표 없음
+export async function recallPost(env, { mock = false, now = new Date(), history = readHistory() } = {}) {
+  if (mock) return { skip: '리콜 글은 샘플 데이터가 없음' };
+  if (!recall.enabled(env)) return { skip: '수요일 점심: CONSUMER24_FOREIGN_KEY 없음 → 쉼' };
+  const used = new Set(history.filter((h) => h.format === 'recall').flatMap((h) => (h.data?.items || []).map((r) => r.sn)));
+  let got;
+  try { got = await recall.foreign(env, { now }); } catch (e) { return { skip: `소비자24 실패: ${e.message.slice(0, 120)}` }; }
+  const top = recall.pickTop(got.items, { used });
+  const post = composeRecall(top, { since: got.since, until: got.until });
+  if (post.skip) return { skip: post.skip };
+  const items = top.slice(0, post.count);
+  return { format: 'recall', slot: 'lunch', keyword: '해외직구 리콜', post, data: { since: got.since, until: got.until, total: got.items.length, items }, notes: [`소비자24 해외리콜 ${got.since}~${got.until} ${got.items.length}건 → TOP${items.length}`] };
 }
 
 // 오늘 점심 투표 중 정답을 아직 안 알린 것 (저녁 게시 때 댓글로 공개)

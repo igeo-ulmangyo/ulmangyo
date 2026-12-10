@@ -1,4 +1,4 @@
-# 점심 투표 (Threads 2번째 글, 링크·영상 없음, 2026-12-06): 매일 12시(KST) 예약 → 실제 12시 반쯤 점심시간.
+# 점심 투표 (Threads 2번째 글, 링크 없음, 2026-12-06). 12/10부터 같은 문제를 쇼츠로 유튜브·인스타·페북에도 (틱톡 제외): 매일 12시(KST) 예약 → 실제 12시 반쯤 점심시간.
 # 가격 맞히기를 Threads 투표로 올리고, 정답은 저녁 daily-post 가 그 글 댓글로 단다. 수요일은 저녁이 퀴즈라 쉰다.
 # 저장소 변수 AUTO_PUBLISH 가 'true' 일 때만 실제 게시.
 name: lunch-poll
@@ -22,6 +22,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: 영상 도구 설치 (ffmpeg, 한글 폰트)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+      - name: 캐릭터(호멍이) 그림 풀기
+        env:
+          MASCOT_KEY: ${{ secrets.MASCOT_KEY }}
+        run: |
+          if [ -n "$MASCOT_KEY" ] && [ -f assets/homeong.tar.enc ]; then
+            mkdir -p "$RUNNER_TEMP/homeong"
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MASCOT_KEY -in assets/homeong.tar.enc | tar -C "$RUNNER_TEMP/homeong" -xf -
+            echo "MASCOT_DIR=$RUNNER_TEMP/homeong" >> "$GITHUB_ENV"
+          else
+            echo "MASCOT_KEY 없음 → 캐릭터 없이 만듭니다"
+          fi
       - name: 점심 투표 만들기 / 게시
         env:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
@@ -33,6 +46,14 @@ jobs:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           THREADS_USER_ID: me
           THREADS_HANDLE: ${{ vars.THREADS_HANDLE }}
+          FREE_GEMINI_API_KEY: ${{ secrets.FREE_GEMINI_API_KEY }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
         run: |
           if [ "${{ vars.AUTO_PUBLISH }}" = "true" ]; then
             node src/cli.mjs lunch --publish

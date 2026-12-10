@@ -69,8 +69,8 @@ async function makeVideo(r, mock, now = new Date()) {
 }
 
 // 플랫폼별로 따로 시도: 하나가 실패해도 나머지는 올린다
-async function uploadShorts(r) {
-  const targets = UPLOADERS.filter((u) => u.enabled(process.env));
+async function uploadShorts(r, { only } = {}) {
+  const targets = UPLOADERS.filter((u) => u.enabled(process.env) && (!only || only.includes(u.id)));
   if (!targets.length) return { skipped: '쇼츠 업로드 키 없음' };
   let video;
   try { video = await makeVideo(r, false); } catch (e) { return { error: `렌더 실패: ${e.message.slice(0, 300)}` }; }
@@ -124,14 +124,16 @@ async function publish(r, mock, { shorts = true } = {}) {
   await revealLunch();
 }
 
-// 점심 투표 글: 링크·영상 없음
-async function publishLunch(r, mock) {
+// 점심 투표 글: 링크 없음. 쇼츠는 유튜브·인스타·페북에 (12/10, 노출 늘리기)
+async function publishLunch(r, mock, { shorts = true } = {}) {
   if (mock) throw new Error('샘플 데이터는 게시할 수 없습니다');
   if (!threads.enabled(process.env)) throw new Error('THREADS_ACCESS_TOKEN 이 없습니다');
   const postId = await threads.postText(r.post.body, process.env, undefined, { topic: topicTag(r), poll: r.post.poll.options });
   console.log(`\n✅ Threads 점심 투표 게시 완료: ${postId}`);
+  // 틱톡은 나만 보기인 데다 refresh token 이 바뀌어 저녁(PC)과 엇갈릴 수 있어 뺀다
+  const shortsResult = shorts ? await uploadShorts(r, { only: ['youtube', 'instagram', 'facebook'] }) : { skipped: '--no-shorts' };
   mkdirSync(join(ROOT, 'data'), { recursive: true });
-  const rec = { at: new Date().toISOString(), slot: 'lunch', format: r.format, keyword: r.keyword, postId, replyIds: [], data: r.data };
+  const rec = { at: new Date().toISOString(), slot: 'lunch', format: r.format, keyword: r.keyword, postId, replyIds: [], shorts: shortsResult, data: r.data };
   appendFileSync(join(ROOT, 'data', 'posted.jsonl'), JSON.stringify(rec) + '\n');
 }
 
@@ -264,7 +266,8 @@ ${tiktok.authUrl(env, state)}
   if (cmd === 'lunch') {
     r = await lunchPost(process.env, { mock, now, history: date ? readHistory().filter((h) => h.slot !== 'lunch' || kstDate(new Date(h.at)) !== kstDate(now)) : readHistory() });
     if (!show(r, mock)) process.exit(0);
-    if (flags.includes('--publish')) await publishLunch(r, mock);
+    if (flags.includes('--publish')) await publishLunch(r, mock, { shorts: !flags.includes('--no-shorts') });
+    else if (flags.includes('--video')) console.log(`🎬 ${(await makeVideo(r, mock, now)).file}`);
     return;
   }
   if (cmd === 'auto' || cmd === 'shorts') {

@@ -67,7 +67,7 @@ function verdictSay(picks) {
 // 쓰레드는 글당 주제 태그 1개만 → topicTag(r)
 const FORMAT_TAGS = {
   compare: ['최저가', '가격비교'], single: ['최저가', '알리익스프레스'], betrayal: ['최저가', '실결제금액'],
-  quiz: ['가격맞히기', '가성비'], basket: ['장바구니', '가성비템'], trending: ['유행템', '알리익스프레스'],
+  quiz: ['가격맞히기', '가성비'], poll: ['가격맞히기', '이거얼마같노'], basket: ['장바구니', '가성비템'], trending: ['유행템', '알리익스프레스'],
   market: ['장바구니물가', '물가', '부산'], drop: ['최저가갱신', '알리익스프레스', '할인'],
 };
 const tagify = (s) => String(s || '').replace(/[^가-힣A-Za-z0-9]/g, '');
@@ -123,11 +123,14 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     // 한 줄 결론 (고르는 요령): 비교·단독 글 끝, 링크 안내 바로 앞. ⑥ 은 체크리스트가 그 역할이라 생략
     const tipScene = tip && format !== 'betrayal' ? [{ lines: wrap(tip, 11), mood: 'idea', say: `${tip}!` }] : [];
     scenes = [head, ...items, ...end, ...tipScene, outro];
-  } else if (format === 'quiz') {
+  } else if (format === 'quiz' || format === 'poll') {
+    // poll: 점심 투표 쇼츠 (12/10, 노출 늘리기) — Threads 투표와 같은 보기·정답, 정답은 영상 끝에
     const p = data.picks.aliexpress ? 'aliexpress' : ORDER.find((x) => data.picks[x]);
     const it = data.picks[p];
-    const { opts, answer } = quizOptions(it.price, keyword + kstStamp(now));
-    title = `${keyword} 가격 맞히기`;
+    const { opts, answer } = format === 'poll' && data.poll
+      ? { opts: data.poll.options.map((o) => Number(String(o).replace(/[^\d]/g, ''))), answer: data.poll.answer }
+      : quizOptions(it.price, keyword + kstStamp(now));
+    title = format === 'poll' ? `이거 얼마 같노? ${keyword}` : `${keyword} 가격 맞히기`;
     scenes = [
       { lines: ['🤔 가격 맞히기'], sub: [hookOf(keyword).pain, ...wrap(`${PLATFORM[p].name} '${keyword}' 최저가는?`, 14)].filter(Boolean), image: it.image, mood: 'quiz', say: `${hookOf(keyword).pain ? hookOf(keyword).pain + ' ' : ''}${hook(keyword)} ${PLATFORM[p].name}에서 최저가가 얼만지 맞혀 봐래이.` },
       { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: opts.map((o, i) => `${i + 1}번 ${sayWon(o)}`).join(', ') + '.', mood: 'think', min: 5 },
@@ -201,7 +204,8 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
 
   // 설명: 글 본문(대가성 문구가 첫 줄) + 링크 안내. 쇼츠 설명란 링크는 눌리지 않으니 프로필 링크로 안내
   // 퀴즈의 '정답은 답글에' 는 Threads 전용(답글로 정답) — 영상 플랫폼엔 답글이 없고 영상 끝에 정답이 나오니 바꾼다 (12/9 사용자: 인스타에 답글 없음)
-  const body = post.body.replace(/\n?링크는 댓글에 👇/, '').replace(/정답은 답글에 👇/, '정답은 영상 끝에 👀');
+  const body = post.body.replace(/\n?링크는 댓글에 👇/, '').replace(/정답은 답글에 👇/, '정답은 영상 끝에 👀')
+    .replace(/찍어 보고, 정답은 저녁.*/, '찍어 보고, 정답은 영상 끝에 👀');
   const tags = hashtags(r).map((t) => `#${t}`).join(' ');
   const description = [body, linked ? '\n최저가 링크는 프로필 링크에서 확인하세요.' : null, `\n${tags}`].filter(Boolean).join('\n');
   // TikTok 은 팔로워 1,000명 전엔 프로필 링크가 안 눌림 → 마지막 장면·설명만 바꾼 판을 따로 (render 가 short-tiktok.mp4 로)

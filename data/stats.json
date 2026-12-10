@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T11:18:46.696Z",
+ "updated": "2026-12-10T09:00:09.112Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -20,6 +20,11 @@
     "reach": 103,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 189,
+    "likes": 0,
+    "comments": 0
    }
   },
   "17921057034552693": {
@@ -41,6 +46,11 @@
     "reach": 98,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 44,
+    "likes": 0,
+    "comments": 0
    }
   },
   "18130245883928439": {
@@ -75,6 +85,11 @@
     "reach": 6,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 21,
+    "likes": 0,
+    "comments": 0
    }
   },
   "18101431421113122": {
@@ -109,6 +124,11 @@
     "reach": 9,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 40,
+    "likes": 0,
+    "comments": 0
    }
   },
   "18173826865486049": {
@@ -126,9 +146,27 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
-    "reach": 4,
+    "views": 14,
+    "reach": 13,
     "saved": 0,
+    "shares": 0
+   },
+   "youtube": {
+    "views": 25,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18156769132491870": {
+   "at": "2026-12-10T04:35:34.388Z",
+   "format": "poll",
+   "keyword": "커튼 조명",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
     "shares": 0
    }
   }

@@ -17,7 +17,9 @@ export const head = (title) => [...title.split(/[,(\[]/)[0]].slice(0, 35).join('
 
 // 키워드에 이 단어가 있으면, 제목 앞부분에 오른쪽 단어가 있는 상품은 다른 물건으로 본다
 // (예: '노트북 거치대' 검색에 '폰/태블릿/노트북 거치대' = 휴대폰 거치대가 최저가로 뽑힘, 2026-12-04)
-const EXCLUDE = { 노트북: ['폰', 'phone'], 모니터: ['폰', 'phone'] };
+// 박스·상자: 'gift box' 검색에 포켓몬 카드 선물 상자(25만 원)가 점심 투표로 나감 (12/11)
+const TCG = ['포켓몬', 'pokemon', 'ptcg', 'tcg', '카드', '부스터', '블라인드', '피규어'];
+const EXCLUDE = { 노트북: ['폰', 'phone'], 모니터: ['폰', 'phone'], 박스: TCG, 상자: TCG };
 
 export function relevance(title, keyword) {
   const t = head(title).toLowerCase().replace(/\s+/g, '');

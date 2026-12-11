@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import * as tts from './tts.mjs';
+import { bgm } from './bgm.mjs';
 
 const W = 1080, H = 1920;
 const FONTS = [
@@ -205,9 +206,14 @@ export async function render(script, outDir, env, { footer } = {}) {
   }
 
   const n = script.scenes.length;
+  // 배경음(script.bgm): 이어 붙인 뒤 영상 전체에 작게 깐다 — 장면마다 넣으면 장면이 바뀔 때 처음부터 다시 나옴
+  if (script.bgm) writeFileSync(join(outDir, 'bgm.wav'), bgm(segs.reduce((t, f) => t + duration(env, f, outDir), 0) + 2));
   const concat = (parts, name) => {
     writeFileSync(join(outDir, `${name}.txt`), parts.map((f) => `file '${f}'`).join('\n'));
-    ff(env, ['-f', 'concat', '-safe', '0', '-i', `${name}.txt`, '-c', 'copy', '-movflags', '+faststart', `${name}.mp4`], outDir);
+    const out = script.bgm ? `${name}-nobgm.mp4` : `${name}.mp4`;
+    ff(env, ['-f', 'concat', '-safe', '0', '-i', `${name}.txt`, '-c', 'copy', '-movflags', '+faststart', out], outDir);
+    if (script.bgm) ff(env, ['-i', out, '-i', 'bgm.wav', '-filter_complex', `[1:a]volume=${env.BGM_VOLUME || 0.22}[b];[0:a][b]amix=inputs=2:duration=first:normalize=0[a]`,
+      '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-movflags', '+faststart', `${name}.mp4`], outDir);
   };
   concat(segs.slice(0, n), 'short');
   // 판별 영상: 마지막(outro) 장면을 바꿔 끼운다 → short-<이름>.mp4

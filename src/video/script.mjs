@@ -137,8 +137,9 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     title = format === 'poll' ? `이거 얼마 같노? ${keyword}` : `${keyword} 가격 맞히기`;
     scenes = [
       { lines: ['🤔 가격 맞히기'], sub: [hookOf(keyword).pain, ...wrap(`${PLATFORM[p].name} '${keyword}' 최저가는?`, 14)].filter(Boolean), image: it.image, mood: 'quiz', say: `${hookOf(keyword).pain ? hookOf(keyword).pain + ' ' : ''}${hook(keyword)} ${PLATFORM[p].name}에서 최저가가 얼만지 맞혀 봐래이.` },
-      { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: opts.map((o, i) => `${i + 1}번 ${sayWon(o)}`).join(', ') + '.', mood: 'think', min: 5 },
-      { lines: [`정답은 ${NUM[answer]}`, won(it.price)], sub: [stamp], mood: 'yay', say: `정답은 ${answer + 1}번! ${sayWon(it.price)}이다!` },
+      // 12/11: 보기를 줄줄이 읽으면 길고(11초) 음성이 밀리기 쉬워 → 보기는 화면만, 말은 짧게, 빈 시간은 배경음(bgm)
+      { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: '몇 번 같노? 3초 준다!', mood: 'think', min: 5 },
+      { lines: [`정답은 ${NUM[answer]}`, won(it.price)], sub: [stamp], mood: 'yay', say: `정답은 ${answer + 1}번!`, min: 3 },
       outro,
     ];
   } else if (format === 'drop') {
@@ -236,5 +237,6 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       description: `${body}\n\n최저가 링크는 인스타그램·쓰레드 @${handle} 프로필에 있어요.\n\n${tags}`,
     },
   } : {};
-  return { scenes, title: cut(title, 90), description, linked, variants };
+  // 배경음: 가격 맞히기·점심 투표만 (12/11, 보기 화면의 빈 시간)
+  return { scenes, title: cut(title, 90), description, linked, variants, bgm: format === 'quiz' || format === 'poll' };
 }

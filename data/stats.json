@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-10T11:13:57.746Z",
+ "updated": "2026-12-11T11:15:08.567Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
    "format": "quiz",
    "keyword": "케이블 정리 클립",
    "threads": {
-    "views": 6,
+    "views": 7,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -22,7 +22,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 189,
+    "views": 188,
     "likes": 0,
     "comments": 0
    }
@@ -110,7 +110,7 @@
    "format": "betrayal",
    "keyword": "크리스마스 트리 장식",
    "threads": {
-    "views": 3,
+    "views": 4,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -136,7 +136,7 @@
    "format": "quiz",
    "keyword": "크리스마스 포장지",
    "threads": {
-    "views": 0,
+    "views": 1,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -146,13 +146,13 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 14,
-    "reach": 13,
+    "views": 16,
+    "reach": 14,
     "saved": 0,
     "shares": 0
    },
    "youtube": {
-    "views": 25,
+    "views": 34,
     "likes": 0,
     "comments": 0
    }
@@ -185,10 +185,41 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 3,
-    "reach": 1,
+    "views": 4,
+    "reach": 2,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 49,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18224510917360103": {
+   "at": "2026-12-11T03:47:25.000Z",
+   "format": "poll",
+   "keyword": "선물 포장 박스",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 5,
+    "reach": 5,
+    "saved": 0,
+    "shares": 0
+   },
+   "youtube": {
+    "views": 24,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

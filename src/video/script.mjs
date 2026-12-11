@@ -75,7 +75,9 @@ export function hashtags(r) {
   const kw = r.format === 'market' || r.format === 'drop' ? null : tagify(r.keyword);
   return [...new Set(['이거얼만교', ...(FORMAT_TAGS[r.format] || ['최저가']), kw, r.sale ? '세일' : null].filter(Boolean))].slice(0, 5);
 }
-export const topicTag = (r) => (r.format === 'market' ? '장바구니물가' : r.format === 'recall' ? '해외직구리콜' : r.format === 'drop' ? '최저가갱신' : tagify(r.keyword) || '최저가').slice(0, 50);
+// 12/11: 키워드 태그('LED네온사인')는 보는 사람이 거의 없어 조회 0 → 사람 많은 넓은 주제로 (팔로워 0 계정은 주제 태그가 거의 유일한 노출 통로)
+const TOPICS = { market: '물가', recall: '해외직구', single: '알리익스프레스', trending: '알리익스프레스', drop: '알리익스프레스', quiz: '가성비', poll: '가성비', basket: '가성비템' };
+export const topicTag = (r) => TOPICS[r.format] || '쇼핑';
 
 export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = {}) {
   const { format, keyword, data, post } = r;
@@ -97,11 +99,13 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     // 고민 한마디가 있으면 화면 첫 줄·말 맨 앞에 (12/6)
     const { pain, tip } = hookOf(keyword);
     const pre = pain ? `${pain} ` : '';
+    // 12/11: 맨 앞은 질문형 ('이거 얼마?' + 상품 사진, 퀴즈·물가가 초반 반응이 좋았음) → 다음 장면에서 가격(차이) 공개
+    const ask = { lines: ['이거 얼마?'], sub: [...(pain ? wrap(pain, 10) : [keyword])], image: lo.image, big: true, mood: 'quiz', say: `${pre}${keyword}, 이거 얼만교?`, min: 1.8 };
     const head = format === 'betrayal'
-      ? { lines: [won(lo.price)], sub: [...(pain ? wrap(pain, 10) : [`${keyword} 최저가`]), '진짜 이 가격일까?'], image: lo.image, big: true, mood: 'stop', say: `${pre}${sayWon(lo.price)}? ${hook(keyword)} 최저가만 보고 사믄 클난다이.` }
+      ? { lines: [won(lo.price)], sub: [`${keyword} 최저가`, '진짜 이 가격일까?'], image: lo.image, big: true, mood: 'stop', say: `${sayWon(lo.price)}? 최저가만 보고 사믄 클난다이.` }
       : format === 'compare' && gap
-        ? { lines: [gap.text], sub: [...(pain ? wrap(pain, 10) : [keyword]), `${PLATFORM[byPrice[0]].name} ${won(lo.price)}`, `vs ${PLATFORM[byPrice.at(-1)].name} ${won(hi.price)}`], image: lo.image, big: true, mood: 'wow', say: `${pre}아따마, ${gap.say} 차이 난다! ${hook(keyword)}` }
-        : { lines: [won(lo.price)], sub: [...(pain ? wrap(pain, 10) : [keyword]), `${PLATFORM[byPrice[0]].name} 검색 최저가?!`], image: lo.image, big: true, mood: 'wow', say: `${pre}${sayWon(lo.price)}?! ${hook(keyword)}` };
+        ? { lines: [gap.text], sub: [`${PLATFORM[byPrice[0]].name} ${won(lo.price)}`, `vs ${PLATFORM[byPrice.at(-1)].name} ${won(hi.price)}`], image: lo.image, big: true, mood: 'wow', say: `아따마, ${gap.say} 차이 난다!` }
+        : { lines: [won(lo.price)], sub: [`${PLATFORM[byPrice[0]].name} 검색 최저가?!`], image: lo.image, big: true, mood: 'wow', say: `${sayWon(lo.price)}?! 이 가격이 맞나?` };
     title = `${keyword} ${format === 'betrayal' ? '최저가의 함정' : '어디가 제일 쌀까?'}`;
     const items = ps.map((p) => {
       const it = picks[p];
@@ -122,7 +126,7 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
         : [];
     // 한 줄 결론 (고르는 요령): 비교·단독 글 끝, 링크 안내 바로 앞. ⑥ 은 체크리스트가 그 역할이라 생략
     const tipScene = tip && format !== 'betrayal' ? [{ lines: wrap(tip, 11), mood: 'idea', say: `${tip}!` }] : [];
-    scenes = [head, ...items, ...end, ...tipScene, outro];
+    scenes = [ask, head, ...items, ...end, ...tipScene, outro];
   } else if (format === 'quiz' || format === 'poll') {
     // poll: 점심 투표 쇼츠 (12/10, 노출 늘리기) — Threads 투표와 같은 보기·정답, 정답은 영상 끝에
     const p = data.picks.aliexpress ? 'aliexpress' : ORDER.find((x) => data.picks[x]);

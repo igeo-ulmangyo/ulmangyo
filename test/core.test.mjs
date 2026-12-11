@@ -136,7 +136,8 @@ test('쇼츠: 고민 한마디로 시작하고 한 줄 결론으로 끝난다', 
   const pick = (platform, price) => ({ platform, title: '휴대용 손난로', price, image: 'x', shipping: '해외배송' });
   const r = { format: 'compare', keyword: '휴대용 손난로', data: { picks: { aliexpress: pick('aliexpress', 3000), elevenst: pick('elevenst', 9000) } }, post: { body: '광고\n본문', linked: ['aliexpress'] } };
   const { scenes } = buildScript(r);
-  assert.match(scenes[0].say, /^손 시려서 폰도 못 만지제\? 아따마/);
+  assert.match(scenes[0].say, /^손 시려서 폰도 못 만지제\? 휴대용 손난로, 이거 얼만교\?/);
+  assert.match(scenes[1].say, /^아따마/); // 12/11: 질문 → 가격 차이 공개
   assert.match(scenes[0].sub.slice(0, 2).join(' '), /손 시려서 폰도 못 만지제\?/);
   assert.match(scenes.at(-2).say, /충전식이믄 용량부터 보래이/);
   assert.doesNotMatch(JSON.stringify(scenes), /써 ?봤|써 ?보니|내 거/);

@@ -107,8 +107,8 @@ test('해시태그: 최대 5개, 키워드 공백 제거, 설명 끝에 붙음',
   const r = { format: 'compare', keyword: '휴대용 손난로' };
   const tags = hashtags(r);
   assert.ok(tags.length <= 5 && tags.includes('휴대용손난로') && tags[0] === '이거얼만교');
-  assert.equal(topicTag(r), '휴대용손난로');
-  assert.equal(topicTag({ format: 'market', keyword: '장바구니 물가' }), '장바구니물가');
+  assert.equal(topicTag(r), '쇼핑'); // 12/11: 넓은 주제로
+  assert.equal(topicTag({ format: 'market', keyword: '장바구니 물가' }), '물가');
 });
 
 test('검색용 키워드 페이지: 제휴 표기·sponsored·정규 주소, 퀴즈·투표 기록은 안 나옴', async () => {

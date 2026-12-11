@@ -42,5 +42,5 @@ test('리콜 글: 링크 없음·출처 표기·500자 이내, 영상 대본은 
   assert.equal(s.linked, false);
   assert.ok(s.scenes.every((x) => !x.image));
   assert.match(s.scenes[1].say, /때문에 리콜됐다/);
-  assert.equal(topicTag(r), '해외직구리콜');
+  assert.equal(topicTag(r), '해외직구');
 });

@@ -1,5 +1,5 @@
 ﻿# 매일 저녁 글을 이 PC(국내 IP)에서 올린다 — 11번가 OpenAPI 가 해외 IP(Actions)를 막아서 (2026-12-07 사용자 결정).
-# Windows 작업 스케줄러 'ulmangyo-evening' 이 21:00 에 실행(12/11, 18시→21시 노출 시간대). PC 가 꺼져 있으면 Actions daily-post(22:20 예약, 실제 22~23시)가 대신 올린다
+# Windows 작업 스케줄러 'ulmangyo-evening' 이 20:15 에 실행(12/11, 게시가 20~21시에 끝나게 — 3~4분 걸림, 20시대에만 실행). PC 가 꺼져 있으면 Actions daily-post(20:30 예약, 실제 21시 전후)가 대신 올린다
 # (11번가 없이). 같은 날 두 번 올리지 않는 건 data/posted.jsonl 이 막는다. 로그는 reports\evening-날짜.log (git 제외)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -10,7 +10,7 @@ function Write-Log($m) { "$(Get-Date -Format 'HH:mm:ss') $m" | Out-File -Append 
 
 # 늦게 켜진 PC 가 다음 날 아침에 '오늘 글'을 올리지 않도록 저녁 시간에만
 $h = (Get-Date).Hour
-if ($h -lt 20 -or $h -ge 23) { Write-Log "저녁 시간이 아니라($h 시) 건너뜀 — Actions 가 대신 올림"; exit 0 }
+if ($h -lt 20 -or $h -ge 21) { Write-Log "저녁 시간이 아니라($h 시) 건너뜀 — Actions 가 대신 올림"; exit 0 }
 
 $node = 'C:\nvm4w\nodejs\node.exe'; if (-not (Test-Path $node)) { $node = 'node' }
 $gh = 'C:\Program Files\GitHub CLI\gh.exe'

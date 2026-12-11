@@ -58,8 +58,8 @@
 - **방문 통계 (12/7)**: Cloudflare Web Analytics(부계정 지메일 가입, 쿠키 없음) — 비콘 `BEACON`(`links.mjs`)을 링크 페이지·키워드·물가·블로그 모든 생성 페이지 끝에. 개인정보처리방침에 반영. 아침 현황 '링크 페이지·블로그 방문'은 `.env` 의 `CF_ACCOUNT_ID`·`CF_SITE_TAG`·`CF_API_TOKEN`(Account Analytics 읽기) 필요 — 로컬 전용(시크릿 X)
 - `src/blog.mjs` — 블로그(12/6): 저녁 글마다 `docs/blog/<날짜>-<키워드>.html`(대가성 문구·고민 한마디·쇼핑몰별 최저가(판매·리뷰 수)·결론·고르는 요령·결제 전 체크·키워드 페이지 링크), 주(월~일) 2편 이상이면 `blog/week-<월요일>.html` 정리글, 목록 `blog/index.html`. `writeSeo` 가 같이 만들고 사이트맵에 넣음, 링크 페이지 SNS 줄에 '📝 블로그'. 네이버 블로그(2020)·티스토리(2024)는 글쓰기 API 가 없어 안 씀 — 유입 생기면 구글 블로거(API 있음) 추가 검토
 - `src/seo.mjs` — 검색 유입용(12/6): 키워드마다 `docs/k/<키워드>.html`(쇼핑몰 검색 버튼·비교 기록·구매 전 체크·같은 카테고리 링크, 퀴즈·투표 기록 제외), `docs/market.html`(장바구니 물가 전체표), `docs/sitemap.xml`. `writePage` 가 같이 만든다. 구글 서치 콘솔은 URL 접두어 `…/ulmangyo/`(확인 파일 `docs/google537c2e498ab1fcc2.html`), 네이버 서치어드바이저는 호스트 단위만 받아서 루트 저장소 **`igeo-ulmangyo/igeo-ulmangyo.github.io`**(12/6 생성, 사용자 승인: 네이버 확인 파일 + `/ulmangyo/` 로 넘기는 index.html, 로컬 `C:\sidejob\igeo-ulmangyo.github.io`)에 확인 파일. 사이트맵 `…/ulmangyo/sitemap.xml` 두 곳에 제출
-- **저녁 글은 PC 에서 (12/7, 11번가가 해외 IP 차단이라)**: Windows 작업 `ulmangyo-evening` **21:00**(12/11 18시→21시, 노출 시간대) → `scripts/evening-post.ps1`(git pull → stats → `auto --publish` → 바뀐 TikTok 토큰은 시크릿에도 → data·docs 커밋·push, 로그 `reports/evening-날짜.log`, 20~22시에만 실행). PC 꺼진 날은 Actions 가 대체
-- `.github/workflows/daily.yml` 대체 실행 22:20 KST 예약(12/11~, 실제 22~23시, 이미 올렸으면 건너뜀) (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
+- **저녁 글은 PC 에서 (12/7, 11번가가 해외 IP 차단이라)**: Windows 작업 `ulmangyo-evening` **20:15**(12/11, 사용자: 게시가 20~21시에 끝나게 — 작업 3~4분) → `scripts/evening-post.ps1`(git pull → stats → `auto --publish` → 바뀐 TikTok 토큰은 시크릿에도 → data·docs 커밋·push, 로그 `reports/evening-날짜.log`, 20시대에만 실행). PC 꺼진 날은 Actions 가 대체
+- `.github/workflows/daily.yml` 대체 실행 20:30 KST 예약(12/11~, 실제 21시 전후, 이미 올렸으면 건너뜀) (ffmpeg·한글 폰트 설치 후), 저장소 변수 `AUTO_PUBLISH=true` 일 때만 실제 게시. 바뀐 TikTok refresh token 은 시크릿에 다시 저장. `token-refresh.yml` 매주 Threads·Instagram 토큰 연장(시크릿 `GH_PAT` 필요)
 - 의존성 없음 (Node 20+). 테스트: `npm test`
 
 ## 진행 상황

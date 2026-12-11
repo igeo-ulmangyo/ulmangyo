@@ -48,3 +48,18 @@ export function bgm(seconds) {
   }
   return wav(pcm, RATE);
 }
+
+// 카운트다운 째깍 소리 (12/11): times(초)마다 짧은 나무 블록 소리. seconds 길이의 WAV
+export function ticks(seconds, times) {
+  const out = new Float32Array(Math.ceil(seconds * RATE));
+  for (const at of times) {
+    const s0 = Math.floor(at * RATE), n = Math.floor(0.09 * RATE);
+    for (let i = 0; i < n && s0 + i < out.length; i++) {
+      const t = i / RATE;
+      out[s0 + i] += 0.8 * Math.exp(-t * 55) * (Math.sin(2 * Math.PI * 1800 * t) + 0.5 * Math.sin(2 * Math.PI * 2700 * t)) * Math.min(1, t * 2000);
+    }
+  }
+  const pcm = Buffer.alloc(out.length * 2);
+  for (let i = 0; i < out.length; i++) pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(out[i] * 0.6 * 32767))), i * 2);
+  return wav(pcm, RATE);
+}

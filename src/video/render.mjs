@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import * as tts from './tts.mjs';
-import { bgm } from './bgm.mjs';
+import { bgm, ticks } from './bgm.mjs';
 
 const W = 1080, H = 1920;
 const FONTS = [
@@ -187,6 +187,12 @@ export async function render(script, outDir, env, { footer } = {}) {
     if (mascot) inputs.push('-i', mascot);
     inputs.push(...(audio ? ['-i', audio] : ['-f', 'lavfi', '-t', dur, '-i', 'anullsrc=r=44100:cl=stereo']));
     const audioIdx = 1 + (img ? 1 : 0) + (mascot ? 1 : 0);
+    // 카운트다운 장면은 숫자가 바뀔 때마다 째깍 소리를 목소리에 섞는다
+    const cd = scene.countdown || 0;
+    if (cd) {
+      writeFileSync(join(outDir, `tick${i}.wav`), ticks(Number(dur), Array.from({ length: cd }, (_, k) => talk + k)));
+      inputs.push('-i', `tick${i}.wav`);
+    }
 
     const texts = textFilters(scene, i, { hasImage: Boolean(img), banner, footer, dir: outDir, countFrom: talk }).join(',');
     const parts = [];
@@ -203,11 +209,12 @@ export async function render(script, outDir, env, { footer } = {}) {
       bg = 'mb';
     }
     parts.push(`[${bg}]${texts}[v]`);
+    if (cd) parts.push(`[${audioIdx}:a]apad[av];[av][${audioIdx + 1}:a]amix=inputs=2:duration=shortest:normalize=0[a]`);
     const graph = parts.join(';');
     const seg = `s${i}.mp4`;
-    ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', `${audioIdx}:a`,
+    ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', cd ? '[a]' : `${audioIdx}:a`,
       '-t', dur, '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-af', 'apad', seg], outDir);
+      '-c:a', 'aac', '-ar', '44100', '-ac', '2', ...(cd ? [] : ['-af', 'apad']), seg], outDir);
     segs.push(seg);
   }
 

@@ -138,7 +138,7 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     scenes = [
       { lines: ['🤔 가격 맞히기'], sub: [hookOf(keyword).pain, ...wrap(`${PLATFORM[p].name} '${keyword}' 최저가는?`, 14)].filter(Boolean), image: it.image, mood: 'quiz', say: `${hookOf(keyword).pain ? hookOf(keyword).pain + ' ' : ''}${hook(keyword)} ${PLATFORM[p].name}에서 최저가가 얼만지 맞혀 봐래이.` },
       // 12/11: 보기를 줄줄이 읽으면 길고(11초) 음성이 밀리기 쉬워 → 보기는 화면만, 말은 짧게, 빈 시간은 배경음(bgm)
-      { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: '몇 번 같노? 3초 준다!', mood: 'think', min: 5 },
+      { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: '몇 번 같노? 3초 준다!', mood: 'think', countdown: 3 },
       { lines: [`정답은 ${NUM[answer]}`, won(it.price)], sub: [stamp], mood: 'yay', say: `정답은 ${answer + 1}번!`, min: 3 },
       outro,
     ];

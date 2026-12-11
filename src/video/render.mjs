@@ -105,11 +105,11 @@ const POP = (sz) => `${sz}*if(lt(t,0.25),0.4+2.88*t,max(1,1.12-0.8*(t-0.25)))`;
 const rise = (d) => `max(0,1-max(0,t-${d})/0.25)`; // 1→0
 
 // 한 장면의 drawtext 필터들
-function textFilters(scene, i, { hasImage, banner, footer, dir }) {
+function textFilters(scene, i, { hasImage, banner, footer, dir, countFrom = 0 }) {
   const fs = [];
   let n = 0;
   let order = 0; // 등장 순서
-  const draw = (text, size, color, y, box = false, anim = null) => {
+  const draw = (text, size, color, y, box = false, anim = null, enable = '') => {
     const tf = `t${i}_${n++}.txt`;
     writeFileSync(join(dir, tf), clean(text));
     let fsz = size, yy = y, alpha = '';
@@ -123,7 +123,7 @@ function textFilters(scene, i, { hasImage, banner, footer, dir }) {
       alpha = `:alpha='if(lt(t,${d}),0,min(1,(t-${d})/0.25))'`;
     }
     fs.push(`drawtext=fontfile=font:expansion=none:textfile=${tf}:fontsize=${fsz}:fontcolor=${color}:x=(w-text_w)/2:y=${yy}` +
-      alpha + (box ? ':box=1:boxcolor=black@0.55:boxborderw=18' : ''));
+      alpha + (box ? ':box=1:boxcolor=black@0.55:boxborderw=18' : '') + enable);
   };
   const mainAnim = scene.big ? 'pop' : 'rise';
   if (banner) draw(banner, 38, COLORS.banner, 110, true);
@@ -143,6 +143,11 @@ function textFilters(scene, i, { hasImage, banner, footer, dir }) {
     sub.forEach((l) => { draw(l, subSize, COLORS.sub, y, false, 'rise'); y += subSize + 18; });
   }
   if (footer) draw(footer, 34, COLORS.dim, H - 150);
+  // 카운트다운 (12/11, 가격 맞히기): 말이 끝난 뒤 3 → 2 → 1 을 1초씩 화면 위쪽에 크게
+  for (let k = 0; k < (scene.countdown || 0); k++) {
+    const a = (countFrom + k).toFixed(2), b = (countFrom + k + 1).toFixed(2);
+    draw(String(scene.countdown - k), 220, COLORS.hot, 230, false, null, `:enable='between(t,${a},${b})'`);
+  }
   return fs;
 }
 
@@ -174,7 +179,8 @@ export async function render(script, outDir, env, { footer } = {}) {
     const mascot = mFile ? `m${i}.png` : null;
     if (mFile) copyFileSync(mFile, join(outDir, mascot));
     const spoken = audio ? duration(env, audio, outDir) + 0.4 : 0;
-    const dur = Math.max(scene.min || 2.5, spoken, audio ? 0 : [...(scene.say || '')].length / 7).toFixed(2);
+    const talk = Math.max(spoken, audio ? 0 : [...(scene.say || '')].length / 7);
+    const dur = Math.max(scene.min || 2.5, talk + (scene.countdown || 0)).toFixed(2);
 
     const inputs = ['-f', 'lavfi', '-i', `color=c=${COLORS.bg}:s=${W}x${H}:r=30:d=${dur}`];
     if (img) inputs.push('-i', img);
@@ -182,7 +188,7 @@ export async function render(script, outDir, env, { footer } = {}) {
     inputs.push(...(audio ? ['-i', audio] : ['-f', 'lavfi', '-t', dur, '-i', 'anullsrc=r=44100:cl=stereo']));
     const audioIdx = 1 + (img ? 1 : 0) + (mascot ? 1 : 0);
 
-    const texts = textFilters(scene, i, { hasImage: Boolean(img), banner, footer, dir: outDir }).join(',');
+    const texts = textFilters(scene, i, { hasImage: Boolean(img), banner, footer, dir: outDir, countFrom: talk }).join(',');
     const parts = [];
     let bg = '0:v';
     if (img) {

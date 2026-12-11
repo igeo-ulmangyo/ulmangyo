@@ -32,7 +32,8 @@ export async function synthesizeAll(texts, env) {
     try {
       if (texts.length > 1) {
         const parts = splitPcm(await gemini(sayAll(texts, env), env), texts.length);
-        if (parts) return parts.map((p) => wav(p, RATE));
+        if (parts && splitFits(parts, texts)) return parts.map((p) => wav(p, RATE));
+        if (parts) console.warn('gemini tts: 자른 조각 길이가 대사 글자 수와 안 맞음(문장 중간에서 잘림) → 문장별로');
         console.warn('gemini tts: 한 번에 읽은 음성을 장면 수만큼 못 나눔 → 문장별로');
       }
       const out = [];
@@ -46,6 +47,15 @@ export async function synthesizeAll(texts, env) {
   const out = [];
   for (const t of texts) out.push(await cloud(t, env));
   return out;
+}
+
+// 자른 조각이 장면 대사와 맞는지: 글자당 초가 조각마다 비슷해야 한다 (12/11, 영상·음성 어긋남 신고).
+// 문장 중간의 긴 쉼에서 잘리면 한 조각은 너무 길고 다른 조각은 너무 짧아진다 → 중간값의 0.55~1.8배 밖이면 실패
+const spoken = (t) => Math.max(1, [...String(t).replace(/[\s,.!?~'"·…-]/g, '')].length);
+export function splitFits(parts, texts, { lo = 0.55, hi = 1.8 } = {}) {
+  const r = parts.map((p, i) => p.length / 2 / RATE / spoken(texts[i]));
+  const mid = [...r].sort((a, b) => a - b)[Math.floor(r.length / 2)];
+  return r.every((x) => x >= mid * lo && x <= mid * hi);
 }
 
 // 날 PCM(16bit mono)을 가장 긴 쉼 구간 n-1 곳에서 잘라 n 조각으로. 조각이 너무 짧거나 쉼이 모자라면 null

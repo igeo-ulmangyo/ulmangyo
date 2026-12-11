@@ -155,3 +155,11 @@ test('연출: 사진 Ken Burns 는 장면마다 방향이 바뀌고 가장 커�
   assert.match(a, /scale=729:729/); // 860/1.18 → 최대 860
   assert.match(a, /overlay=.*eval=frame\[bg\]$/);
 });
+
+test('splitFits: 조각 길이가 대사 글자 수와 어긋나면(문장 중간에서 잘림) 거른다', async () => {
+  const { splitFits } = await import('../src/video/tts.mjs');
+  const sec = (s) => Buffer.alloc(Math.round(s * 24000) * 2);
+  const texts = ['방 꾸미기 뭐 할지 모르겠제? 아따마, 두 배 차이 난다!', '알리, 만 이천 원.', '11번가, 이만 원.'];
+  assert.ok(splitFits([sec(5.0), sec(1.6), sec(1.7)], texts)); // 글자당 0.2초 안팎
+  assert.ok(!splitFits([sec(2.3), sec(4.3), sec(1.7)], texts)); // 첫 문장 반이 둘째 장면으로 밀림
+});

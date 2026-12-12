@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T12:59:05.506Z",
+ "updated": "2026-12-12T11:15:10.720Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -87,7 +87,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 21,
+    "views": 22,
     "likes": 0,
     "comments": 0
    }
@@ -152,7 +152,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 34,
+    "views": 32,
     "likes": 0,
     "comments": 0
    }
@@ -191,7 +191,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 49,
+    "views": 51,
     "likes": 0,
     "comments": 0
    }
@@ -201,7 +201,7 @@
    "format": "poll",
    "keyword": "선물 포장 박스",
    "threads": {
-    "views": 1,
+    "views": 2,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -211,13 +211,13 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 6,
-    "reach": 6,
+    "views": 127,
+    "reach": 123,
     "saved": 0,
     "shares": 0
    },
    "youtube": {
-    "views": 24,
+    "views": 28,
     "likes": 0,
     "comments": 0
    }
@@ -227,7 +227,7 @@
    "format": "basket",
    "keyword": "크리스마스 홈파티",
    "threads": {
-    "views": 0,
+    "views": 6,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -237,10 +237,41 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 2,
-    "reach": 1,
+    "views": 4,
+    "reach": 3,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 65,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18132651250647334": {
+   "at": "2026-12-12T03:36:16.556Z",
+   "format": "poll",
+   "keyword": "겨울 핸들 커버",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 87,
+    "reach": 82,
+    "saved": 0,
+    "shares": 0
+   },
+   "youtube": {
+    "views": 51,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

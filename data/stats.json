@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T11:15:10.720Z",
+ "updated": "2026-12-12T12:28:29.555Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -255,6 +255,32 @@
    "threads": {
     "views": 1,
     "likes": 0,
+    "replies": 1,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 88,
+    "reach": 83,
+    "saved": 0,
+    "shares": 0
+   },
+   "youtube": {
+    "views": 51,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18184979932435351": {
+   "at": "2026-12-12T11:17:51.100Z",
+   "format": "trending",
+   "keyword": "루돌프 머리띠",
+   "threads": {
+    "views": 1,
+    "likes": 0,
     "replies": 0,
     "reposts": 0,
     "quotes": 0,
@@ -263,15 +289,10 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 87,
-    "reach": 82,
+    "views": 0,
+    "reach": 0,
     "saved": 0,
     "shares": 0
-   },
-   "youtube": {
-    "views": 51,
-    "likes": 0,
-    "comments": 0
    }
   }
  }

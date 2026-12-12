@@ -193,6 +193,18 @@ export function deadlines(now = new Date()) {
   });
 }
 
+// PC 재시작 (12/12): 로그인 중 자동 재시작을 꺼 둠(업데이트 정책) → 업데이트가 재시작을 기다리면 아침 현황에 띄운다. Windows 만
+export function pcRestart(now = new Date()) {
+  if (process.platform !== 'win32') return [];
+  const ps = (cmd) => { try { return execFileSync('powershell', ['-NoProfile', '-Command', cmd], { encoding: 'utf8', timeout: 20000 }).trim(); } catch { return ''; } };
+  const pending = ps("@('HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired','HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending') | Where-Object { Test-Path $_ } | Measure-Object | Select-Object -ExpandProperty Count") > '0';
+  const boot = Date.parse(ps("(Get-CimInstance Win32_OperatingSystem).LastBootUpTime.ToString('o')"));
+  const up = Number.isFinite(boot) ? day(now - boot) : null;
+  const since = up === null ? '' : ` (마지막 재시작 ${up}일 전)`;
+  return [pending ? `${ICON.warn} 재시작 필요 — 업데이트가 설치돼 재시작을 기다림. 저녁 게시(20:15~20:20) 피해서 직접 재시작${since}`
+    : `${up !== null && up >= 7 ? ICON.warn : ICON.ok} 재시작 대기 업데이트 없음${since}`];
+}
+
 export async function runChecks(env) {
   const names = Object.keys(CHECKS);
   const results = await Promise.all(names.map(async (n) => {
@@ -208,6 +220,8 @@ export async function healthReport(env, history, { github = true, now = new Date
   if (github) out.push('', '## GitHub Actions', ...fromGitHub());
   const [posts, accounts, money, visits] = await Promise.all([postNumbers(history, env, { now }), accountNumbers(env), revenue(env, { now }), siteVisits(env, { now })]);
   out.push('', '## 계정', ...accounts.map((x) => `- ${x}`), '', '## 링크 페이지·블로그 방문', ...visits.map((x) => `- ${x}`), '', '## 최근 7일 글 반응', ...(posts.length ? posts : ['- 없음']), '', '## 수익', ...money.map((x) => `- ${x}`));
+  const pc = pcRestart(now);
+  if (pc.length) out.push('', '## PC', ...pc);
   out.push('', '## 만료 예정', ...deadlines(now));
   const bad = checks.filter((c) => c.status === 'fail').length;
   return { text: out.join('\n'), failed: bad };

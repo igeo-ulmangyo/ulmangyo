@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T12:28:29.555Z",
+ "updated": "2026-12-13T11:15:05.200Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -136,7 +136,7 @@
    "format": "quiz",
    "keyword": "크리스마스 포장지",
    "threads": {
-    "views": 1,
+    "views": 2,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -152,7 +152,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 32,
+    "views": 33,
     "likes": 0,
     "comments": 0
    }
@@ -191,7 +191,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 51,
+    "views": 52,
     "likes": 0,
     "comments": 0
    }
@@ -217,7 +217,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 28,
+    "views": 32,
     "likes": 0,
     "comments": 0
    }
@@ -243,7 +243,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 65,
+    "views": 79,
     "likes": 0,
     "comments": 0
    }
@@ -253,7 +253,7 @@
    "format": "poll",
    "keyword": "겨울 핸들 커버",
    "threads": {
-    "views": 1,
+    "views": 2,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -263,13 +263,13 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 88,
-    "reach": 83,
+    "views": 107,
+    "reach": 101,
     "saved": 0,
     "shares": 0
    },
    "youtube": {
-    "views": 51,
+    "views": 49,
     "likes": 0,
     "comments": 0
    }
@@ -289,10 +289,41 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 4,
+    "reach": 1,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 111,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18050641853836351": {
+   "at": "2026-12-13T03:52:13.475Z",
+   "format": "poll",
+   "keyword": "산타 모자",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 12,
+    "reach": 12,
+    "saved": 0,
+    "shares": 0
+   },
+   "youtube": {
+    "views": 82,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

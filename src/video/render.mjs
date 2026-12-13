@@ -2,7 +2,7 @@
 // 경로 이스케이프 문제를 피하려고 ffmpeg 를 작업 폴더에서 돌리고 파일은 상대 경로로 쓴다.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, basename, resolve } from 'node:path';
 import * as tts from './tts.mjs';
 import { bgm, ticks } from './bgm.mjs';
 
@@ -20,15 +20,38 @@ const ffmpegBin = (env) => env.FFMPEG_PATH || 'ffmpeg';
 
 // 캐릭터(호멍이): MASCOT_DIR 에 표정 그림이 있을 때만 오른쪽 아래에 통통 튀며 나온다.
 // 그림은 지인 소유라 git 에 없음(assets/homeong, .gitignore) → Actions 에선 자동으로 빠짐
-const MOODS = {
-  idea: '전구_아이디어', stop: '잠깐만', wow: '깜짝_느낌표', cool: '선글라스_엄지척', strict: '화남_팔짱',
-  quiz: '갸웃_물음표', think: '음_고민', yay: '감동_별눈', love: '반함_하트눈', box: '택배왔다멍',
-  happy: '신남_양손번쩍', bye: '인사_손흔들기',
+// 12/14: 표정마다 후보 여러 장(원본 43장을 직접 보고 고름) → 영상마다 시드(출력 폴더 이름 = 날짜·형식)로 다르게,
+// 같은 영상 안에서 같은 표정이 또 나오면 다음 후보로 돌아간다. 글자가 든 그림(가자·잠깐만·으샤 등)은 뜻이 맞는 표정에만
+export const MOODS = {
+  wow: ['깜짝_느낌표', '감동_별눈', '신남_양손번쩍'],
+  quiz: ['갸웃_물음표', '빼꼼_벽뒤', '빼꼼_아래에서'],
+  think: ['음_고민', '갸웃_물음표'],
+  stop: ['잠깐만', '깜짝_느낌표'],
+  strict: ['화남_팔짱', '짜증_엎드림'],
+  warn: ['부탁_두손모음', '깜짝_느낌표', '잠깐만'], // 리콜 품목 — 걱정·경고
+  cool: ['선글라스_엄지척', '으샤_불꽃', '나는호랑이다'],
+  idea: ['전구_아이디어', '가자'],
+  yay: ['축하_고깔', '응원_폼폼', '감동_별눈'],
+  happy: ['신남_양손번쩍', '뒹굴_신남', '아이콘_78', '설렘_두손'],
+  love: ['반함_하트눈', '하트_안고윙크', '애교_꼬리흔들기', '애교_엎드려하트'],
+  box: ['택배왔다멍'],
+  bye: ['인사_손흔들기', '뒷모습_하트', '후다닥_달리기', '뒷모습_걸어가기'],
 };
+const hash = (s) => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; };
+// 영상 하나 동안 쓰는 고르개: pick(mood) → 그림 이름. 같은 시드면 늘 같은 결과
+export function moodPicker(seed) {
+  const seen = {};
+  return (mood) => {
+    const list = MOODS[mood];
+    if (!list) return null;
+    const k = (seen[mood] = (seen[mood] ?? -1) + 1);
+    return list[(hash(`${seed}/${mood}`) + k) % list.length];
+  };
+}
 const MASCOT = 300; // 상품 사진이 있는 장면: 오른쪽 아래 구석
-function mascotFile(env, mood) {
-  if (!env.MASCOT_DIR || !MOODS[mood]) return null;
-  const f = join(env.MASCOT_DIR, `${MOODS[mood]}.png`);
+function mascotFile(env, name) {
+  if (!env.MASCOT_DIR || !name) return null;
+  const f = join(env.MASCOT_DIR, `${name}.png`);
   return existsSync(f) ? f : null;
 }
 
@@ -167,6 +190,7 @@ export async function render(script, outDir, env, { footer } = {}) {
   const voices = new Map();
   (await tts.synthesizeAll(spokenScenes.map((s) => s.say), env)).forEach((buf, k) => voices.set(spokenScenes[k], buf));
 
+  const pick = moodPicker(script.seed ?? basename(resolve(outDir)));
   const segs = [];
   for (const [i, scene] of allScenes.entries()) {
     let audio = null;
@@ -175,7 +199,7 @@ export async function render(script, outDir, env, { footer } = {}) {
       writeFileSync(join(outDir, audio), voices.get(scene));
     }
     const img = scene.image && (await download(scene.image, join(outDir, `img${i}`))) ? `img${i}` : null;
-    const mFile = mascotFile(env, scene.mood);
+    const mFile = mascotFile(env, pick(scene.mood));
     const mascot = mFile ? `m${i}.png` : null;
     if (mFile) copyFileSync(mFile, join(outDir, mascot));
     const spoken = audio ? duration(env, audio, outDir) + 0.4 : 0;

@@ -163,3 +163,18 @@ test('splitFits: 조각 길이가 대사 글자 수와 어긋나면(문장 중�
   assert.ok(splitFits([sec(5.0), sec(1.6), sec(1.7)], texts)); // 글자당 0.2초 안팎
   assert.ok(!splitFits([sec(2.3), sec(4.3), sec(1.7)], texts)); // 첫 문장 반이 둘째 장면으로 밀림
 });
+
+test('호멍이 표정: 후보 여러 장, 영상(시드)마다 다르게·같은 시드는 같게·같은 영상에서 반복되면 돌아감', async () => {
+  const { MOODS, moodPicker } = await import('../src/video/render.mjs');
+  const { readdirSync, existsSync } = await import('node:fs');
+  const all = Object.values(MOODS).flat();
+  if (existsSync('assets/homeong')) { const have = new Set(readdirSync('assets/homeong').map((f) => f.replace(/\.png$/, ''))); for (const n of all) assert.ok(have.has(n), n); }
+  assert.ok(new Set(all).size >= 30);
+  const a = moodPicker('2026-12-14-single'), b = moodPicker('2026-12-14-single');
+  const seqA = ['wow', 'wow', 'wow', 'bye', 'nope'].map(a), seqB = ['wow', 'wow', 'wow', 'bye', 'nope'].map(b);
+  assert.deepEqual(seqA, seqB);
+  assert.equal(new Set(seqA.slice(0, 3)).size, 3); // wow 3장 돌아감
+  assert.equal(seqA[4], null);
+  const firsts = new Set(Array.from({ length: 20 }, (_, i) => moodPicker(`2026-12-${i + 1}-single`)('bye')));
+  assert.ok(firsts.size >= 3);
+});

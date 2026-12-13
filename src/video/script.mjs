@@ -214,7 +214,7 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       ...top.map((t, i) => ({
         lines: wrap(`${i + 1}. ${cut(t.desc, 22)}`, 11),
         sub: [...wrap(cut(t.reason, 30), 14), [t.country && !/알수없음|선택/.test(t.country) ? `${t.country}산` : '', recallSource(t.source)].filter(Boolean).join(' · ')],
-        mood: 'strict',
+        mood: 'warn',
         say: `${i + 1}번, ${t.desc}. ${t.reason} 때문에 리콜됐다.`,
         min: 4,
       })),

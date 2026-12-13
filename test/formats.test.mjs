@@ -177,3 +177,17 @@ test('11번가 딥링크: 링크프라이스 click.php 형식', async () => {
     'https://click.linkprice.com/click.php?m=11st&a=A1&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.11st.co.kr%2Fproducts%2F123');
   assert.equal(deepLink('https://x', { affiliateId: 'A1' }), null);
 });
+
+test('kamis fillWeek: 1주 전 값이 빈 품목을 7일 전(없으면 그 전날) 조회로 채움', async () => {
+  const { fillWeek } = await import('../src/providers/kamis.mjs');
+  const rows = [
+    { category: '채소', name: '배추', kind: '가을', unit: '1포기', price: 3000, week: null },
+    { category: '축산', name: '소', kind: '등심', unit: '100g', price: 16000, week: 15000 },
+    { category: '수산', name: '갈치', kind: '국산', unit: '1마리', price: 12000, week: null },
+  ];
+  const asked = [];
+  const old = { '2026-12-04': [], '2026-12-03': [{ category: '채소', name: '배추', kind: '가을', unit: '1포기', price: 2500 }, { category: '수산', name: '갈치', kind: '국산', unit: '1마리', price: 9000 }] };
+  await fillWeek(rows, '2026-12-11', async (d) => { asked.push(d); return old[d] || []; });
+  assert.deepEqual(asked, ['2026-12-04', '2026-12-03']);
+  assert.deepEqual(rows.map((r) => r.week), [2500, 15000, 9000]);
+});

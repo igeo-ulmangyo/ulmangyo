@@ -57,15 +57,31 @@ async function daily(category, env, country, regday) {
 // 며칠 늦게 채워져(월요일에 12/4 금요일분이 '-') 부류 3개 이상에 값이 있는 날을 쓴다. 부산 자료가 너무 적으면 그날 전국으로
 const kstDay = (d) => new Date(d.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 const enough = (rows) => rows.length >= 10 && new Set(rows.map((r) => r.category)).size >= 3;
+// 12/13 실제: 채소·과일·수산은 dpr3(1주 전)이 전부 '-' 라 축산만 글에 나옴 → 1주 전 날짜(없으면 하루씩 앞으로 3일)를
+// 직접 조회해 그날 가격을 week 로 채운다. 이미 week 가 있으면 그대로
+export async function fillWeek(rows, regday, fetchDay) {
+  let missing = rows.filter((r) => !r.week);
+  const base = new Date(`${regday}T00:00:00Z`).getTime();
+  for (let back = 7; back <= 10 && missing.length; back++) {
+    const day = new Date(base - back * 86400e3).toISOString().slice(0, 10);
+    let old;
+    try { old = await fetchDay(day); } catch { continue; }
+    const m = new Map(old.map((o) => [`${o.category}/${o.name}/${o.kind}/${o.unit}`, o.price]));
+    for (const r of missing) { const p = m.get(`${r.category}/${r.name}/${r.kind}/${r.unit}`); if (p) r.week = p; }
+    missing = missing.filter((r) => !r.week);
+  }
+  return rows;
+}
+
 export async function market(env, { country = 2100, now = new Date(), days = 10 } = {}) {
   const cats = Object.keys(CATEGORIES);
   const all = (regday, c) => Promise.all(cats.map((cat) => daily(cat, env, c, regday))).then((r) => r.flat());
   for (let back = 0; back < days; back++) {
     const regday = kstDay(new Date(now.getTime() - back * 86400e3));
     let rows = await all(regday, country);
-    if (enough(rows)) return { region: REGIONS[country] || '', rows, source: 'kamis', regday };
+    if (enough(rows)) return { region: REGIONS[country] || '', rows: await fillWeek(rows, regday, (d) => all(d, country)), source: 'kamis', regday };
     rows = await all(regday);
-    if (enough(rows)) return { region: '전국', rows, source: 'kamis', regday };
+    if (enough(rows)) return { region: '전국', rows: await fillWeek(rows, regday, (d) => all(d)), source: 'kamis', regday };
   }
   return { region: REGIONS[country] || '', rows: [], source: 'kamis' };
 }

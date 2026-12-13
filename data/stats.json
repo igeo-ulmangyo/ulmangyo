@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T11:15:05.200Z",
+ "updated": "2026-12-13T12:29:14.016Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -290,7 +290,7 @@
     "likes": 0,
     "comments": 0,
     "views": 4,
-    "reach": 1,
+    "reach": 2,
     "saved": 0,
     "shares": 0
    },
@@ -307,7 +307,7 @@
    "threads": {
     "views": 1,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -315,8 +315,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 12,
-    "reach": 12,
+    "views": 13,
+    "reach": 13,
     "saved": 0,
     "shares": 0
    },
@@ -324,6 +324,27 @@
     "views": 82,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18014372394004003": {
+   "at": "2026-12-13T11:19:41.921Z",
+   "format": "market",
+   "keyword": "부산 장바구니 물가",
+   "threads": {
+    "views": 13,
+    "likes": 0,
+    "replies": 1,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 4,
+    "reach": 2,
+    "saved": 0,
+    "shares": 0
    }
   }
  }

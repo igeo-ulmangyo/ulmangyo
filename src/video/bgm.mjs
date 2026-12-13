@@ -63,3 +63,28 @@ export function ticks(seconds, times) {
   for (let i = 0; i < out.length; i++) pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(out[i] * 0.6 * 32767))), i * 2);
   return wav(pcm, RATE);
 }
+
+// 효과음 (12/14, 끝까지 보게): 코드로 합성 — tick 째깍(카운트다운), ding 띵(가격 등장), boom 쾅(가격 차이 공개), pop 뿅(호멍이 표정 바뀜).
+// events = [{ t: 초, kind }]. 목소리보다 작게(FX_GAIN). seconds 길이 16bit mono WAV
+const FX_GAIN = { tick: 0.6, ding: 0.32, boom: 0.5, pop: 0.3 };
+function fx(out, kind, at) {
+  const s0 = Math.floor(at * RATE);
+  const put = (len, f) => { const n = Math.floor(len * RATE); for (let i = 0; i < n && s0 + i < out.length; i++) if (s0 + i >= 0) out[s0 + i] += FX_GAIN[kind] * f(i / RATE); };
+  if (kind === 'tick') put(0.09, (t) => Math.exp(-t * 55) * (Math.sin(2 * Math.PI * 1800 * t) + 0.5 * Math.sin(2 * Math.PI * 2700 * t)) * Math.min(1, t * 2000));
+  else if (kind === 'ding') put(0.7, (t) => Math.exp(-t * 6) * Math.min(1, t * 800) * (Math.sin(2 * Math.PI * 1568 * t) + 0.5 * Math.sin(2 * Math.PI * 2093 * t) + 0.25 * Math.sin(2 * Math.PI * 3136 * t)));
+  else if (kind === 'boom') { // 낮게 떨어지는 사인 + 짧은 잡음 타격
+    let seed = 99;
+    put(0.6, (t) => {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const f = 110 * Math.exp(-t * 5) + 45;
+      return Math.exp(-t * 7) * Math.min(1, t * 1500) * Math.sin(2 * Math.PI * f * t) * 1.4 + Math.exp(-t * 40) * ((seed / 0x7fffffff) * 2 - 1) * 0.5;
+    });
+  } else if (kind === 'pop') put(0.12, (t) => Math.exp(-t * 35) * Math.min(1, t * 3000) * Math.sin(2 * Math.PI * (500 + 4000 * t) * t * 1.6));
+}
+export function effects(seconds, events) {
+  const out = new Float32Array(Math.ceil(seconds * RATE));
+  for (const e of events) fx(out, e.kind, e.t);
+  const pcm = Buffer.alloc(out.length * 2);
+  for (let i = 0; i < out.length; i++) pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(out[i] * 32767))), i * 2);
+  return wav(pcm, RATE);
+}

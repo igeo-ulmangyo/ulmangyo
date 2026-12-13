@@ -82,6 +82,18 @@ export const score = (p) => {
     + (i.likes || 0) + 3 * (i.comments || 0) + 4 * ((i.shares || 0) + (i.saved || 0));
 };
 
+// 영상 구성 바뀐 날 (개선 전·후 시청 비율 비교용). 그날(KST) 저녁 글부터 새 구성
+export const VIDEO_CHANGES = [{ date: '2026-12-14', what: '결론 끝 공개·카운트다운·효과음·진행 막대' }];
+const kstDay = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(0, 10);
+// 유튜브 평균 시청 비율(%)을 바뀐 날 기준 전·후로 — [{ label, n, avgPct }]
+export function retentionCompare(stats, changes = VIDEO_CHANGES) {
+  const list = Object.values(stats.posts || {}).filter((p) => p.youtube?.retention?.avgPct != null);
+  const edges = changes.map((c) => c.date);
+  const groups = [{ label: '처음 구성', items: [] }, ...changes.map((c) => ({ label: `${c.date.slice(5).replace('-', '/')}~ ${c.what}`, items: [] }))];
+  for (const p of list) groups[edges.filter((d) => kstDay(p.at) >= d).length].items.push(p.youtube.retention.avgPct);
+  return groups.map((g) => ({ label: g.label, n: g.items.length, avgPct: g.items.length ? Math.round(g.items.reduce((a, b) => a + b, 0) / g.items.length) : null }));
+}
+
 const NAMES = { poll: '점심 투표', compare: '① 비교', single: '① 단독', quiz: '② 퀴즈', basket: '④ 장바구니', trending: '⑤ 유행템', betrayal: '⑥ 최저가의 배신', market: '⑦ 장바구니 물가' };
 
 // 형식별 평균 + 반응 좋은 글 TOP3 (마크다운, Actions 요약에도 씀)

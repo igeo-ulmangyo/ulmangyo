@@ -3,7 +3,7 @@
 // - TikTok 은 토큰을 새로 받으면 refresh token 이 바뀔 수 있어(시크릿과 어긋남) 직접 호출하지 않고 최근 업로드 결과로 본다
 // - 최근 게시 기록(data/posted.jsonl)의 플랫폼별 결과, GitHub Actions 최근 실행, 링크 페이지·사이트맵 응답, 만료 예정일
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as threads from './threads.mjs';
 import * as aliexpress from './providers/aliexpress.mjs';
 import * as elevenst from './providers/elevenst.mjs';
@@ -255,9 +255,10 @@ async function fbNums(id, env) {
 // 최근 글마다 플랫폼별 조회수 (Threads·인스타·페이스북·유튜브(youtube.readonly 권한 있을 때, 12/10)). TikTok 은 나만 보기라 없음
 export async function postNumbers(history, env, { now = new Date(), days = 7 } = {}) {
   const posts = history.filter((h) => h.postId && now - Date.parse(h.at) <= days * 86400000).reverse();
-  let yt = {}, ytErr = null;
+  let yt = {}, ytErr = null, ret = {}, retErr = null;
   if (youtube.enabled(env)) {
     try { yt = await youtube.videoStats(posts.map((h) => h.shorts?.youtube?.id), env); } catch (e) { ytErr = /insufficient|scope|403/i.test(e.message) ? '권한 없음' : '오류'; }
+    try { ret = await youtube.retention(posts.map((h) => h.shorts?.youtube?.id), env, { now }); } catch (e) { retErr = /insufficient|scope|403|disabled|not been used/i.test(e.message) ? '권한 없음' : '오류'; }
   }
   const rows = await Promise.all(posts.map(async (h) => {
     const safe = (p) => p.catch(() => null);
@@ -270,15 +271,28 @@ export async function postNumbers(history, env, { now = new Date(), days = 7 } =
     return { h, th, ig, fb };
   }));
   const fmt = { poll: '점심 투표', compare: '비교', single: '단독', quiz: '퀴즈', basket: '장바구니', trending: '유행템', betrayal: '최저가의 배신', market: '장바구니 물가' };
-  return rows.map(({ h, th, ig, fb }) => {
+  const lines = rows.map(({ h, th, ig, fb }) => {
     const parts = [`Threads 조회 ${n(th?.views)}·좋아요 ${n(th?.likes)}·댓글 ${n(th?.replies)}`];
     if (h.shorts?.instagram) parts.push(`인스타 릴스 조회 ${n(ig?.views)}·도달 ${n(ig?.reach)}·좋아요 ${n(ig?.likes)}`);
     if (h.shorts?.facebook) parts.push(`페북 릴스 조회 ${n(fb?.views)}`);
     const y = yt[h.shorts?.youtube?.id];
-    if (h.shorts?.youtube) parts.push(y ? `유튜브 조회 ${n(y.views)}·좋아요 ${n(y.likes)}` : `유튜브 ${h.shorts.youtube.privacy === 'private' ? '비공개' : '공개'}${ytErr ? ` (조회수 ${ytErr} — node src/cli.mjs auth youtube)` : ''}`);
+    const rt = ret[h.shorts?.youtube?.id], drop = youtube.biggestDrop(rt?.curve);
+    const rtText = rt ? `·평균 시청 ${rt.avgPct}%(${rt.avgSec}초)${drop ? `·가장 많이 나감 ${drop.from}~${drop.to}% 지점` : ''}` : '';
+    if (h.shorts?.youtube) parts.push(y ? `유튜브 조회 ${n(y.views)}·좋아요 ${n(y.likes)}${rtText}` : `유튜브 ${h.shorts.youtube.privacy === 'private' ? '비공개' : '공개'}${ytErr ? ` (조회수 ${ytErr} — node src/cli.mjs auth youtube)` : ''}`);
     if (h.shorts?.tiktok) parts.push(`틱톡 ${h.shorts.tiktok.privacy === 'SELF_ONLY' ? '나만 보기' : '공개'}`);
     return `- ${ymd(h.at)} ${fmt[h.format] || h.format} '${h.keyword}': ${parts.join(' / ')}`;
   });
+  // 유튜브 시청 유지율 (12/14): 권한 없으면 안내, 있으면 data/stats.json 으로 영상 구성 전·후 평균 시청 비율
+  if (retErr) lines.push(`- 유튜브 시청 유지율: ${retErr} — Cloud 에서 YouTube Analytics API 사용 설정 + node src/cli.mjs auth youtube 다시, 시크릿 YT_REFRESH_TOKEN 갱신`);
+  else if (youtube.enabled(env)) {
+    try {
+      const { retentionCompare } = await import('./stats.mjs');
+      const st = JSON.parse(readFileSync(new URL('../data/stats.json', import.meta.url), 'utf8'));
+      const g = retentionCompare(st).filter((x) => x.n);
+      if (g.length) lines.push(`- 유튜브 평균 시청 비율(구성 전·후): ${g.map((x) => `${x.label} ${x.avgPct}%(${x.n}개)`).join(' → ')}`);
+    } catch { /* stats.json 없음 */ }
+  }
+  return lines;
 }
 
 // 링크 페이지·블로그 방문 (Cloudflare Web Analytics, 12/7): 어제·최근 7일 방문·페이지뷰, 어제 많이 본 페이지

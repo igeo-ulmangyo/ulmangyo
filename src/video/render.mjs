@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, rmSync } from 'node:fs';
 import { join, basename, resolve } from 'node:path';
 import * as tts from './tts.mjs';
-import { bgm, ticks } from './bgm.mjs';
+import { bgm, effects } from './bgm.mjs';
 
 const W = 1080, H = 1920;
 const FONTS = [
@@ -174,6 +174,24 @@ function textFilters(scene, i, { hasImage, banner, footer, dir, countFrom = 0 })
   return fs;
 }
 
+// 진행 막대 (12/14, 끝까지 보게): 맨 위 얇은 막대가 영상 전체 길이에 맞춰 왼쪽→오른쪽으로 찬다.
+// 장면마다 따로 렌더하므로 장면 시작 시각(off)·전체 길이(total)로 이어지게 계산
+const BAR_H = 12, JUMP = 60;
+export function progressBar(src, off, total, dur) {
+  return `color=c=${COLORS.hot}:s=${W}x${BAR_H}:r=30:d=${dur}[pb];[${src}]drawbox=x=0:y=0:w=${W}:h=${BAR_H}:color=white@0.6:t=fill[tr];` +
+    `[tr][pb]overlay=x='-W+W*(${off}+t)/${total}':y=0:eval=frame[v]`;
+}
+// 장면 효과음: 카운트다운 째깍(말 끝난 뒤 1초마다), 공개 장면(reveal) 쾅, 그 밖에 가격 글자(…원)가 뜨면 띵, 호멍이 그림이 바뀌면 뿅
+export function sceneEffects(scene, { talk = 0, mascotChanged = false } = {}) {
+  if (scene.sfx === false) return [];
+  const ev = [];
+  if (mascotChanged) ev.push({ t: 0.02, kind: 'pop' });
+  if (scene.reveal) ev.push({ t: 0.05, kind: 'boom' });
+  else if (/\d원/.test([...scene.lines, ...(scene.sub || [])].join(' '))) ev.push({ t: 0.15, kind: 'ding' });
+  for (let k = 0; k < (scene.countdown || 0); k++) ev.push({ t: talk + k, kind: 'tick' });
+  return ev;
+}
+
 // script: buildScript() 결과. 반환: 만들어진 mp4 경로 (script.variants 가 있으면 같은 폴더에 short-<판>.mp4 도)
 export const variantFile = (file, name) => file.replace(/short\.mp4$/, `short-${name}.mp4`);
 export async function render(script, outDir, env, { footer } = {}) {
@@ -191,7 +209,9 @@ export async function render(script, outDir, env, { footer } = {}) {
   (await tts.synthesizeAll(spokenScenes.map((s) => s.say), env)).forEach((buf, k) => voices.set(spokenScenes[k], buf));
 
   const pick = moodPicker(script.seed ?? basename(resolve(outDir)));
-  const segs = [];
+  // 1단계: 장면마다 목소리·사진·호멍이·길이를 먼저 정한다 (진행 막대가 영상 전체 길이를 알아야 해서)
+  const prep = [];
+  let prevMascot = null;
   for (const [i, scene] of allScenes.entries()) {
     let audio = null;
     if (voices.has(scene)) {
@@ -199,23 +219,37 @@ export async function render(script, outDir, env, { footer } = {}) {
       writeFileSync(join(outDir, audio), voices.get(scene));
     }
     const img = scene.image && (await download(scene.image, join(outDir, `img${i}`))) ? `img${i}` : null;
-    const mFile = mascotFile(env, pick(scene.mood));
+    const mName = pick(scene.mood);
+    const mFile = mascotFile(env, mName);
     const mascot = mFile ? `m${i}.png` : null;
     if (mFile) copyFileSync(mFile, join(outDir, mascot));
     const spoken = audio ? duration(env, audio, outDir) + 0.4 : 0;
     const talk = Math.max(spoken, audio ? 0 : [...(scene.say || '')].length / 7);
-    const dur = Math.max(scene.min || 2.5, talk + (scene.countdown || 0)).toFixed(2);
+    const dur = Number(Math.max(scene.min || 2.5, talk + (scene.countdown || 0)).toFixed(2));
+    const fxs = sceneEffects(scene, { talk, mascotChanged: Boolean(mascot) && mName !== prevMascot });
+    if (i < script.scenes.length) prevMascot = mascot ? mName : prevMascot;
+    prep.push({ scene, audio, img, mascot, talk, dur, fxs });
+  }
+  // 진행 막대용: 장면 시작 시각과 영상 전체 길이. 판별 마지막 장면은 본편 outro 자리에 들어간다
+  const n = script.scenes.length;
+  const offsets = [], totals = [];
+  let acc = 0;
+  prep.forEach((p, i) => {
+    if (i < n) { offsets.push(acc); acc += p.dur; } else offsets.push(offsets[n - 1]);
+  });
+  prep.forEach((p, i) => totals.push(i < n ? acc : offsets[n - 1] + p.dur));
 
+  const segs = [];
+  for (const [i, { scene, audio, img, mascot, talk, dur, fxs }] of prep.entries()) {
     const inputs = ['-f', 'lavfi', '-i', `color=c=${COLORS.bg}:s=${W}x${H}:r=30:d=${dur}`];
     if (img) inputs.push('-i', img);
     if (mascot) inputs.push('-i', mascot);
-    inputs.push(...(audio ? ['-i', audio] : ['-f', 'lavfi', '-t', dur, '-i', 'anullsrc=r=44100:cl=stereo']));
+    inputs.push(...(audio ? ['-i', audio] : ['-f', 'lavfi', '-t', String(dur), '-i', 'anullsrc=r=44100:cl=stereo']));
     const audioIdx = 1 + (img ? 1 : 0) + (mascot ? 1 : 0);
-    // 카운트다운 장면은 숫자가 바뀔 때마다 째깍 소리를 목소리에 섞는다
-    const cd = scene.countdown || 0;
-    if (cd) {
-      writeFileSync(join(outDir, `tick${i}.wav`), ticks(Number(dur), Array.from({ length: cd }, (_, k) => talk + k)));
-      inputs.push('-i', `tick${i}.wav`);
+    // 효과음(째깍·띵·쾅·뿅)은 장면마다 목소리에 섞는다
+    if (fxs.length) {
+      writeFileSync(join(outDir, `fx${i}.wav`), effects(dur, fxs));
+      inputs.push('-i', `fx${i}.wav`);
     }
 
     const texts = textFilters(scene, i, { hasImage: Boolean(img), banner, footer, dir: outDir, countFrom: talk }).join(',');
@@ -225,24 +259,24 @@ export async function render(script, outDir, env, { footer } = {}) {
       parts.push(kenBurns(imgSize(scene), i, dur, bg));
       bg = 'bg';
     }
-    if (mascot) { // 위아래로 살짝 통통. 사진 있으면 오른쪽 아래 구석, 없으면 글 아래 가운데 크게
-      const bounce = '+14*sin(2*PI*t*1.4)';
+    if (mascot) { // 장면 시작에 한 번 폴짝(0.45초) + 위아래로 살짝 통통. 사진 있으면 오른쪽 아래 구석, 없으면 글 아래 가운데 크게
+      const bounce = `+14*sin(2*PI*t*1.4)-${JUMP}*sin(PI*min(1,t/0.45))`;
       const spot = img ? null : mascotSpot(scene);
-      const pos = img ? `x=W-w-20:y=H-h-200${bounce}` : `x=(W-w)/2:y=${spot.top}${bounce}`;
+      const pos = img ? `x=W-w-20:y='H-h-200${bounce}'` : `x=(W-w)/2:y='${spot.top}${bounce}'`;
       parts.push(`[${img ? 2 : 1}:v]scale=${img ? MASCOT : spot.size}:-1[ms];[${bg}][ms]overlay=${pos}:eval=frame[mb]`);
       bg = 'mb';
     }
-    parts.push(`[${bg}]${texts}[v]`);
-    if (cd) parts.push(`[${audioIdx}:a]apad[av];[av][${audioIdx + 1}:a]amix=inputs=2:duration=shortest:normalize=0[a]`);
+    parts.push(`[${bg}]${texts}[tx]`);
+    parts.push(progressBar('tx', offsets[i], totals[i], dur));
+    if (fxs.length) parts.push(`[${audioIdx}:a]apad[av];[av][${audioIdx + 1}:a]amix=inputs=2:duration=shortest:normalize=0[a]`);
     const graph = parts.join(';');
     const seg = `s${i}.mp4`;
-    ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', cd ? '[a]' : `${audioIdx}:a`,
-      '-t', dur, '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-ar', '44100', '-ac', '2', ...(cd ? [] : ['-af', 'apad']), seg], outDir);
+    ff(env, [...inputs, '-filter_complex', graph, '-map', '[v]', '-map', fxs.length ? '[a]' : `${audioIdx}:a`,
+      '-t', String(dur), '-r', '30', '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-ar', '44100', '-ac', '2', ...(fxs.length ? [] : ['-af', 'apad']), seg], outDir);
     segs.push(seg);
   }
 
-  const n = script.scenes.length;
   // 배경음(script.bgm): 이어 붙인 뒤 영상 전체에 작게 깐다 — 장면마다 넣으면 장면이 바뀔 때 처음부터 다시 나옴
   if (script.bgm) writeFileSync(join(outDir, 'bgm.wav'), bgm(segs.reduce((t, f) => t + duration(env, f, outDir), 0) + 2));
   const concat = (parts, name) => {

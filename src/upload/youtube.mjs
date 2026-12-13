@@ -8,7 +8,8 @@ import { createServer } from 'node:http';
 
 export const id = 'youtube';
 // youtube.readonly: 올린 쇼츠의 조회·좋아요·댓글 수 (12/10 추가 — 그전 토큰은 upload 만이라 다시 auth youtube 필요)
-const SCOPE = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
+// yt-analytics.readonly: 시청 유지율(어디서 나가는지) — 12/14 추가, 그전 토큰은 다시 auth youtube 필요 + Cloud 에서 'YouTube Analytics API' 사용 설정
+const SCOPE = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly';
 
 export function enabled(env) {
   return Boolean(env.YT_CLIENT_ID && env.YT_CLIENT_SECRET && env.YT_REFRESH_TOKEN);
@@ -74,6 +75,50 @@ export async function videoStats(ids, env) {
     }
   }
   return out;
+}
+
+// 시청 유지율 (YouTube Analytics API, 12/14): 영상마다 평균 시청 비율(%)·평균 시청 시간(초) + 유지 곡선
+// (elapsedVideoTimeRatio 0.01~1.00 별 audienceWatchRatio → 10% 간격 11점으로 줄임). 집계는 보통 1~2일 늦음 → 값 없는 영상은 빠짐
+// 반환 { id: { avgPct, avgSec, curve: [0%,10%,…,100% 지점에 남아 있는 비율(%)] } }. 권한 없으면 throw
+const YTA = 'https://youtubeanalytics.googleapis.com/v2/reports?';
+export async function retention(ids, env, { start = '2026-12-01', now = new Date() } = {}) {
+  const out = {};
+  const list = [...new Set(ids.filter(Boolean))];
+  if (!list.length) return out;
+  const token = await accessToken(env);
+  const endDate = new Date(now.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+  const get = async (q) => {
+    const res = await fetch(YTA + new URLSearchParams({ ids: 'channel==MINE', startDate: start, endDate, ...q }), { headers: { authorization: `Bearer ${token}` } });
+    const json = await res.json();
+    if (!res.ok) throw new Error(`youtube analytics: ${res.status} ${json.error?.message || ''}`.trim());
+    return json.rows || [];
+  };
+  for (let i = 0; i < list.length; i += 200) {
+    for (const [id, views, sec, pct] of await get({ dimensions: 'video', metrics: 'views,averageViewDuration,averageViewPercentage', filters: `video==${list.slice(i, i + 200).join(',')}` })) {
+      out[id] = { avgPct: Math.round(pct), avgSec: Math.round(sec), views };
+    }
+  }
+  for (const id of Object.keys(out)) {
+    const rows = await get({ dimensions: 'elapsedVideoTimeRatio', metrics: 'audienceWatchRatio', filters: `video==${id}` });
+    if (rows.length) out[id].curve = retentionCurve(rows);
+  }
+  return out;
+}
+// [[ratio, watch]] → 0%,10%,…,100% 지점 값(%) — 각 점은 그 지점 이하 가장 가까운 값
+export function retentionCurve(rows) {
+  const sorted = [...rows].sort((a, b) => a[0] - b[0]);
+  return Array.from({ length: 11 }, (_, k) => {
+    const x = k / 10;
+    const r = sorted.filter((p) => p[0] <= x + 1e-9).at(-1) || sorted[0];
+    return Math.round(r[1] * 100);
+  });
+}
+// 가장 많이 빠지는 10% 구간: 곡선에서 다음 점과 차이가 가장 큰 곳 → '30~40%' 같은 글자
+export function biggestDrop(curve) {
+  if (!curve?.length) return null;
+  let best = -1, at = 0;
+  for (let k = 0; k < curve.length - 1; k++) if (curve[k] - curve[k + 1] > best) { best = curve[k] - curve[k + 1]; at = k; }
+  return best > 0 ? { from: at * 10, to: at * 10 + 10, drop: best } : null;
 }
 
 // 최초 1회: 브라우저로 로그인 → refresh token 받기 (로컬 PC 에서 실행)

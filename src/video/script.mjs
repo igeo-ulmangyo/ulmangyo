@@ -99,34 +99,39 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     // 고민 한마디가 있으면 화면 첫 줄·말 맨 앞에 (12/6)
     const { pain, tip } = hookOf(keyword);
     const pre = pain ? `${pain} ` : '';
-    // 12/11: 맨 앞은 질문형 ('이거 얼마?' + 상품 사진, 퀴즈·물가가 초반 반응이 좋았음) → 다음 장면에서 가격(차이) 공개
-    const ask = { lines: ['이거 얼마?'], sub: [...(pain ? wrap(pain, 10) : [keyword])], image: lo.image, big: true, mood: 'quiz', say: `${pre}${keyword}, 이거 얼만교?`, min: 1.8 };
-    const head = format === 'betrayal'
-      ? { lines: [won(lo.price)], sub: [`${keyword} 최저가`, '진짜 이 가격일까?'], image: lo.image, big: true, mood: 'stop', say: `${sayWon(lo.price)}? 최저가만 보고 사믄 클난다이.` }
-      : format === 'compare' && gap
-        ? { lines: [gap.text], sub: [`${PLATFORM[byPrice[0]].name} ${won(lo.price)}`, `vs ${PLATFORM[byPrice.at(-1)].name} ${won(hi.price)}`], image: lo.image, big: true, mood: 'wow', say: `아따마, ${gap.say} 차이 난다!` }
-        : { lines: [won(lo.price)], sub: [`${PLATFORM[byPrice[0]].name} 검색 최저가?!`], image: lo.image, big: true, mood: 'wow', say: `${sayWon(lo.price)}?! 이 가격이 맞나?` };
+    // 12/14 (끝까지 보게): 결론은 끝에. 처음엔 묻고 → 상품만 보여 주고(가격 숨김) → 3초 카운트다운 → 공개(쾅).
+    // 비교: '알리 vs 11번가, 어디가 더 쌀까?' → 공개 = 가격 차이. 단독: '이거 얼마?' + 검색 상위 중간 가격 힌트 → 공개 = 최저가.
+    // 최저가의 배신: 최저가 공개 뒤 '진짜 이 가격일까?' → 중간 가격 → 결제 전 체크 (배신 자체가 결론이라)
+    const names = byPrice.map((p) => PLATFORM[p].name);
+    const versus = ps.length >= 2 && format === 'compare';
+    const vsLine = ps.map((p) => PLATFORM[p].name).join(' vs ');
+    const ask = versus
+      ? { lines: [vsLine], sub: [...(pain ? wrap(pain, 12) : []), '어디가 더 쌀까?'], image: lo.image, big: true, mood: 'quiz', say: `${pre}${keyword}, ${ps.map((p) => PLATFORM[p].name).join(', ')}, 어디가 더 싸겠노?`, min: 1.8 }
+      : { lines: ['이거 얼마?'], sub: [...(pain ? wrap(pain, 10) : [keyword])], image: lo.image, big: true, mood: 'quiz', say: `${pre}${keyword}, 이거 얼만교?`, min: 1.8 };
     title = `${keyword} ${format === 'betrayal' ? '최저가의 함정' : '어디가 제일 쌀까?'}`;
-    const items = ps.map((p) => {
-      const it = picks[p];
-      const mid = stats[p]?.median;
-      const showMid = (format !== 'compare') && mid;
-      return {
-        lines: [`${PLATFORM[p].name} ${won(it.price)}`],
-        sub: [showMid ? `중간 가격 ${won(mid)}` : it.shipping || ''].filter(Boolean),
-        image: it.image,
-        mood: 'wow',
-        say: `${PLATFORM[p].name}, ${sayWon(it.price)}.${showMid ? ` 검색 상위 중간 가격은 ${sayWon(mid)}.` : ''}`,
-      };
-    });
-    const end = format === 'compare' && ps.length >= 2
-      ? [{ lines: wrap(verdict(picks), 11), mood: 'cool', say: verdictSay(picks) }]
-      : format === 'betrayal'
-        ? [{ lines: ['결제 전 체크'], sub: CHECKLIST.slice(0, 3).map((c) => `✔ ${c}`), mood: 'strict', say: '돈 쓰기 전에 옵션 가격, 배송비, 구성, 수량 단디 확인해래이.', min: 4 }]
+    const mid = stats[byPrice[0]]?.median;
+    let scenes1;
+    if (versus) {
+      const teasers = ps.map((p) => ({ lines: [PLATFORM[p].name], sub: ['검색 최저가 ???원', picks[p].shipping || ''].filter(Boolean), image: picks[p].image, mood: 'think', say: `${PLATFORM[p].name} 꺼는 이거.` }));
+      const count = { lines: ['어디가 더 쌀까?'], sub: ps.map((p, k) => `${NUM[k]} ${PLATFORM[p].name}`), mood: 'think', say: '어디가 쌀 것 같노? 3초 준다!', countdown: 3 };
+      const reveal = gap
+        ? { lines: [gap.text], sub: [`${names[0]} ${won(lo.price)}`, `vs ${names.at(-1)} ${won(hi.price)}`], image: lo.image, big: true, reveal: true, mood: 'wow', say: `정답은 ${names[0]}! ${gap.say} 차이 난다!` }
+        : { lines: [`${names[0]} 승`], sub: byPrice.map((p) => `${PLATFORM[p].name} ${won(picks[p].price)}`), image: lo.image, big: true, reveal: true, mood: 'wow', say: `정답은 ${names[0]}! ${sayWon(lo.price)}.` };
+      scenes1 = [ask, ...teasers, count, reveal, { lines: wrap(verdict(picks), 11), mood: 'cool', say: verdictSay(picks) }];
+    } else {
+      const hint = { lines: [mid ? '중간 가격' : '최저가는?'], sub: [...(mid ? [won(mid), `${names[0]} 검색 상위`] : [`${names[0]} 검색`])], image: lo.image, mood: 'think',
+        say: mid ? `검색 상위 중간 가격은 ${sayWon(mid)}. 최저가는 얼마겠노? 3초 준다!` : '최저가 얼마 같노? 3초 준다!', countdown: 3 };
+      const cheaper = mid && mid > lo.price ? Math.round((1 - lo.price / mid) * 100) : 0;
+      const reveal = { lines: [won(lo.price)], sub: [`${names[0]} 검색 최저가`, ...(cheaper >= 10 ? [`중간 가격보다 ${cheaper}% 싸다`] : [])], image: lo.image, big: true, reveal: true,
+        mood: format === 'betrayal' ? 'stop' : 'wow', say: format === 'betrayal' ? `${sayWon(lo.price)}! 근데 진짜 이 가격일까?` : `정답은 ${sayWon(lo.price)}!${cheaper >= 10 ? ` 중간 가격보다 ${readNum(cheaper)} 퍼센트 싸다!` : ''}` };
+      const after = format === 'betrayal'
+        ? [{ lines: ['결제 전 체크'], sub: CHECKLIST.slice(0, 3).map((c) => `✔ ${c}`), mood: 'strict', say: '최저가만 보고 사믄 클난다이. 옵션 가격, 배송비, 구성, 수량 단디 확인해래이.', min: 4 }]
         : [];
+      scenes1 = [ask, hint, reveal, ...after];
+    }
     // 한 줄 결론 (고르는 요령): 비교·단독 글 끝, 링크 안내 바로 앞. ⑥ 은 체크리스트가 그 역할이라 생략
     const tipScene = tip && format !== 'betrayal' ? [{ lines: wrap(tip, 11), mood: 'idea', say: `${tip}!` }] : [];
-    scenes = [ask, head, ...items, ...end, ...tipScene, outro];
+    scenes = [...scenes1, ...tipScene, outro];
   } else if (format === 'quiz' || format === 'poll') {
     // poll: 점심 투표 쇼츠 (12/10, 노출 늘리기) — Threads 투표와 같은 보기·정답, 정답은 영상 끝에
     const p = data.picks.aliexpress ? 'aliexpress' : ORDER.find((x) => data.picks[x]);
@@ -139,7 +144,7 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       { lines: ['🤔 가격 맞히기'], sub: [hookOf(keyword).pain, ...wrap(`${PLATFORM[p].name} '${keyword}' 최저가는?`, 14)].filter(Boolean), image: it.image, mood: 'quiz', say: `${hookOf(keyword).pain ? hookOf(keyword).pain + ' ' : ''}${hook(keyword)} ${PLATFORM[p].name}에서 최저가가 얼만지 맞혀 봐래이.` },
       // 12/11: 보기를 줄줄이 읽으면 길고(11초) 음성이 밀리기 쉬워 → 보기는 화면만, 말은 짧게, 빈 시간은 배경음(bgm)
       { lines: opts.map((o, i) => `${NUM[i]} ${won(o)}`), say: '몇 번 같노? 3초 준다!', mood: 'think', countdown: 3 },
-      { lines: [`정답은 ${NUM[answer]}`, won(it.price)], sub: [stamp], mood: 'yay', say: `정답은 ${answer + 1}번!`, min: 3 },
+      { lines: [`정답은 ${NUM[answer]}`, won(it.price)], sub: [stamp], reveal: true, mood: 'yay', say: `정답은 ${answer + 1}번!`, min: 3 },
       outro,
     ];
   } else if (format === 'drop') {
@@ -148,7 +153,7 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     const days = Math.max(...top.map((t) => t.days));
     title = `알리 최저가 갱신 TOP${top.length} (최근 ${days}일 중 최저)`;
     scenes = [
-      { lines: [`▼${top[0].pct}%`], sub: ['알리 최저가 갱신', `${cut(top[0].kw, 12)} ${won(top[0].price)}`], image: top[0].image, big: true, mood: 'wow', say: `아따마, ${readNum(top[0].pct)} 퍼센트 떨어졌다! 알리 최저가 갱신, 이거 얼만교!` },
+      { lines: [`▼${top[0].pct}%`], sub: ['알리 최저가 갱신', `${cut(top[0].kw, 12)} ${won(top[0].price)}`], image: top[0].image, big: true, reveal: true, mood: 'wow', say: `아따마, ${readNum(top[0].pct)} 퍼센트 떨어졌다! 알리 최저가 갱신, 이거 얼만교!` },
       ...top.map((t, i) => ({
         lines: [`${i + 1}. ${won(t.price)}`],
         sub: [cut(t.kw, 14), `평소 ${won(t.usual)} ▼${t.pct}%`],

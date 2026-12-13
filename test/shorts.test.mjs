@@ -178,3 +178,46 @@ test('호멍이 표정: 후보 여러 장, 영상(시드)마다 다르게·같�
   const firsts = new Set(Array.from({ length: 20 }, (_, i) => moodPicker(`2026-12-${i + 1}-single`)('bye')));
   assert.ok(firsts.size >= 3);
 });
+
+test('쇼츠 효과음·진행 막대: 공개 장면 쾅, 가격 띵, 표정 바뀌면 뿅, 카운트다운 째깍', async () => {
+  const { sceneEffects, progressBar } = await import('../src/video/render.mjs');
+  const kinds = (sc, o) => sceneEffects(sc, o).map((e) => e.kind);
+  assert.deepEqual(kinds({ lines: ['3배 차이'], sub: ['알리 3,000원'], reveal: true }, { mascotChanged: true }), ['pop', 'boom']);
+  assert.deepEqual(kinds({ lines: ['알리 3,000원'] }), ['ding']);
+  assert.deepEqual(sceneEffects({ lines: ['어디가?'], countdown: 3 }, { talk: 2 }).map((e) => e.t), [2, 3, 4]);
+  assert.deepEqual(kinds({ lines: ['3,000원'], sfx: false }, { mascotChanged: true }), []);
+  assert.match(progressBar('tx', 4.5, 30, 3), /\(4\.5\+t\)\/30/);
+  const { effects } = await import('../src/video/bgm.mjs');
+  assert.equal(effects(1, [{ t: 0, kind: 'boom' }]).length, 44 + 44100 * 2);
+});
+
+test('쇼츠 단독: 중간 가격 힌트 → 카운트다운 → 최저가 공개', async () => {
+  const { buildScript } = await import('../src/video/script.mjs');
+  const r = { format: 'single', keyword: '휴대용 손난로', data: { picks: { aliexpress: { platform: 'aliexpress', price: 7400, image: 'x' } }, stats: { aliexpress: { median: 12800 } } }, post: { body: '광고', linked: ['aliexpress'] } };
+  const { scenes } = buildScript(r);
+  assert.match(scenes[0].lines[0], /이거 얼마/);
+  assert.equal(scenes[1].countdown, 3);
+  assert.match(scenes[1].sub.join(' '), /12,800원/);
+  assert.ok(scenes[2].reveal);
+  assert.equal(scenes[2].lines[0], '7,400원');
+  assert.match(scenes[2].sub.join(' '), /42% 싸다/);
+});
+
+test('유튜브 시청 유지율: 곡선 10% 간격, 가장 많이 나가는 구간, 구성 전·후 평균', async () => {
+  const { retentionCurve, biggestDrop } = await import('../src/upload/youtube.mjs');
+  const rows = Array.from({ length: 100 }, (_, i) => [(i + 1) / 100, i < 30 ? 1 - i * 0.005 : 0.6 - (i - 30) * 0.004]);
+  const c = retentionCurve(rows);
+  assert.equal(c.length, 11);
+  assert.equal(c[0], 100);
+  assert.deepEqual(biggestDrop([100, 90, 50, 45]), { from: 10, to: 20, drop: 40 });
+  assert.equal(biggestDrop([]), null);
+  const { retentionCompare } = await import('../src/stats.mjs');
+  const st = { posts: {
+    a: { at: '2026-12-12T11:00:00Z', youtube: { retention: { avgPct: 40 } } },
+    b: { at: '2026-12-13T11:00:00Z', youtube: { retention: { avgPct: 50 } } },
+    c: { at: '2026-12-14T11:20:00Z', youtube: { retention: { avgPct: 70 } } },
+    d: { at: '2026-12-14T11:20:00Z', youtube: {} },
+  } };
+  const g = retentionCompare(st);
+  assert.deepEqual(g.map((x) => [x.n, x.avgPct]), [[2, 45], [1, 70]]);
+});

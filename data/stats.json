@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T12:29:14.016Z",
+ "updated": "2026-12-13T15:29:09.544Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -24,7 +24,12 @@
    "youtube": {
     "views": 188,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 70,
+     "avgSec": 14,
+     "views": 188
+    }
    }
   },
   "17921057034552693": {
@@ -50,7 +55,15 @@
    "youtube": {
     "views": 44,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 12,
+     "avgSec": 4,
+     "views": 44
+    }
+   },
+   "facebook": {
+    "views": 1
    }
   },
   "18130245883928439": {
@@ -89,7 +102,15 @@
    "youtube": {
     "views": 22,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 38,
+     "avgSec": 7,
+     "views": 21
+    }
+   },
+   "facebook": {
+    "views": 0
    }
   },
   "18101431421113122": {
@@ -128,7 +149,15 @@
    "youtube": {
     "views": 40,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 40
+    }
+   },
+   "facebook": {
+    "views": 0
    }
   },
   "18173826865486049": {
@@ -136,7 +165,7 @@
    "format": "quiz",
    "keyword": "크리스마스 포장지",
    "threads": {
-    "views": 2,
+    "views": 3,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -154,7 +183,15 @@
    "youtube": {
     "views": 33,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 19,
+     "avgSec": 6,
+     "views": 35
+    }
+   },
+   "facebook": {
+    "views": 0
    }
   },
   "18156769132491870": {
@@ -193,7 +230,15 @@
    "youtube": {
     "views": 52,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 41,
+     "avgSec": 8,
+     "views": 49
+    }
+   },
+   "facebook": {
+    "views": 1
    }
   },
   "18224510917360103": {
@@ -219,7 +264,15 @@
    "youtube": {
     "views": 32,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 24,
+     "avgSec": 7,
+     "views": 23
+    }
+   },
+   "facebook": {
+    "views": 2
    }
   },
   "18031334990937482": {
@@ -246,6 +299,9 @@
     "views": 79,
     "likes": 0,
     "comments": 0
+   },
+   "facebook": {
+    "views": 3
    }
   },
   "18132651250647334": {
@@ -272,6 +328,9 @@
     "views": 49,
     "likes": 0,
     "comments": 0
+   },
+   "facebook": {
+    "views": 2
    }
   },
   "18184979932435351": {
@@ -298,6 +357,9 @@
     "views": 111,
     "likes": 0,
     "comments": 0
+   },
+   "facebook": {
+    "views": 0
    }
   },
   "18050641853836351": {
@@ -305,7 +367,7 @@
    "format": "poll",
    "keyword": "산타 모자",
    "threads": {
-    "views": 1,
+    "views": 2,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -315,8 +377,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 13,
-    "reach": 13,
+    "views": 15,
+    "reach": 14,
     "saved": 0,
     "shares": 0
    },
@@ -324,6 +386,9 @@
     "views": 82,
     "likes": 0,
     "comments": 0
+   },
+   "facebook": {
+    "views": 0
    }
   },
   "18014372394004003": {
@@ -331,7 +396,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 13,
+    "views": 15,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -341,10 +406,18 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
-    "reach": 2,
+    "views": 15,
+    "reach": 14,
     "saved": 0,
     "shares": 0
+   },
+   "youtube": {
+    "views": 117,
+    "likes": 0,
+    "comments": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

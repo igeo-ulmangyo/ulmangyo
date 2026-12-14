@@ -243,7 +243,7 @@ test('geminiVoices: 영상당 호출 한도 안에서 전체 → 묶음 → 문�
     assert.equal(calls.length, 4); // 전체 1 + 묶음 3 (3·3·2)
     calls = [];
     await assert.rejects(geminiVoices(texts, { TTS_GEMINI_BUDGET: 3 }, fake(calls)), /한도/);
-    assert.ok(calls.length <= 1); // 못 끝낼 걸 알면 더 부르지 않음
+    assert.ok(calls.length <= 3); // 한도는 절대 안 넘김 (묶음을 키워 시도, 안 되면 Cloud 로)
     calls = [];
     assert.equal((await geminiVoices(texts.slice(0, 3), {}, fake(calls))).length, 3);
     assert.equal(calls.length, 1);

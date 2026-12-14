@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T15:29:09.544Z",
+ "updated": "2026-12-14T11:15:06.128Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -106,7 +106,7 @@
     "retention": {
      "avgPct": 38,
      "avgSec": 7,
-     "views": 21
+     "views": 22
     }
    },
    "facebook": {
@@ -187,7 +187,7 @@
     "retention": {
      "avgPct": 19,
      "avgSec": 6,
-     "views": 35
+     "views": 34
     }
    },
    "facebook": {
@@ -234,7 +234,7 @@
     "retention": {
      "avgPct": 41,
      "avgSec": 8,
-     "views": 49
+     "views": 52
     }
    },
    "facebook": {
@@ -268,7 +268,7 @@
     "retention": {
      "avgPct": 24,
      "avgSec": 7,
-     "views": 23
+     "views": 29
     }
    },
    "facebook": {
@@ -296,9 +296,14 @@
     "shares": 0
    },
    "youtube": {
-    "views": 79,
+    "views": 78,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 39,
+     "avgSec": 7,
+     "views": 65
+    }
    },
    "facebook": {
     "views": 3
@@ -325,9 +330,14 @@
     "shares": 0
    },
    "youtube": {
-    "views": 49,
+    "views": 48,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 24,
+     "avgSec": 4,
+     "views": 51
+    }
    },
    "facebook": {
     "views": 2
@@ -348,13 +358,13 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
+    "views": 5,
     "reach": 2,
     "saved": 0,
     "shares": 0
    },
    "youtube": {
-    "views": 111,
+    "views": 110,
     "likes": 0,
     "comments": 0
    },
@@ -377,13 +387,13 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 15,
-    "reach": 14,
+    "views": 23,
+    "reach": 22,
     "saved": 0,
     "shares": 0
    },
    "youtube": {
-    "views": 82,
+    "views": 75,
     "likes": 0,
     "comments": 0
    },
@@ -396,7 +406,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 15,
+    "views": 26,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -406,18 +416,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 15,
-    "reach": 14,
+    "views": 16,
+    "reach": 16,
     "saved": 0,
     "shares": 0
    },
    "youtube": {
-    "views": 117,
+    "views": 120,
     "likes": 0,
     "comments": 0
    },
    "facebook": {
     "views": 0
+   }
+  },
+  "18108392603347415": {
+   "at": "2026-12-14T03:46:25.741Z",
+   "format": "poll",
+   "keyword": "맥세이프 차량 거치대",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 31,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

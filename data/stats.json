@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T11:15:06.128Z",
+ "updated": "2026-12-14T13:09:56.334Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -406,7 +406,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 26,
+    "views": 27,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -437,7 +437,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -457,6 +457,30 @@
     "views": 31,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18101025560404795": {
+   "at": "2026-12-14T11:23:42.582Z",
+   "format": "compare",
+   "keyword": "셀카봉 삼각대",
+   "threads": {
+    "views": 3,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 2,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

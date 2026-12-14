@@ -221,3 +221,31 @@ test('유튜브 시청 유지율: 곡선 10% 간격, 가장 많이 나가는 구
   const g = retentionCompare(st);
   assert.deepEqual(g.map((x) => [x.n, x.avgPct]), [[2, 45], [1, 70]]);
 });
+
+test('geminiVoices: 영상당 호출 한도 안에서 전체 → 묶음 → 문장별', async () => {
+  const { geminiVoices } = await import('../src/video/tts.mjs');
+  const rate = 24000;
+  const tone = (sec) => { const b = Buffer.alloc(Math.round(rate * sec) * 2); for (let i = 0; i < b.length / 2; i++) b.writeInt16LE(Math.round(8000 * Math.sin(i / 5)), i * 2); return b; };
+  const quiet = (sec) => Buffer.alloc(Math.round(rate * sec) * 2);
+  // 줄마다 0.2초/글자로 읽고 사이에 1초 쉼. 줄 수가 3 넘으면 쉼 없이 붙여 읽음(=나눌 수 없음)
+  const fake = (calls) => async (prompt) => {
+    calls.push(prompt);
+    const lines = prompt.split('\n\n').pop().split('\n');
+    const join = lines.length > 3 ? 0 : 1;
+    return Buffer.concat(lines.flatMap((l, i) => [i ? quiet(join) : Buffer.alloc(0), tone(0.2 * l.replace(/\s/g, '').length)]));
+  };
+  const texts = ['가나다라마', '바사아자차', '카타파하가', '나다라마바', '사아자차카', '타파하가나', '다라마바사', '아자차카타'];
+  const quietLog = console.warn; console.warn = () => {};
+  try {
+    let calls = [];
+    const out = await geminiVoices(texts, {}, fake(calls));
+    assert.equal(out.length, 8);
+    assert.equal(calls.length, 4); // 전체 1 + 묶음 3 (3·3·2)
+    calls = [];
+    await assert.rejects(geminiVoices(texts, { TTS_GEMINI_BUDGET: 3 }, fake(calls)), /한도/);
+    assert.ok(calls.length <= 1); // 못 끝낼 걸 알면 더 부르지 않음
+    calls = [];
+    assert.equal((await geminiVoices(texts.slice(0, 3), {}, fake(calls))).length, 3);
+    assert.equal(calls.length, 1);
+  } finally { console.warn = quietLog; }
+});

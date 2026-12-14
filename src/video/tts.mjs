@@ -20,25 +20,53 @@ export async function synthesize(text, env) {
 }
 
 // 한 영상의 모든 문장을 같은 목소리로. Gemini 가 실패하면 전부 Cloud TTS 로 다시 (목소리 섞임 방지)
-// 무료 등급은 하루 10회(17시 KST 초기화). 그래서 1) 영상 대사 전체를 한 번에 요청해 쉼 구간에서 자르고(1회),
-// 2) 자르기가 안 맞으면 문장별로(장면 수만큼), 3) 그래도 안 되면 Cloud TTS.
+// 무료 등급은 하루 10회(17시 KST 초기화)이고 점심·저녁 영상이 나눠 쓴다 → 영상 하나에 GEMINI_BUDGET 회까지만.
+// 1) 대사 전체를 한 번에 요청해 쉼 구간에서 자르고(1회), 2) 안 맞으면 CHUNK 문장씩 묶어서(묶음마다 1회),
+// 3) 묶음도 안 맞으면 그 묶음만 문장별로, 4) 횟수가 모자라면 영상 전체를 Cloud TTS 로.
+// (12/14: 장면 8개짜리 영상이 1회 + 문장별 8회로 하루 한도를 다 써서 Cloud 목소리로 나감)
 // 문장별 요청은 짧은 문장('11번가, 칠천오백칠십 원.')에서 음성 없는 응답(finishReason OTHER)이 나기도 함 (2026-12-05)
 const say = (text, env) => `${env.TTS_STYLE || STYLE}\n\n${text}`;
 const sayAll = (texts, env) =>
   `${env.TTS_STYLE || STYLE} 줄이 바뀔 때마다 한 박자(1초) 쉬고 다음 줄을 읽어라. 줄 번호나 다른 말은 붙이지 마라.\n\n${texts.join('\n')}`;
+export const GEMINI_BUDGET = 4;
+const CHUNK = 3;
+
+// 묶음 계획: 전체 1회 → CHUNK 씩 → 문장별. 남은 횟수로 끝낼 수 없으면 Error('budget')
+export async function geminiVoices(texts, env, call = (p) => gemini(p, env)) {
+  let left = Number(env.TTS_GEMINI_BUDGET || GEMINI_BUDGET);
+  const fail = () => { throw new Error(`gemini tts: 영상당 호출 한도(${env.TTS_GEMINI_BUDGET || GEMINI_BUDGET}회) 안에 못 끝냄`); };
+  const use = () => { if (left < 1) fail(); left -= 1; };
+  const group = async (list, why) => {
+    use();
+    const parts = splitPcm(await call(sayAll(list, env)), list.length);
+    if (parts && splitFits(parts, list)) return parts.map((p) => wav(p, RATE));
+    console.warn(`gemini tts: ${why} ${list.length}문장을 한 번에 읽은 음성이 ${parts ? '대사와 안 맞게 잘림' : '안 나뉨'}`);
+    return null;
+  };
+  const single = async (t) => { use(); return wav(await call(say(t, env)), RATE); };
+  if (texts.length === 1) return [await single(texts[0])];
+  const whole = await group(texts, '전체');
+  if (whole) return whole;
+  const chunks = [];
+  const size = Math.max(CHUNK, Math.ceil(texts.length / Math.max(1, left))); // 장면이 많으면 묶음을 키워 남은 횟수에 맞춤
+  for (let i = 0; i < texts.length; i += size) chunks.push(texts.slice(i, i + size));
+  const out = [];
+  for (let k = 0; k < chunks.length; k++) {
+    // 남은 묶음을 하나씩이라도 끝낼 수 있어야 시작 (중간에 Cloud 로 바뀌면 호출만 버림)
+    if (left < chunks.length - k) fail();
+    const c = chunks[k];
+    const got = c.length > 1 ? await group(c, '묶음') : null;
+    if (got) { out.push(...got); continue; }
+    if (left - (chunks.length - k - 1) < c.length) fail(); // 문장별로 할 횟수가 없음
+    for (const t of c) out.push(await single(t));
+  }
+  return out;
+}
 
 export async function synthesizeAll(texts, env) {
   if (env.FREE_GEMINI_API_KEY && texts.length) {
     try {
-      if (texts.length > 1) {
-        const parts = splitPcm(await gemini(sayAll(texts, env), env), texts.length);
-        if (parts && splitFits(parts, texts)) return parts.map((p) => wav(p, RATE));
-        if (parts) console.warn('gemini tts: 자른 조각 길이가 대사 글자 수와 안 맞음(문장 중간에서 잘림) → 문장별로');
-        console.warn('gemini tts: 한 번에 읽은 음성을 장면 수만큼 못 나눔 → 문장별로');
-      }
-      const out = [];
-      for (const t of texts) out.push(wav(await gemini(say(t, env), env), RATE));
-      return out;
+      return await geminiVoices(texts, env);
     } catch (e) {
       if (!env.GOOGLE_TTS_API_KEY) throw e;
       console.warn(`gemini tts 실패 → 이 영상은 cloud tts 로: ${e.message.split('\n')[0]}`);

@@ -61,6 +61,18 @@ function ff(env, args, cwd) {
   if (r.status) throw new Error(`ffmpeg: ${r.stderr.slice(-800)}`);
 }
 
+// 통합 음량(LUFS). 못 재면 null
+function lufs(env, file, cwd) {
+  const r = spawnSync(ffmpegBin(env), ['-hide_banner', '-i', file, '-af', 'ebur128', '-f', 'null', '-'], { cwd, encoding: 'utf8' });
+  const m = /I:\s+(-?[\d.]+) LUFS\s+Threshold/.exec(r.stderr || '');
+  return m ? Number(m[1]) : null;
+}
+// 목표 음량까지 올리거나 내릴 dB (±12 안, 무음·측정 실패는 0). 넘치는 꼭대기는 리미터가 -1.5dB 에서 누름
+export function loudGain(measured, target = -14) {
+  if (measured == null || !Number.isFinite(measured) || measured < -60) return 0;
+  return Math.max(-12, Math.min(12, target - measured));
+}
+
 // 오디오 길이(초): ffprobe 없이 ffmpeg 출력의 Duration 을 읽는다
 function duration(env, file, cwd) {
   const r = spawnSync(ffmpegBin(env), ['-hide_banner', '-i', file], { cwd, encoding: 'utf8' });
@@ -277,14 +289,22 @@ export async function render(script, outDir, env, { footer } = {}) {
     segs.push(seg);
   }
 
-  // 배경음(script.bgm): 이어 붙인 뒤 영상 전체에 작게 깐다 — 장면마다 넣으면 장면이 바뀔 때 처음부터 다시 나옴
-  if (script.bgm) writeFileSync(join(outDir, 'bgm.wav'), bgm(segs.reduce((t, f) => t + duration(env, f, outDir), 0) + 2));
+  // 배경음: 이어 붙인 뒤 영상 전체에 작게 깐다 — 장면마다 넣으면 장면이 바뀔 때 처음부터 다시 나옴.
+  // 12/14: 퀴즈·투표에만 깔았더니 비교·단독 영상의 카운트다운·말 끝 빈 시간이 완전 무음 → 모든 영상에 (script.bgm === false 면 끔)
+  // 끝으로 음량을 쇼츠 보통 크기(-14 LUFS)에 맞춤 — 12/14 저녁 영상이 -18.5 LUFS 로 다른 쇼츠보다 작게 들림
+  const withBgm = script.bgm !== false;
+  if (withBgm) writeFileSync(join(outDir, 'bgm.wav'), bgm(segs.reduce((t, f) => t + duration(env, f, outDir), 0) + 2));
   const concat = (parts, name) => {
     writeFileSync(join(outDir, `${name}.txt`), parts.map((f) => `file '${f}'`).join('\n'));
-    const out = script.bgm ? `${name}-nobgm.mp4` : `${name}.mp4`;
-    ff(env, ['-f', 'concat', '-safe', '0', '-i', `${name}.txt`, '-c', 'copy', '-movflags', '+faststart', out], outDir);
-    if (script.bgm) ff(env, ['-i', out, '-i', 'bgm.wav', '-filter_complex', `[1:a]volume=${env.BGM_VOLUME || 0.22}[b];[0:a][b]amix=inputs=2:duration=first:normalize=0[a]`,
-      '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-ar', '44100', '-ac', '2', '-movflags', '+faststart', `${name}.mp4`], outDir);
+    const raw = `${name}-raw.mp4`;
+    ff(env, ['-f', 'concat', '-safe', '0', '-i', `${name}.txt`, '-c', 'copy', raw], outDir);
+    const mix = `${name}-mix.wav`;
+    ff(env, ['-i', raw, ...(withBgm ? ['-i', 'bgm.wav', '-filter_complex', `[1:a]volume=${env.BGM_VOLUME || 0.22}[b];[0:a][b]amix=inputs=2:duration=first:normalize=0[a]`, '-map', '[a]'] : ['-map', '0:a']),
+      '-ar', '44100', '-ac', '2', mix], outDir);
+    const gain = loudGain(lufs(env, mix, outDir), Number(env.TARGET_LUFS || -14));
+    ff(env, ['-i', raw, '-i', mix, '-filter_complex', `[1:a]volume=${gain.toFixed(1)}dB,alimiter=limit=0.84:level=false[a]`,
+      '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-ac', '2', '-movflags', '+faststart', `${name}.mp4`], outDir);
+    for (const t of [raw, mix]) rmSync(join(outDir, t), { force: true });
   };
   concat(segs.slice(0, n), 'short');
   // 판별 영상: 마지막(outro) 장면을 바꿔 끼운다 → short-<이름>.mp4

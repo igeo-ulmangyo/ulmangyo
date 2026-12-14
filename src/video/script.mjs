@@ -243,5 +243,5 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
     },
   } : {};
   // 배경음: 가격 맞히기·점심 투표만 (12/11, 보기 화면의 빈 시간)
-  return { scenes, title: cut(title, 90), description, linked, variants, bgm: format === 'quiz' || format === 'poll' };
+  return { scenes, title: cut(title, 90), description, linked, variants, bgm: true };
 }

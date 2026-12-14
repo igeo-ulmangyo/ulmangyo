@@ -249,3 +249,12 @@ test('geminiVoices: 영상당 호출 한도 안에서 전체 → 묶음 → 문�
     assert.equal(calls.length, 1);
   } finally { console.warn = quietLog; }
 });
+
+test('loudGain: -14 LUFS 로 맞출 dB, ±12 안, 측정 실패·무음은 그대로', async () => {
+  const { loudGain } = await import('../src/video/render.mjs');
+  assert.equal(loudGain(-18.5), 4.5);
+  assert.equal(loudGain(-10), -4);
+  assert.equal(loudGain(-40), 12);
+  assert.equal(loudGain(null), 0);
+  assert.equal(loudGain(-70), 0);
+});

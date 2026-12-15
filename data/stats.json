@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T11:15:07.508Z",
+ "updated": "2026-12-15T12:58:43.560Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -518,7 +518,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -526,8 +526,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 3,
+    "reach": 1,
     "saved": 0,
     "shares": 0
    },
@@ -538,6 +538,30 @@
     "views": 17,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18043637480890213": {
+   "at": "2026-12-15T11:19:53.814Z",
+   "format": "betrayal",
+   "keyword": "문걸이 수납걸이",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 2,
+    "reach": 2,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

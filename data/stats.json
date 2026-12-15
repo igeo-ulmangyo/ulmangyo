@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T13:09:56.334Z",
+ "updated": "2026-12-15T11:15:07.508Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -187,7 +187,7 @@
     "retention": {
      "avgPct": 19,
      "avgSec": 6,
-     "views": 34
+     "views": 33
     }
    },
    "facebook": {
@@ -266,9 +266,9 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 24,
+     "avgPct": 22,
      "avgSec": 7,
-     "views": 29
+     "views": 32
     }
    },
    "facebook": {
@@ -302,7 +302,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 7,
-     "views": 65
+     "views": 78
     }
    },
    "facebook": {
@@ -330,13 +330,13 @@
     "shares": 0
    },
    "youtube": {
-    "views": 48,
+    "views": 47,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 24,
      "avgSec": 4,
-     "views": 51
+     "views": 53
     }
    },
    "facebook": {
@@ -364,9 +364,14 @@
     "shares": 0
    },
    "youtube": {
-    "views": 110,
+    "views": 111,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 33,
+     "avgSec": 7,
+     "views": 111
+    }
    },
    "facebook": {
     "views": 0
@@ -393,9 +398,27 @@
     "shares": 0
    },
    "youtube": {
-    "views": 75,
+    "views": 83,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 77,
+     "avgSec": 15,
+     "views": 82,
+     "curve": [
+      150,
+      125,
+      117,
+      108,
+      83,
+      83,
+      58,
+      58,
+      50,
+      33,
+      33
+     ]
+    }
    },
    "facebook": {
     "views": 0
@@ -406,7 +429,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 27,
+    "views": 28,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -416,7 +439,7 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 16,
+    "views": 17,
     "reach": 16,
     "saved": 0,
     "shares": 0
@@ -445,8 +468,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 7,
+    "reach": 7,
     "saved": 0,
     "shares": 0
    },
@@ -454,7 +477,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 31,
+    "views": 69,
     "likes": 0,
     "comments": 0
    }
@@ -481,6 +504,40 @@
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 47,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18131248412478075": {
+   "at": "2026-12-15T03:47:40.114Z",
+   "format": "poll",
+   "keyword": "C타입 고속충전기 20W",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 17,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

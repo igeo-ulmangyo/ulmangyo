@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T12:58:43.560Z",
+ "updated": "2026-12-16T11:15:07.936Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -302,7 +302,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 7,
-     "views": 78
+     "views": 79
     }
    },
    "facebook": {
@@ -330,13 +330,13 @@
     "shares": 0
    },
    "youtube": {
-    "views": 47,
+    "views": 48,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 24,
      "avgSec": 4,
-     "views": 53
+     "views": 48
     }
    },
    "facebook": {
@@ -364,13 +364,13 @@
     "shares": 0
    },
    "youtube": {
-    "views": 111,
+    "views": 113,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 33,
      "avgSec": 7,
-     "views": 111
+     "views": 112
     }
    },
    "facebook": {
@@ -398,25 +398,25 @@
     "shares": 0
    },
    "youtube": {
-    "views": 83,
+    "views": 82,
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 77,
+     "avgPct": 76,
      "avgSec": 15,
-     "views": 82,
+     "views": 83,
      "curve": [
-      150,
-      125,
-      117,
+      146,
+      123,
+      115,
       108,
-      83,
-      83,
-      58,
-      58,
-      50,
-      33,
-      33
+      85,
+      85,
+      62,
+      62,
+      46,
+      31,
+      31
      ]
     }
    },
@@ -447,7 +447,12 @@
    "youtube": {
     "views": 120,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 39,
+     "avgSec": 11,
+     "views": 120
+    }
    },
    "facebook": {
     "views": 0
@@ -479,7 +484,12 @@
    "youtube": {
     "views": 69,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 139,
+     "avgSec": 29,
+     "views": 36
+    }
    }
   },
   "18101025560404795": {
@@ -506,7 +516,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 47,
+    "views": 46,
     "likes": 0,
     "comments": 0
    }
@@ -526,8 +536,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 3,
-    "reach": 1,
+    "views": 18,
+    "reach": 16,
     "saved": 0,
     "shares": 0
    },
@@ -535,7 +545,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 17,
+    "views": 82,
     "likes": 0,
     "comments": 0
    }
@@ -555,13 +565,18 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 2,
+    "views": 3,
     "reach": 2,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 40,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

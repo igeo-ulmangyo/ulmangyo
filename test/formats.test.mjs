@@ -209,3 +209,14 @@ test('recall.foreign: 첫 쪽이 다른 종류(0502·0504)만이어도 다음 �
     assert.equal(r.until, '2026-11-19');
   } finally { globalThis.fetch = real; }
 });
+
+test('recall.normalize: 여러 겹 recallImgUrls 에서 첫 사진 주소를 https 로', async () => {
+  const { normalize } = await import('../src/providers/recall.mjs');
+  const xml = `<content><recallSn>S1</recallSn><cntntsId>0501</cntntsId><aditfield13>오븐</aditfield13><shrtcomCn>화상 위험으로 리콜</shrtcomCn><recallPublictBgnde>20261119</recallPublictBgnde>
+    <recallImgUrls>
+      <recallImgUrls>http://www.consumer.go.kr/openapi/recall/contents/recallApiImage.do?atchmnflId=111</recallImgUrls>
+      <recallImgUrls>http://www.consumer.go.kr/openapi/recall/contents/recallApiImage.do?atchmnflId=222</recallImgUrls>
+    </recallImgUrls></content>`;
+  assert.equal(normalize(xml)[0].image, 'https://www.consumer.go.kr/openapi/recall/contents/recallApiImage.do?atchmnflId=111');
+  assert.equal(normalize(xml.replace(/<recallImgUrls>[\s\S]*<\/recallImgUrls>/, ''))[0].image, '');
+});

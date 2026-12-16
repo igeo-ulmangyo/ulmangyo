@@ -27,6 +27,8 @@ export function normalize(xml) {
     tips: field(c, 'cnsmrGhvrTips'),
     source: field(c, 'infoCreatInstt'),
     day: ymd(field(c, 'recallPublictBgnde')),
+    // 상품 사진 (12/16 사용자 결정: 소비자24 가 API 로 주는 사진을 출처 표기와 함께 씀). recallImgUrls 안에 여러 겹으로 옴 → 첫 장
+    image: (/https?:[^<\s]*recallApiImage\.do\?atchmnflId=\d+/.exec(c) || [''])[0].replace(/^http:/, 'https:'),
   })).filter((r) => r.kind === '0501' && r.desc && r.reason);
 }
 

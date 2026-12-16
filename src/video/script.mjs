@@ -211,20 +211,21 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       outro,
     ];
   } else if (format === 'recall') {
-    // ⑨ 해외직구 리콜 (12/11, 수요일 점심): 상품 사진은 해외 기관 것이라 안 씀 — 글자·호멍이만. 판매처 단정 없음
+    // ⑨ 해외직구 리콜 (12/11, 수요일 점심): 12/16부터 소비자24 가 API 로 주는 상품 사진을 넣음(출처·사진 표기, 사진 없으면 글자·호멍이만). 판매처 단정 없음
     const top = data.items;
     title = `해외직구 리콜 TOP${top.length}, 집에 있나 확인!`;
     scenes = [
       { lines: ['리콜 경보'], sub: ['최근 해외직구', `리콜 TOP${top.length}`], big: true, mood: 'stop', say: `잠깐만! 해외직구 리콜 톱 ${readNum(top.length)}, 집에 있는지 퍼뜩 봐라!` },
       ...top.map((t, i) => ({
         lines: wrap(`${i + 1}. ${cut(t.desc, 22)}`, 11),
-        sub: [...wrap(cut(t.reason, 30), 14), [t.country && !/알수없음|선택/.test(t.country) ? `${t.country}산` : '', recallSource(t.source)].filter(Boolean).join(' · ')],
+        sub: [...wrap(cut(t.reason, 30), t.image ? 11 : 14), [t.country && !/알수없음|선택/.test(t.country) ? `${t.country}산` : '', recallSource(t.source)].filter(Boolean).join(' · ')],
         mood: 'warn',
+        ...(t.image ? { image: t.image } : {}),
         say: `${i + 1}번, ${t.desc}. ${t.reason} 때문에 리콜됐다.`,
         min: 4,
       })),
       { lines: ['집에 있으면'], sub: ['사용 멈추고', '구매처에 문의', '직구 전 리콜 검색!'], mood: 'idea', say: '집에 있으믄 쓰지 말고 구매처에 물어봐래이. 직구하기 전에 리콜 이력 함 검색하고!' },
-      { lines: ['출처', '소비자24'], sub: ['한국소비자원 해외리콜 정보'], mood: 'cool', say: '출처는 소비자24 해외리콜 정보다.' },
+      { lines: ['출처', '소비자24'], sub: ['한국소비자원 해외리콜 정보', '(상품 사진 포함)'], mood: 'cool', say: '출처는 소비자24 해외리콜 정보다.' },
       { lines: ['팔로우하고', '매주 확인하세요'], mood: 'bye', say: '팔로우해 놓고 매주 확인해래이! 또 보재이!' },
     ];
   } else throw new Error(`영상 대본 없음: ${format}`);

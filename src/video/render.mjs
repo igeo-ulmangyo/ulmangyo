@@ -97,7 +97,8 @@ async function download(url, file) {
   }
   try {
     const res = await fetch(url);
-    if (!res.ok) return false;
+    // 12/16: 소비자24 리콜 사진은 4할쯤이 200 + 오류 HTML 페이지 → 사진이 아니면 사진 없이
+    if (!res.ok || !/^image\//i.test(res.headers.get('content-type') || 'image/')) return false;
     writeFileSync(file, Buffer.from(await res.arrayBuffer()));
     return true;
   } catch { return false; }

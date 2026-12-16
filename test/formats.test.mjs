@@ -191,3 +191,21 @@ test('kamis fillWeek: 1주 전 값이 빈 품목을 7일 전(없으면 그 전�
   assert.deepEqual(asked, ['2026-12-04', '2026-12-03']);
   assert.deepEqual(rows.map((r) => r.week), [2500, 15000, 9000]);
 });
+
+test('recall.foreign: 첫 쪽이 다른 종류(0502·0504)만이어도 다음 쪽에서 해외리콜을 찾는다', async () => {
+  const { foreign } = await import('../src/providers/recall.mjs');
+  const item = (kind, day, n) => `<content><recallSn>S${n}</recallSn><cntntsId>${kind}</cntntsId><productNm>P</productNm><aditfield13>어린이 장난감 ${n}</aditfield13><makr>중국</makr><shrtcomCn>질식 위험으로 리콜</shrtcomCn><infoCreatInstt>CPSC</infoCreatInstt><recallPublictBgnde>${day}</recallPublictBgnde></content>`;
+  const page = (body) => `<?xml version="1.0"?><r><code>00</code><codeMsg>정상</codeMsg>${body}</r>`;
+  const pages = [
+    page(item('0504', '20261210', 1) + item('0502', '20261210', 2)),
+    page(item('0501', '20261119', 3) + item('0501', '20261118', 4)),
+    page(item('0501', '20261101', 5)),
+  ];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => { const p = Number(new URL(url).searchParams.get('pageNo')); return { ok: true, status: 200, text: async () => pages[p - 1] || page('') }; };
+  try {
+    const r = await foreign({ CONSUMER24_FOREIGN_KEY: 'k' }, { now: new Date('2026-12-16T03:00:00Z') });
+    assert.deepEqual(r.items.map((x) => x.sn), ['S3', 'S4']);
+    assert.equal(r.until, '2026-11-19');
+  } finally { globalThis.fetch = real; }
+});

@@ -33,7 +33,9 @@ export function normalize(xml) {
 // 가장 최근 공개일부터 days 일치 (소비자원 번역·게시가 2~3주 늦어서 '오늘부터 1주'로 잡으면 비어 있음).
 // 최근 공개일이 maxAge 일보다 오래됐으면 빈 결과. 최신순으로 오니 기간을 넘으면 멈춤
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
-export async function foreign(env, { now = new Date(), days = 7, maxPages = 5, maxAge = 45 } = {}) {
+// 12/16: cntntsId=0501 을 줘도 0502·0503·0504 가 섞여 오고, 첫 쪽이 통째로 다른 종류일 때가 있음(첫 리콜 글이 '2건 미만'으로 건너뜀)
+//   → 거른 뒤 빈 쪽이어도 멈추지 않고, 응답 자체가 비거나 기간을 넘을 때까지 넘김
+export async function foreign(env, { now = new Date(), days = 7, maxPages = 10, maxAge = 45 } = {}) {
   if (!enabled(env)) throw new Error('CONSUMER24_FOREIGN_KEY 가 없습니다');
   const today = new Date(now.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
   const all = [];
@@ -50,7 +52,7 @@ export async function foreign(env, { now = new Date(), days = 7, maxPages = 5, m
       if (newest < addDays(today, -maxAge)) return { since: null, until: newest, items: [] };
       since = addDays(newest, -(days - 1));
     }
-    if (!rows.length || (since && rows.some((r) => r.day < since))) break;
+    if (!xml.includes('<content>') || (since && rows.some((r) => r.day < since))) break;
   }
   const items = all.filter((r) => r.day >= since);
   return { since, until: items.map((r) => r.day).sort().at(-1), items };

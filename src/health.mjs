@@ -69,6 +69,7 @@ export const CHECKS = {
     return ['ok', '토큰 정상 (실제 공개 여부는 아래 최근 업로드 참고 — API 감사 통과 전엔 비공개)'];
   },
   async TikTok(env) {
+    if (/^(off|0|false)$/i.test(env.TIKTOK_API || '')) return ['off', 'API 업로드 끔 (앱 심사 반려 12/17) — 브라우저로 직접 올림'];
     if (!tiktok.enabled(env)) return ['off', '키 없음'];
     const priv = env.TIKTOK_PRIVACY || 'SELF_ONLY';
     return [priv === 'PUBLIC_TO_EVERYONE' ? 'ok' : 'warn', `키 있음 (직접 호출 안 함 — 아래 최근 업로드로 확인) · 공개 범위 ${priv}${priv === 'PUBLIC_TO_EVERYONE' ? '' : ' (앱 심사 통과 전)'}`];

@@ -77,7 +77,7 @@
 - [ ] 쿠팡 키는 실적 조건이 있어 늦게 나옴 → 그전까진 알리 단독으로 돈다 (①은 단독 글로 대체됨)
 - [x] 세일 특집, 쇼츠 렌더(샘플 데이터로 5개 형식 렌더 확인), 업로드 코드 3종, 링크 페이지 (테스트 27개)
 - [x] YouTube 업로드 실호출 성공 (2026-12-04, 샘플 영상 비공개 업로드 — upload/youtube.mjs 검증됨)
-- [x] TikTok 업로드 실호출 성공 (2026-12-04, Sandbox 키 + 비공개 계정 + SELF_ONLY, `auth tiktok` 으로 토큰 발급). ✅ 앱 심사 **제출 완료 (2026-12-04)**, 데모 영상 = 로컬 녹화본. ⏳ 결과 대기 (개발자 포털·메일). 심사 전엔 틱톡 계정을 **비공개 계정**으로 둬야 업로드됨. 통과 후: 정식 키로 교체·`auth tiktok` 다시·계정 공개 전환·`TIKTOK_PRIVACY=PUBLIC_TO_EVERYONE`
+- [x] TikTok 업로드 실호출 성공 (2026-12-04, Sandbox 키 + 비공개 계정 + SELF_ONLY, `auth tiktok` 으로 토큰 발급). ✅ 앱 심사 **제출 완료 (2026-12-04)**, 데모 영상 = 로컬 녹화본. ❌ **12/17 반려**('개인·테스트·사내용 앱은 정식 승인 불가, 외부용 서비스 필요' — 내 계정에만 올리는 자동화라 재신청해도 어려움, 설명만 바꿔 재신청은 안 함). 사용자 결정: 계정을 공개로 두고 **브라우저(Chrome 확장)로 영상 직접 올림**(약관상 자동화 제한은 사용자가 감수, 올릴 때마다 사용자 승인, 제휴 글은 '브랜디드 콘텐츠' 표시 확인 뒤에만), API 업로드는 `.env` `TIKTOK_API=off` 로 끔(공개 계정엔 API 가 안 올라감). 영상은 `data/shorts/<날짜>-<형식>/short-tiktok.mp4`. 심사 전엔 틱톡 계정을 **비공개 계정**으로 둬야 업로드됨. 통과 후: 정식 키로 교체·`auth tiktok` 다시·계정 공개 전환·`TIKTOK_PRIVACY=PUBLIC_TO_EVERYONE`
 - [x] 쇼츠 업로드 실키 검증 (12/6 첫 실제 게시: Threads·Instagram 공개, YouTube·TikTok 비공개 모두 성공) — 문서 기반. **YouTube·TikTok 은 감사(audit) 전엔 비공개로만 올라감** → 감사 신청 필요. Instagram 은 개발 모드(본인 계정 테스터)로 가능할 것
 - [x] 링크 페이지 공개 (GitHub Pages)
 - [x] YouTube API 감사 신청 **제출 완료 (2026-12-04)** — 증빙 `docs/audit/`, 이용약관 `docs/terms.html`. ✅ 12/7 Actions 업로드(YT_PRIVACY 없음 → public)가 실제 공개로 보임(oEmbed 200, 잠금 없음) → `.env` 도 `YT_PRIVACY=public`. 감사 답장 메일은 아직 확인 안 함

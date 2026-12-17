@@ -235,3 +235,10 @@ test('kamis retry·eachCategory: 5xx 는 다시, 안 되는 부류만 빼고, �
     await assert.rejects(eachCategory(['200', '400'], async () => { throw new Error('HTTP 500'); }, { gap: 0 }), /500/);
   } finally { console.warn = warn; }
 });
+
+test('tiktok.enabled: TIKTOK_API=off 면 키가 있어도 끔', async () => {
+  const { enabled } = await import('../src/upload/tiktok.mjs');
+  const keys = { TIKTOK_CLIENT_KEY: 'a', TIKTOK_CLIENT_SECRET: 'b', TIKTOK_REFRESH_TOKEN: 'c' };
+  assert.equal(enabled(keys), true);
+  assert.equal(enabled({ ...keys, TIKTOK_API: 'off' }), false);
+});

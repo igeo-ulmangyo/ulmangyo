@@ -7,7 +7,9 @@ import { readFileSync, statSync } from 'node:fs';
 export const id = 'tiktok';
 const API = 'https://open.tiktokapis.com/v2';
 
+// TIKTOK_API=off: API 업로드를 끔 (12/17 앱 심사 반려 → 계정을 공개로 두고 브라우저로 올림. 공개 계정엔 API 가 안 올라감)
 export function enabled(env) {
+  if (/^(off|0|false)$/i.test(env.TIKTOK_API || '')) return false;
   return Boolean(env.TIKTOK_CLIENT_KEY && env.TIKTOK_CLIENT_SECRET && env.TIKTOK_REFRESH_TOKEN);
 }
 

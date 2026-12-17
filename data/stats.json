@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T11:15:07.647Z",
+ "updated": "2026-12-17T12:02:11.919Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -654,7 +654,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -674,6 +674,30 @@
     "views": 15,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18105981170436005": {
+   "at": "2026-12-17T11:19:06.927Z",
+   "format": "compare",
+   "keyword": "커튼 조명",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 1,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

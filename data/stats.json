@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T12:08:46.627Z",
+ "updated": "2026-12-17T11:15:07.647Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -302,7 +302,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 7,
-     "views": 79
+     "views": 78
     }
    },
    "facebook": {
@@ -336,7 +336,7 @@
     "retention": {
      "avgPct": 24,
      "avgSec": 4,
-     "views": 48
+     "views": 47
     }
    },
    "facebook": {
@@ -348,7 +348,7 @@
    "format": "trending",
    "keyword": "루돌프 머리띠",
    "threads": {
-    "views": 1,
+    "views": 2,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -370,7 +370,7 @@
     "retention": {
      "avgPct": 33,
      "avgSec": 7,
-     "views": 112
+     "views": 111
     }
    },
    "facebook": {
@@ -445,7 +445,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 120,
+    "views": 121,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -486,9 +486,9 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 139,
-     "avgSec": 29,
-     "views": 36
+     "avgPct": 94,
+     "avgSec": 19,
+     "views": 71
     }
    }
   },
@@ -518,7 +518,12 @@
    "youtube": {
     "views": 46,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 15,
+     "avgSec": 4,
+     "views": 47
+    }
    }
   },
   "18131248412478075": {
@@ -545,9 +550,14 @@
     "views": 0
    },
    "youtube": {
-    "views": 82,
+    "views": 88,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 48,
+     "avgSec": 10,
+     "views": 17
+    }
    }
   },
   "18043637480890213": {
@@ -555,7 +565,7 @@
    "format": "betrayal",
    "keyword": "문걸이 수납걸이",
    "threads": {
-    "views": 0,
+    "views": 2,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -584,7 +594,7 @@
    "format": "quiz",
    "keyword": "크리스마스 양말",
    "threads": {
-    "views": 0,
+    "views": 2,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -594,19 +604,53 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 1,
-    "reach": 0,
+    "views": 4,
+    "reach": 4,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 38,
+    "likes": 0,
+    "comments": 0
    }
   },
   "18205878481388001": {
    "at": "2026-12-16T12:01:46.236Z",
    "format": "recall",
    "keyword": "해외직구 리콜",
+   "threads": {
+    "views": 4,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 15,
+    "reach": 13,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 59,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "17918570463578765": {
+   "at": "2026-12-17T02:52:58.284Z",
+   "format": "poll",
+   "keyword": "맥세이프 보조배터리",
    "threads": {
     "views": 0,
     "likes": 0,
@@ -618,13 +662,18 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 1,
-    "reach": 0,
+    "views": 4,
+    "reach": 5,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 15,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

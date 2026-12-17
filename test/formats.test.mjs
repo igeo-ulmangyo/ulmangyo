@@ -220,3 +220,18 @@ test('recall.normalize: 여러 겹 recallImgUrls 에서 첫 사진 주소를 htt
   assert.equal(normalize(xml)[0].image, 'https://www.consumer.go.kr/openapi/recall/contents/recallApiImage.do?atchmnflId=111');
   assert.equal(normalize(xml.replace(/<recallImgUrls>[\s\S]*<\/recallImgUrls>/, ''))[0].image, '');
 });
+
+test('kamis retry·eachCategory: 5xx 는 다시, 안 되는 부류만 빼고, 전부 실패면 오류', async () => {
+  const { retry, eachCategory } = await import('../src/providers/kamis.mjs');
+  let n = 0;
+  assert.equal(await retry(async () => { if (++n < 3) throw Object.assign(new Error('HTTP 500'), { retry: true }); return 'ok'; }, { wait: 1 }), 'ok');
+  n = 0;
+  await assert.rejects(retry(async () => { n++; throw Object.assign(new Error('HTTP 401'), { retry: false }); }, { wait: 1 }), /401/);
+  assert.equal(n, 1);
+  const warn = console.warn; console.warn = () => {};
+  try {
+    const rows = await eachCategory(['200', '400', '500'], async (c) => { if (c === '400') throw new Error('HTTP 500'); return [{ category: c }]; }, { gap: 0 });
+    assert.deepEqual(rows.map((r) => r.category), ['200', '500']);
+    await assert.rejects(eachCategory(['200', '400'], async () => { throw new Error('HTTP 500'); }, { gap: 0 }), /500/);
+  } finally { console.warn = warn; }
+});

@@ -35,6 +35,29 @@ export function normalize(json, category, regday) {
   return [...best.values()];
 }
 
+// 12/17 확인: KAMIS 서버가 같은 요청에도 가끔 HTTP 500 을 주고(24번 중 5번, 조합 무작위), 몰아서 부르면 연결을 끊음(ECONNRESET).
+// → 5xx·연결 오류는 쉬었다가 다시(최대 4번), 부류끼리는 한 번에 하나씩 조금 띄워서. 그래도 안 되는 부류만 빼고 진행
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export async function retry(fn, { tries = 4, wait = 1500 } = {}) {
+  for (let a = 1; ; a++) {
+    try { return await fn(); } catch (e) {
+      const again = e.retry ?? (e.name === 'TypeError' || e.name === 'TimeoutError'); // fetch 연결 실패·시간 초과
+      if (!again || a >= tries) throw e;
+      await sleep(wait * a);
+    }
+  }
+}
+// 부류마다 차례로. 실패한 부류는 빈 값(경고만), 전부 실패면 오류 → 공공데이터포털로 대체
+export async function eachCategory(cats, get, { gap = 300 } = {}) {
+  const out = []; let fail = 0, last;
+  for (const [k, cat] of cats.entries()) {
+    if (k && gap) await sleep(gap);
+    try { out.push(...(await get(cat))); } catch (e) { fail++; last = e; console.warn(`kamis: 부류 ${CATEGORIES[cat] || cat} 건너뜀 (${e.message})`); }
+  }
+  if (fail === cats.length) throw last;
+  return out;
+}
+
 async function daily(category, env, country, regday) {
   const params = new URLSearchParams({
     action: 'dailyPriceByCategoryList',
@@ -45,9 +68,11 @@ async function daily(category, env, country, regday) {
     p_regday: regday, // 12/7 실키 확인: 날짜를 안 주면 error_code 200(자료 없음), 주말·공휴일은 001
   });
   if (country) params.set('p_country_code', String(country));
-  const res = await fetch(`${ENDPOINT}?${params}`);
-  if (!res.ok) throw new Error(`kamis: HTTP ${res.status}`);
-  const json = await res.json();
+  const json = await retry(async () => {
+    const res = await fetch(`${ENDPOINT}?${params}`, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw Object.assign(new Error(`kamis: HTTP ${res.status}`), { retry: res.status >= 500 });
+    return res.json();
+  });
   const code = json?.data?.error_code ?? (Array.isArray(json?.data) ? json.data[0] : undefined);
   if (code && code !== '000' && code !== '001') throw new Error(`kamis: error_code ${code}`); // 001 = 데이터 없음
   return normalize(json, category, regday);
@@ -75,7 +100,7 @@ export async function fillWeek(rows, regday, fetchDay) {
 
 export async function market(env, { country = 2100, now = new Date(), days = 10 } = {}) {
   const cats = Object.keys(CATEGORIES);
-  const all = (regday, c) => Promise.all(cats.map((cat) => daily(cat, env, c, regday))).then((r) => r.flat());
+  const all = (regday, c) => eachCategory(cats, (cat) => daily(cat, env, c, regday));
   for (let back = 0; back < days; back++) {
     const regday = kstDay(new Date(now.getTime() - back * 86400e3));
     let rows = await all(regday, country);

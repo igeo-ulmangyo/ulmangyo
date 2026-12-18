@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T11:15:09.941Z",
+ "updated": "2026-12-18T12:02:21.266Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -743,7 +743,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -763,6 +763,30 @@
     "views": 1,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18120667895026278": {
+   "at": "2026-12-18T11:19:20.912Z",
+   "format": "basket",
+   "keyword": "크리스마스 홈파티",
+   "threads": {
+    "views": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

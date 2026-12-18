@@ -67,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lunch-short
-          path: data/shorts/*/short-tiktok.mp4
+          path: data/shorts/*/short.mp4
           retention-days: 1
           if-no-files-found: ignore
       - name: 게시 기록 저장

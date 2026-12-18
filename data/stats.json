@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T12:02:11.919Z",
+ "updated": "2026-12-18T11:15:09.941Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -336,7 +336,7 @@
     "retention": {
      "avgPct": 24,
      "avgSec": 4,
-     "views": 47
+     "views": 48
     }
    },
    "facebook": {
@@ -368,9 +368,22 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 33,
-     "avgSec": 7,
-     "views": 111
+     "avgPct": 42,
+     "avgSec": 9,
+     "views": 113,
+     "curve": [
+      100,
+      100,
+      100,
+      64,
+      55,
+      18,
+      18,
+      18,
+      9,
+      9,
+      9
+     ]
     }
    },
    "facebook": {
@@ -463,7 +476,7 @@
    "format": "poll",
    "keyword": "맥세이프 차량 거치대",
    "threads": {
-    "views": 0,
+    "views": 1,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -482,13 +495,13 @@
     "views": 0
    },
    "youtube": {
-    "views": 69,
+    "views": 70,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 94,
      "avgSec": 19,
-     "views": 71
+     "views": 69
     }
    }
   },
@@ -555,8 +568,21 @@
     "comments": 0,
     "retention": {
      "avgPct": 48,
-     "avgSec": 10,
-     "views": 17
+     "avgSec": 11,
+     "views": 80,
+     "curve": [
+      109,
+      109,
+      109,
+      73,
+      55,
+      18,
+      18,
+      18,
+      18,
+      9,
+      9
+     ]
     }
    }
   },
@@ -586,7 +612,12 @@
    "youtube": {
     "views": 40,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 40
+    }
    }
   },
   "18138883423782593": {
@@ -642,7 +673,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 59,
+    "views": 58,
     "likes": 0,
     "comments": 0
    }
@@ -662,8 +693,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
-    "reach": 5,
+    "views": 8,
+    "reach": 8,
     "saved": 0,
     "shares": 0
    },
@@ -671,7 +702,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 15,
+    "views": 41,
     "likes": 0,
     "comments": 0
    }
@@ -691,13 +722,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 1,
-    "reach": 0,
+    "views": 5,
+    "reach": 4,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 39,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18290406403293827": {
+   "at": "2026-12-18T02:12:14.328Z",
+   "format": "poll",
+   "keyword": "C타입 케이블 고속충전",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 4,
+    "reach": 3,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 1,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

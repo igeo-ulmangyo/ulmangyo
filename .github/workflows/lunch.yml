@@ -62,6 +62,14 @@ jobs:
             echo "AUTO_PUBLISH 가 꺼져 있어 미리보기만 합니다"
             node src/cli.mjs lunch
           fi
+      - name: 틱톡 수동 업로드용 영상 보관 (1일)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lunch-short
+          path: data/shorts/*/short-tiktok.mp4
+          retention-days: 1
+          if-no-files-found: ignore
       - name: 게시 기록 저장
         run: |
           if [ -n "$(git status --porcelain data)" ]; then

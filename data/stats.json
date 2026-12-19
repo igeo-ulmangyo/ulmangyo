@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T12:02:21.266Z",
+ "updated": "2026-12-19T11:15:06.155Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -417,7 +417,7 @@
     "retention": {
      "avgPct": 76,
      "avgSec": 15,
-     "views": 83,
+     "views": 82,
      "curve": [
       146,
       123,
@@ -464,7 +464,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 11,
-     "views": 120
+     "views": 121
     }
    },
    "facebook": {
@@ -535,7 +535,7 @@
     "retention": {
      "avgPct": 15,
      "avgSec": 4,
-     "views": 47
+     "views": 46
     }
    }
   },
@@ -569,7 +569,7 @@
     "retention": {
      "avgPct": 48,
      "avgSec": 11,
-     "views": 80,
+     "views": 92,
      "curve": [
       109,
       109,
@@ -610,7 +610,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 40,
+    "views": 39,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -635,8 +635,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
-    "reach": 4,
+    "views": 5,
+    "reach": 5,
     "saved": 0,
     "shares": 0
    },
@@ -646,7 +646,12 @@
    "youtube": {
     "views": 38,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 30,
+     "avgSec": 6,
+     "views": 38
+    }
    }
   },
   "18205878481388001": {
@@ -664,8 +669,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 15,
-    "reach": 13,
+    "views": 17,
+    "reach": 14,
     "saved": 0,
     "shares": 0
    },
@@ -675,7 +680,12 @@
    "youtube": {
     "views": 58,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 56,
+     "avgSec": 22,
+     "views": 58
+    }
    }
   },
   "17918570463578765": {
@@ -704,7 +714,12 @@
    "youtube": {
     "views": 41,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 45,
+     "avgSec": 9,
+     "views": 15
+    }
    }
   },
   "18105981170436005": {
@@ -751,8 +766,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
-    "reach": 3,
+    "views": 7,
+    "reach": 6,
     "saved": 0,
     "shares": 0
    },
@@ -780,13 +795,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 107,
+    "reach": 100,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 74,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18176479024486040": {
+   "at": "2026-12-19T02:51:13.729Z",
+   "format": "poll",
+   "keyword": "무선 이어폰 케이스",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 23,
+    "reach": 21,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 2,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

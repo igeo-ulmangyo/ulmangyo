@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T11:15:06.155Z",
+ "updated": "2026-12-19T11:55:13.111Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -816,7 +816,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -836,6 +836,30 @@
     "views": 2,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18145614862617102": {
+   "at": "2026-12-19T11:18:17.661Z",
+   "format": "trending",
+   "keyword": "산타 모자",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

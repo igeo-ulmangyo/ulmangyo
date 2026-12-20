@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T11:55:13.111Z",
+ "updated": "2026-12-20T11:15:05.882Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -37,7 +37,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 15,
+    "views": 16,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -364,7 +364,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 113,
+    "views": 114,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -442,7 +442,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 28,
+    "views": 29,
     "likes": 0,
     "replies": 1,
     "reposts": 0,
@@ -501,7 +501,7 @@
     "retention": {
      "avgPct": 94,
      "avgSec": 19,
-     "views": 69
+     "views": 70
     }
    }
   },
@@ -569,7 +569,7 @@
     "retention": {
      "avgPct": 48,
      "avgSec": 11,
-     "views": 92,
+     "views": 88,
      "curve": [
       109,
       109,
@@ -616,7 +616,7 @@
     "retention": {
      "avgPct": 0,
      "avgSec": 0,
-     "views": 40
+     "views": 39
     }
    }
   },
@@ -644,7 +644,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 38,
+    "views": 39,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -716,9 +716,9 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 45,
+     "avgPct": 47,
      "avgSec": 9,
-     "views": 15
+     "views": 41
     }
    }
   },
@@ -748,7 +748,12 @@
    "youtube": {
     "views": 39,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 18,
+     "avgSec": 5,
+     "views": 39
+    }
    }
   },
   "18290406403293827": {
@@ -777,7 +782,12 @@
    "youtube": {
     "views": 1,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 1
+    }
    }
   },
   "18120667895026278": {
@@ -804,7 +814,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 74,
+    "views": 73,
     "likes": 0,
     "comments": 0
    }
@@ -824,8 +834,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 23,
-    "reach": 21,
+    "views": 30,
+    "reach": 28,
     "saved": 0,
     "shares": 0
    },
@@ -843,7 +853,7 @@
    "format": "trending",
    "keyword": "산타 모자",
    "threads": {
-    "views": 0,
+    "views": 1,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -853,13 +863,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 1,
+    "views": 6,
+    "reach": 5,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 91,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18141976858794600": {
+   "at": "2026-12-20T02:46:42.522Z",
+   "format": "poll",
+   "keyword": "휴대폰 링홀더",
+   "threads": {
+    "views": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 8,
+    "reach": 7,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 47,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T11:54:56.584Z",
+ "updated": "2026-12-21T11:15:06.385Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -712,7 +712,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 41,
+    "views": 42,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -816,7 +816,12 @@
    "youtube": {
     "views": 73,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 58,
+     "avgSec": 11,
+     "views": 73
+    }
    }
   },
   "18176479024486040": {
@@ -845,7 +850,12 @@
    "youtube": {
     "views": 2,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 2
+    }
    }
   },
   "18145614862617102": {
@@ -853,7 +863,7 @@
    "format": "trending",
    "keyword": "산타 모자",
    "threads": {
-    "views": 1,
+    "views": 2,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -892,8 +902,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 8,
-    "reach": 7,
+    "views": 9,
+    "reach": 8,
     "saved": 0,
     "shares": 0
    },
@@ -901,7 +911,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 47,
+    "views": 54,
     "likes": 0,
     "comments": 0
    }
@@ -910,6 +920,35 @@
    "at": "2026-12-20T11:19:36.424Z",
    "format": "market",
    "keyword": "부산 장바구니 물가",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 21,
+    "reach": 19,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 220,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18159126991558089": {
+   "at": "2026-12-21T02:58:32.029Z",
+   "format": "poll",
+   "keyword": "노트북 거치대",
    "threads": {
     "views": 0,
     "likes": 0,
@@ -921,13 +960,18 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 1,
-    "reach": 0,
+    "views": 9,
+    "reach": 8,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 5,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

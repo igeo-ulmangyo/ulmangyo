@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T11:15:06.879Z",
+ "updated": "2026-12-22T12:04:06.435Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -856,7 +856,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -876,6 +876,30 @@
     "views": 36,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "17974790960963119": {
+   "at": "2026-12-22T11:18:34.492Z",
+   "format": "trending",
+   "keyword": "무선 진공 청소기 미니",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 1,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

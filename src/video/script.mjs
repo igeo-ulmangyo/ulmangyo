@@ -68,7 +68,7 @@ function verdictSay(picks) {
 const FORMAT_TAGS = {
   compare: ['최저가', '가격비교'], single: ['최저가', '알리익스프레스'], betrayal: ['최저가', '실결제금액'],
   quiz: ['가격맞히기', '가성비'], poll: ['가격맞히기', '이거얼마같노'], basket: ['장바구니', '가성비템'], trending: ['유행템', '알리익스프레스'],
-  market: ['장바구니물가', '물가', '부산'], recall: ['리콜', '해외직구', '안전'], drop: ['최저가갱신', '알리익스프레스', '할인'],
+  market: ['장바구니물가', '물가', '부산'], recall: ['리콜', '해외직구', '안전'], recallkr: ['리콜', '국내리콜', '안전'], drop: ['최저가갱신', '알리익스프레스', '할인'],
 };
 const tagify = (s) => String(s || '').replace(/[^가-힣A-Za-z0-9]/g, '');
 export function hashtags(r) {
@@ -76,7 +76,7 @@ export function hashtags(r) {
   return [...new Set(['이거얼만교', ...(FORMAT_TAGS[r.format] || ['최저가']), kw, r.sale ? '세일' : null].filter(Boolean))].slice(0, 5);
 }
 // 12/11: 키워드 태그('LED네온사인')는 보는 사람이 거의 없어 조회 0 → 사람 많은 넓은 주제로 (팔로워 0 계정은 주제 태그가 거의 유일한 노출 통로)
-const TOPICS = { market: '물가', recall: '해외직구', single: '알리익스프레스', trending: '알리익스프레스', drop: '알리익스프레스', quiz: '가성비', poll: '가성비', basket: '가성비템' };
+const TOPICS = { market: '물가', recall: '해외직구', recallkr: '리콜', single: '알리익스프레스', trending: '알리익스프레스', drop: '알리익스프레스', quiz: '가성비', poll: '가성비', basket: '가성비템' };
 export const topicTag = (r) => TOPICS[r.format] || '쇼핑';
 
 export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = {}) {
@@ -209,6 +209,24 @@ export function buildScript(r, { now = new Date(), handle = 'igeo.ulmangyo' } = 
       ...(down.length ? [{ lines: ['📉 내린 것'], sub: down.map(row), mood: 'happy', say: `${say(down, '내렸다')}. 이거 사라!`, min: 4 }] : []),
       { lines: ['출처', data.source === 'atprice' ? '공공데이터포털' : 'KAMIS'], sub: ['한국농수산식품유통공사'], mood: 'cool', say: '장 보기 전에 함 보고 가래이.' },
       outro,
+    ];
+  } else if (format === 'recallkr') {
+    // 국내 공산품 리콜 (12/23, 토요일 점심): 해외직구 리콜과 같은 구성, 업체명·'국내' 표기
+    const top = data.items;
+    title = `국내 리콜 TOP${top.length}, 집에 있나 확인!`;
+    scenes = [
+      { lines: ['리콜 경보'], sub: ['최근 국내', `리콜 TOP${top.length}`], big: true, mood: 'stop', say: `잠깐만! 국내 리콜 톱 ${readNum(top.length)}, 집에 있는지 퍼뜩 봐라!` },
+      ...top.map((t, i) => ({
+        lines: wrap(`${i + 1}. ${cut(t.desc, 22)}`, 11),
+        sub: [...wrap(cut(t.reason, 30), t.image ? 11 : 14), t.company || ''].filter(Boolean),
+        mood: 'warn',
+        ...(t.image ? { image: t.image } : {}),
+        say: `${i + 1}번, ${t.desc}. ${t.reason} 때문에 리콜됐다.`,
+        min: 4,
+      })),
+      { lines: ['집에 있으면'], sub: ['사용 멈추고', '업체·구매처에', '문의하세요'], mood: 'idea', say: '집에 있으믄 쓰지 말고 업체나 산 데 물어봐래이!' },
+      { lines: ['출처', '소비자24'], sub: ['한국소비자원 리콜 정보', '(상품 사진 포함)'], mood: 'cool', say: '출처는 소비자24 리콜 정보다.' },
+      { lines: ['팔로우하고', '매주 확인하세요'], mood: 'bye', say: '팔로우해 놓고 매주 확인해래이! 또 보재이!' },
     ];
   } else if (format === 'recall') {
     // ⑨ 해외직구 리콜 (12/11, 수요일 점심): 12/16부터 소비자24 가 API 로 주는 상품 사진을 넣음(출처·사진 표기, 사진 없으면 글자·호멍이만). 판매처 단정 없음

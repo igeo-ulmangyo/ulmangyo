@@ -63,7 +63,7 @@ async function makeVideo(r, mock, now = new Date()) {
   const script = buildScript(r, { now, handle: process.env.THREADS_HANDLE || undefined });
   const dir = join(ROOT, 'data', 'shorts', `${kstDate(now)}-${r.format}`);
   const file = await render(script, dir, process.env, {
-    footer: mock ? '샘플 데이터 · 실제 가격 아님' : r.format === 'recall' ? '출처·사진: 소비자24 해외리콜 정보 (한국소비자원)' : `${kstStamp(now)} 기준 · 가격은 바뀔 수 있어요`,
+    footer: mock ? '샘플 데이터 · 실제 가격 아님' : r.format === 'recall' ? '출처·사진: 소비자24 해외리콜 정보 (한국소비자원)' : r.format === 'recallkr' ? '출처·사진: 소비자24 리콜 정보 (한국소비자원)' : `${kstStamp(now)} 기준 · 가격은 바뀔 수 있어요`,
   });
   return { script, file };
 }

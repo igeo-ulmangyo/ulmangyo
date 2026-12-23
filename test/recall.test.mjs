@@ -44,3 +44,38 @@ test('리콜 글: 링크 없음·출처 표기·500자 이내, 영상 대본은 
   assert.match(s.scenes[1].say, /때문에 리콜됐다/);
   assert.equal(topicTag(r), '해외직구');
 });
+
+import { goodsReason, goodsName, pickGoods, normalizeGoods } from '../src/providers/recall.mjs';
+import { composeRecallKr } from '../src/formats.mjs';
+
+test('국내 리콜: 사유·제품명 정리', () => {
+  assert.equal(goodsReason('', 'ㅇ 총 납 기준치 1.4배 초과 - 부위: 연결 고리 - 측정값: 127 mg/kg'), '총 납 기준치 1.4배 초과');
+  assert.equal(goodsReason('적합성평가 취소 처분 (적합성평가번호: PZr-AIRPRO01)', ''), '적합성평가 취소 처분');
+  assert.equal(goodsReason('', 'ㅇ 기준치 ① 317.4배, ② 228.8배 초과'), '기준치 317.4배, 228.8배 초과');
+  assert.equal(goodsName('중의류(아섬)(아동용 섬유제품)'), '아동용 중의류');
+  assert.equal(goodsName('기타완구(완구)'), '기타완구');
+  assert.equal(goodsName('전기요'), '전기요');
+});
+
+test('국내 리콜: 아이용은 최대 2개, 같은 제품명 하나만, 사진 URL 은 첫 장', () => {
+  const xml = (sn, nm, inj, day) => `<content><recallSn>${sn}</recallSn><cntntsId>0101</cntntsId><productNm>${nm}</productNm><bsnmNm>업체</bsnmNm><shrtcomCn></shrtcomCn><injryCauseResult>${inj}</injryCauseResult><recallPublictBgnde>${day}</recallPublictBgnde><recallImgUrls><![CDATA[http://x/recallApiImage.do?atchmnflId=1,http://x/recallApiImage.do?atchmnflId=2]]></recallImgUrls></content>`;
+  const rows = normalizeGoods([
+    xml('a', '기타완구(완구)', '납 초과', '20261210'), xml('b', '어린이용 장신구', '납 초과', '20261210'),
+    xml('c', '기타완구(완구)', '납 초과', '20261211'), xml('d', '아동용 가방', '프탈레이트 초과', '20261212'), xml('e', '전기요', '과열 화재 위험', '20261201'),
+  ].join(''));
+  assert.equal(rows[0].image, 'https://x/recallApiImage.do?atchmnflId=1');
+  const top = pickGoods(rows, { n: 3 });
+  assert.equal(top.length, 3);
+  assert.ok(top.some((r) => r.desc === '전기요'));
+  assert.equal(new Set(top.map((r) => r.desc)).size, 3);
+  assert.equal(pickGoods(rows, { n: 3, used: new Set(['e']) }).some((r) => r.sn === 'e'), false);
+});
+
+test('국내 리콜 글: 출처·500자 이하, 2건 미만이면 건너뜀', () => {
+  const it = (d) => ({ desc: d, company: '업체', reason: '납 기준치 초과' });
+  const p = composeRecallKr([it('가'), it('나'), it('다')], { since: '2026-12-01', until: '2026-12-14' });
+  assert.match(p.body, /국내 리콜 TOP3/);
+  assert.match(p.body, /출처: 소비자24/);
+  assert.ok(!p.linked?.length);
+  assert.ok(composeRecallKr([it('가')]).skip);
+});

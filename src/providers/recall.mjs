@@ -28,7 +28,7 @@ export function normalize(xml) {
     source: field(c, 'infoCreatInstt'),
     day: ymd(field(c, 'recallPublictBgnde')),
     // 상품 사진 (12/16 사용자 결정: 소비자24 가 API 로 주는 사진을 출처 표기와 함께 씀). recallImgUrls 안에 여러 겹으로 옴 → 첫 장
-    image: (/https?:[^<\s]*recallApiImage\.do\?atchmnflId=\d+/.exec(c) || [''])[0].replace(/^http:/, 'https:'),
+    image: (/https?:[^<\s,]*recallApiImage\.do\?atchmnflId=\d+/.exec(c) || [''])[0].replace(/^http:/, 'https:'),
   })).filter((r) => r.kind === '0501' && r.desc && r.reason);
 }
 
@@ -70,4 +70,76 @@ export function pickTop(items, { n = 3, used = new Set() } = {}) {
     .sort((a, b) => score(b) - score(a) || b.day.localeCompare(a.day))
     .filter((r) => { const k = r.desc.replace(/\s/g, ''); if (seen.has(k)) return false; seen.add(k); return true; })
     .slice(0, n);
+}
+
+// ── 국내 공산품 리콜 (cntntsId 0101, 12/23 추가: 토요일 점심) ──────────────────────────────────────────
+// 필드가 해외리콜과 다름: productNm 제품명, bsnmNm 업체, shrtcomCn(비는 일이 많음)·injryCauseResult 사유, infoCreatInstt 출처 기관
+export const goodsEnabled = (env) => Boolean(env.CONSUMER24_GOODS_KEY);
+
+// 'ㅇ 총 납 기준치 1.4배 초과 - 부위: 연결 고리 ... - 측정값: ...' → '총 납 기준치 1.4배 초과'
+export function goodsReason(shrt, inj) {
+  const src = String(shrt || '').trim() || String(inj || '');
+  const first = src.split(/\r?\n/).map((l) => l.trim()).find((l) => l && !/^[-\d.\s]*$/.test(l)) || '';
+  return first.replace(/^ㅇ\s*/, '').replace(/\s+-\s*(부위|측정값|시험|기준).*$/, '').replace(/\s*\([^)]*번호[^)]*\)/g, '').replace(/\s*[①-⑩]\s*/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.。]$/, '');
+}
+// '중의류(아섬)(아동용 섬유제품)' → '아동용 중의류', '기타완구(완구)' → '기타완구'
+export function goodsName(s) {
+  const name = String(s || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  return /아동용|어린이용/.test(s) && !/^(아동|어린이)/.test(name) ? `아동용 ${name}` : name;
+}
+const IMG = /https?:[^<\s,]*recallApiImage\.do\?atchmnflId=\d+/;
+
+export function normalizeGoods(xml) {
+  return String(xml).split('<content>').slice(1).map((c) => ({
+    sn: field(c, 'recallSn'),
+    kind: field(c, 'cntntsId'),
+    name: field(c, 'productNm'),
+    desc: goodsName(field(c, 'productNm')),
+    company: field(c, 'bsnmNm').replace(/^\s*(주\)|\(주\)|㈜|주식회사)\s*/, '').replace(/\s*(주식회사|㈜)\s*$/, '').trim(),
+    reason: goodsReason(field(c, 'shrtcomCn'), field(c, 'injryCauseResult')),
+    tips: field(c, 'cnsmrGhvrTips'),
+    source: field(c, 'infoCreatInstt'),
+    day: ymd(field(c, 'recallPublictBgnde')),
+    image: (IMG.exec(c) || [''])[0].replace(/^http:/, 'https:'),
+  })).filter((r) => r.kind === '0101' && r.desc && r.reason && r.day);
+}
+
+// 가장 최근 공개일부터 days 일치. 국내 리콜은 한 주에 수십 건이라 3쪽(300건)이면 충분
+export async function goods(env, { now = new Date(), days = 14, maxPages = 4, maxAge = 45 } = {}) {
+  if (!goodsEnabled(env)) throw new Error('CONSUMER24_GOODS_KEY 가 없습니다');
+  const today = new Date(now.getTime() + 9 * 3600e3).toISOString().slice(0, 10);
+  const all = [];
+  let since = null;
+  for (let page = 1; page <= maxPages; page++) {
+    const q = new URLSearchParams({ serviceKey: env.CONSUMER24_GOODS_KEY, pageNo: page, cntPerPage: 100, cntntsId: '0101' });
+    const res = await fetch(`${ENDPOINT}?${q}`, { signal: AbortSignal.timeout(30000) });
+    const xml = await res.text();
+    if (!res.ok || field(xml, 'code') !== '00') throw new Error(`소비자24 ${res.status} ${field(xml, 'codeMsg') || xml.slice(0, 100)}`);
+    const rows = normalizeGoods(xml).filter((r) => r.day <= today);
+    all.push(...rows);
+    if (!since && all.length) {
+      const newest = all.map((r) => r.day).sort().at(-1);
+      if (newest < addDays(today, -maxAge)) return { since: null, until: newest, items: [] };
+      since = addDays(newest, -(days - 1));
+    }
+    if (!xml.includes('<content>') || (since && rows.length && rows.every((r) => r.day < since))) break;
+  }
+  const items = all.filter((r) => r.day >= since);
+  return { since, until: items.map((r) => r.day).sort().at(-1), items };
+}
+
+// 글에 올릴 TOP: 아이용·화재·유해물질 위험 > 사진 있음 > 최신. 같은 제품명은 하나만, 예전에 쓴 sn 제외
+const GOODS_RISK = /질식|영유아|어린이|아동|유아|완구|화재|화상|감전|폭발|과열|발화|납|프탈레이트|카드뮴|발암|붕소|방부제|포름알데히드|기준치/;
+export function pickGoods(items, { n = 3, used = new Set() } = {}) {
+  const score = (r) => (GOODS_RISK.test(r.reason) ? 3 : 0) + (/아동|어린이|완구|유아/.test(r.name + r.reason) ? 1 : 0) + (r.image ? 1 : 0);
+  const seen = new Set();
+  return [...items]
+    .filter((r) => !used.has(r.sn))
+    .sort((a, b) => score(b) - score(a) || b.day.localeCompare(a.day))
+    .filter((r) => { const k = r.desc.replace(/\s/g, ''); if (seen.has(k)) return false; seen.add(k); return true; })
+    .reduce((acc, r) => { // 아이용 제품만 3개가 되지 않게 최대 2개 (전기·화재 등 다른 위험이 하나는 들어가게)
+      const kid = /아동|어린이|완구|유아/.test(r.name + r.reason);
+      if (acc.length < n && !(kid && acc.filter((x) => /아동|어린이|완구|유아/.test(x.name + x.reason)).length >= 2)) acc.push(r);
+      return acc;
+    }, []);
 }

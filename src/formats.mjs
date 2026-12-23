@@ -298,3 +298,26 @@ export function composeRecall(items, { since, until } = {}) {
   }
   return { skip: '리콜 글이 500자를 넘음' };
 }
+
+// 국내 리콜 TOP3 (12/23, 토요일 점심 — 링크 없음). 소비자24 공산품 리콜 정보를 그대로, 업체명은 공개된 리콜 공지 그대로
+const recallKrLine = (r, i) => lines(
+  `${['1️⃣', '2️⃣', '3️⃣'][i]} ${r.desc}${r.company ? ` (${r.company})` : ''}`,
+  `→ ${r.reason}`,
+);
+export function composeRecallKr(items, { since, until } = {}) {
+  if (items.length < 2) return { skip: '국내 리콜 2건 미만' };
+  const md = (d) => d.replace(/^\d{4}-0?(\d+)-0?(\d+)$/, '$1/$2');
+  const build = (list) => lines(
+    `🚨 국내 리콜 TOP${list.length}`,
+    `(소비자24 ${since ? md(since) + '~' : ''}${until ? md(until) : ''} 공개분 · 국내에서 리콜된 제품)`,
+    '',
+    ...list.flatMap((r, i) => [recallKrLine(r, i), '']),
+    '집에 같은 제품이 있으면 사용을 멈추고 업체·구매처에 문의하세요.',
+    '출처: 소비자24 리콜정보 (한국소비자원)',
+  );
+  for (let n = items.length; n >= 2; n--) {
+    const body = build(items.slice(0, n));
+    if (len(body) <= THREADS_LIMIT) return { ...finish(body, [], []), count: n };
+  }
+  return { skip: '국내 리콜 글이 500자를 넘음' };
+}

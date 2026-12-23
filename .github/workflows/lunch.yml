@@ -55,6 +55,7 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
           CONSUMER24_FOREIGN_KEY: ${{ secrets.CONSUMER24_FOREIGN_KEY }}
+          CONSUMER24_GOODS_KEY: ${{ secrets.CONSUMER24_GOODS_KEY }}
         run: |
           if [ "${{ vars.AUTO_PUBLISH }}" = "true" ]; then
             node src/cli.mjs lunch --publish

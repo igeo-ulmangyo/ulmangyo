@@ -58,7 +58,7 @@ function mascotFile(env, name) {
 function ff(env, args, cwd) {
   const r = spawnSync(ffmpegBin(env), ['-y', '-hide_banner', '-loglevel', 'error', ...args], { cwd, encoding: 'utf8' });
   if (r.error) throw new Error(`ffmpeg 실행 실패 (${r.error.message}). FFMPEG_PATH 확인`);
-  if (r.status) throw new Error(`ffmpeg: ${r.stderr.slice(-800)}`);
+  if (r.status || r.signal) throw new Error(`ffmpeg: ${r.signal ? '시그널 ' + r.signal + ' 로 끊김(메모리 부족 추정) ' : ''}${(r.stderr || '').slice(-800)}`);
 }
 
 // 통합 음량(LUFS). 못 재면 null

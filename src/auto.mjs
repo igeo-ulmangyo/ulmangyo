@@ -111,6 +111,7 @@ export function withSeason(category, kwConfig, season) {
 }
 const allKeywords = (kw) => Object.entries(kw).filter(([k]) => !k.startsWith('_')).flatMap(([, v]) => v);
 
+export const MIN_TRENDING_SOLD = 10;
 export const bySold = (a, b) => (b.sold ?? -1) - (a.sold ?? -1);
 
 async function hotItems(keyword, env, { mock }) {
@@ -131,6 +132,12 @@ export async function buildPost(format, keyword, env, { mock = false, now = new 
       const g = await gather(keyword, env, { mock });
       notes.push(...g.notes);
       picks = g.picks;
+    }
+    // 12/23: 판매 4개·2개짜리 두 개로 '많이 팔리는 TOP2' 글이 나감 → 판매 10 이상(값 없으면 통과, pick.mjs 와 같은 기준)만 쓰고, 2개 미만이면 건너뜀(다음 키워드)
+    if (hot.length) {
+      const good = hot.filter((it) => it.sold == null || it.sold >= MIN_TRENDING_SOLD);
+      if (good.length < 2) return { format, keyword, sale, post: { skip: `많이 팔리는 상품이 2개 미만(판매 ${MIN_TRENDING_SOLD}+)` }, notes };
+      hot = good;
     }
     if (hot.length) return { format, keyword, sale, post: composeTrending(keyword, hot, picks, { now, sale }), data: { hot: hot.slice(0, 3), picks }, notes };
     notes.push('인기상품 없음 → ① 비교로 대체');
@@ -244,7 +251,7 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
   // 상품을 못 찾으면 다음 키워드로 (최대 3번)
   // 점심 투표(링크 없음)가 쓴 키워드도 저녁 링크 글엔 다시 쓸 수 있게 — 같은 날 것만 피함 (시즌 키워드를 투표가 먼저 써 버리는 걸 막음)
   const evening = history.filter((h) => h.slot !== 'lunch' || kstDate(new Date(h.at)) === today);
-  for (const kw of orderKeywords(keywords, evening, now).slice(0, 3)) {
+  for (const kw of orderKeywords(keywords, evening, now).slice(0, plan.format === 'trending' ? 6 : 3)) {
     const r = await buildPost(plan.format, kw, env, { mock, now, sale: plan.sale || null });
     if (!r.post.skip) return { ...r, notes: [...tried, ...r.notes] };
     tried.push(...r.notes, `'${kw}': ${r.post.skip} → 다음 키워드`);

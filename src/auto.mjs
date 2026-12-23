@@ -256,7 +256,10 @@ export async function autoPost(env, { mock = false, now = new Date(), history = 
     if (!r.post.skip) return { ...r, notes: [...tried, ...r.notes] };
     tried.push(...r.notes, `'${kw}': ${r.post.skip} → 다음 키워드`);
   }
-  return { skip: '쓸 수 있는 키워드 없음', notes: tried };
+  // 12/23: 팔 만한 상품이 없는 날(판매 낮음 등)은 쉬지 말고 국내 리콜 글로 대체 (링크 없는 글, 아직 안 쓴 리콜이 있을 때만)
+  const fb = await recallKrPost(env, { mock, now, history });
+  if (!fb.skip) { const { slot, ...rest } = fb; return { ...rest, notes: [...tried, '쓸 키워드 없음 → 국내 리콜로 대체', ...fb.notes] }; }
+  return { skip: '쓸 수 있는 키워드 없음', notes: [...tried, `국내 리콜 대체도 불가: ${fb.skip}`] };
 }
 
 // 점심 투표 (Threads 2번째 글, 링크·영상 없음, 12/6): 노출을 늘리려고 하루 1개 더. 수요일은 저녁이 퀴즈라 쉰다

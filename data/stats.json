@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T12:04:06.435Z",
+ "updated": "2026-12-23T11:15:06.572Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -319,7 +319,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 114,
+    "views": 115,
     "likes": 0,
     "comments": 0
    },
@@ -377,7 +377,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 122,
+    "views": 121,
     "likes": 0,
     "comments": 0
    },
@@ -409,7 +409,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 71,
+    "views": 70,
     "likes": 0,
     "comments": 0
    }
@@ -438,7 +438,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 47,
+    "views": 46,
     "likes": 0,
     "comments": 0
    }
@@ -467,7 +467,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 89,
+    "views": 88,
     "likes": 0,
     "comments": 0
    }
@@ -496,7 +496,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 40,
+    "views": 39,
     "likes": 0,
     "comments": 0
    }
@@ -525,7 +525,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 40,
+    "views": 39,
     "likes": 0,
     "comments": 0
    }
@@ -554,7 +554,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 59,
+    "views": 58,
     "likes": 0,
     "comments": 0
    }
@@ -583,7 +583,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 43,
+    "views": 42,
     "likes": 0,
     "comments": 0
    }
@@ -612,7 +612,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 40,
+    "views": 39,
     "likes": 0,
     "comments": 0
    }
@@ -699,7 +699,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 3,
+    "views": 2,
     "likes": 0,
     "comments": 0
    }
@@ -728,7 +728,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 92,
+    "views": 93,
     "likes": 0,
     "comments": 0
    }
@@ -844,7 +844,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 86,
+    "views": 88,
     "likes": 0,
     "comments": 0
    }
@@ -864,8 +864,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 2,
-    "reach": 2,
+    "views": 4,
+    "reach": 4,
     "saved": 0,
     "shares": 0
    },
@@ -893,14 +893,24 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 1,
-    "reach": 1,
+    "views": 2,
+    "reach": 2,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 59,
+    "likes": 0,
+    "comments": 0
    }
+  },
+  "18114929434921806": {
+   "at": "2026-12-23T02:55:40.717Z",
+   "format": "recall",
+   "keyword": "해외직구 리콜"
   }
  }
 }

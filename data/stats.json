@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T11:15:06.572Z",
+ "updated": "2026-12-24T11:15:06.730Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -24,7 +24,12 @@
    "youtube": {
     "views": 188,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 70,
+     "avgSec": 14,
+     "views": 188
+    }
    }
   },
   "17921057034552693": {
@@ -50,7 +55,12 @@
    "youtube": {
     "views": 44,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 12,
+     "avgSec": 4,
+     "views": 44
+    }
    },
    "facebook": {
     "views": 1
@@ -92,7 +102,12 @@
    "youtube": {
     "views": 22,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 38,
+     "avgSec": 7,
+     "views": 22
+    }
    },
    "facebook": {
     "views": 0
@@ -134,7 +149,12 @@
    "youtube": {
     "views": 40,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 40
+    }
    },
    "facebook": {
     "views": 0
@@ -163,7 +183,12 @@
    "youtube": {
     "views": 33,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 19,
+     "avgSec": 6,
+     "views": 33
+    }
    },
    "facebook": {
     "views": 0
@@ -205,7 +230,12 @@
    "youtube": {
     "views": 52,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 41,
+     "avgSec": 8,
+     "views": 52
+    }
    },
    "facebook": {
     "views": 1
@@ -234,7 +264,12 @@
    "youtube": {
     "views": 32,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 22,
+     "avgSec": 7,
+     "views": 32
+    }
    },
    "facebook": {
     "views": 2
@@ -263,7 +298,12 @@
    "youtube": {
     "views": 78,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 39,
+     "avgSec": 7,
+     "views": 78
+    }
    },
    "facebook": {
     "views": 3
@@ -292,7 +332,12 @@
    "youtube": {
     "views": 48,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 24,
+     "avgSec": 4,
+     "views": 48
+    }
    },
    "facebook": {
     "views": 2
@@ -319,9 +364,27 @@
     "shares": 0
    },
    "youtube": {
-    "views": 115,
+    "views": 116,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 39,
+     "avgSec": 8,
+     "views": 114,
+     "curve": [
+      100,
+      92,
+      92,
+      58,
+      50,
+      17,
+      17,
+      17,
+      8,
+      8,
+      8
+     ]
+    }
    },
    "facebook": {
     "views": 0
@@ -350,7 +413,25 @@
    "youtube": {
     "views": 82,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 76,
+     "avgSec": 15,
+     "views": 82,
+     "curve": [
+      146,
+      123,
+      115,
+      108,
+      85,
+      85,
+      62,
+      62,
+      46,
+      31,
+      31
+     ]
+    }
    },
    "facebook": {
     "views": 0
@@ -379,7 +460,12 @@
    "youtube": {
     "views": 121,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 39,
+     "avgSec": 11,
+     "views": 122
+    }
    },
    "facebook": {
     "views": 0
@@ -411,7 +497,12 @@
    "youtube": {
     "views": 70,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 94,
+     "avgSec": 19,
+     "views": 71
+    }
    }
   },
   "18101025560404795": {
@@ -440,7 +531,12 @@
    "youtube": {
     "views": 46,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 15,
+     "avgSec": 4,
+     "views": 47
+    }
    }
   },
   "18131248412478075": {
@@ -469,7 +565,25 @@
    "youtube": {
     "views": 88,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 48,
+     "avgSec": 11,
+     "views": 89,
+     "curve": [
+      109,
+      109,
+      109,
+      73,
+      55,
+      18,
+      18,
+      18,
+      18,
+      9,
+      9
+     ]
+    }
    }
   },
   "18043637480890213": {
@@ -498,7 +612,12 @@
    "youtube": {
     "views": 39,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 40
+    }
    }
   },
   "18138883423782593": {
@@ -527,7 +646,12 @@
    "youtube": {
     "views": 39,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 30,
+     "avgSec": 6,
+     "views": 40
+    }
    }
   },
   "18205878481388001": {
@@ -556,7 +680,12 @@
    "youtube": {
     "views": 58,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 56,
+     "avgSec": 22,
+     "views": 59
+    }
    }
   },
   "17918570463578765": {
@@ -585,7 +714,12 @@
    "youtube": {
     "views": 42,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 47,
+     "avgSec": 9,
+     "views": 43
+    }
    }
   },
   "18105981170436005": {
@@ -614,7 +748,12 @@
    "youtube": {
     "views": 39,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 18,
+     "avgSec": 5,
+     "views": 40
+    }
    }
   },
   "18290406403293827": {
@@ -643,7 +782,12 @@
    "youtube": {
     "views": 1,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 1
+    }
    }
   },
   "18120667895026278": {
@@ -651,7 +795,7 @@
    "format": "basket",
    "keyword": "크리스마스 홈파티",
    "threads": {
-    "views": 3,
+    "views": 4,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -670,9 +814,14 @@
     "views": 0
    },
    "youtube": {
-    "views": 74,
+    "views": 75,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 58,
+     "avgSec": 11,
+     "views": 74
+    }
    }
   },
   "18176479024486040": {
@@ -701,7 +850,12 @@
    "youtube": {
     "views": 2,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 3
+    }
    }
   },
   "18145614862617102": {
@@ -730,7 +884,25 @@
    "youtube": {
     "views": 93,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 35,
+     "avgSec": 8,
+     "views": 93,
+     "curve": [
+      109,
+      91,
+      91,
+      36,
+      18,
+      18,
+      18,
+      9,
+      9,
+      9,
+      9
+     ]
+    }
    }
   },
   "18141976858794600": {
@@ -759,7 +931,12 @@
    "youtube": {
     "views": 54,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 35,
+     "avgSec": 6,
+     "views": 54
+    }
    }
   },
   "18088785839385035": {
@@ -788,7 +965,25 @@
    "youtube": {
     "views": 218,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 36,
+     "avgSec": 12,
+     "views": 220,
+     "curve": [
+      108,
+      108,
+      54,
+      31,
+      23,
+      23,
+      23,
+      23,
+      23,
+      8,
+      8
+     ]
+    }
    }
   },
   "18159126991558089": {
@@ -817,7 +1012,12 @@
    "youtube": {
     "views": 33,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 33,
+     "avgSec": 7,
+     "views": 33
+    }
    }
   },
   "17915753052307521": {
@@ -846,7 +1046,25 @@
    "youtube": {
     "views": 88,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 26,
+     "avgSec": 6,
+     "views": 85,
+     "curve": [
+      100,
+      100,
+      50,
+      10,
+      10,
+      20,
+      10,
+      10,
+      10,
+      10,
+      10
+     ]
+    }
    }
   },
   "18041491541888397": {
@@ -875,7 +1093,12 @@
    "youtube": {
     "views": 36,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 30,
+     "avgSec": 6,
+     "views": 36
+    }
    }
   },
   "17974790960963119": {
@@ -883,7 +1106,7 @@
    "format": "trending",
    "keyword": "무선 진공 청소기 미니",
    "threads": {
-    "views": 0,
+    "views": 1,
     "likes": 0,
     "replies": 0,
     "reposts": 0,
@@ -911,6 +1134,64 @@
    "at": "2026-12-23T02:55:40.717Z",
    "format": "recall",
    "keyword": "해외직구 리콜"
+  },
+  "18115830563350656": {
+   "at": "2026-12-23T13:06:27.969Z",
+   "format": "trending",
+   "keyword": "선물 포장 박스",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 2,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 32,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18103709711541740": {
+   "at": "2026-12-24T02:56:58.791Z",
+   "format": "poll",
+   "keyword": "무선 기계식 키보드",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 29,
+    "reach": 26,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 0,
+    "likes": 0,
+    "comments": 0
+   }
   }
  }
 }

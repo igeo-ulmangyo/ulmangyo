@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T11:15:06.730Z",
+ "updated": "2026-12-24T12:05:35.793Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1171,7 +1171,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -1179,8 +1179,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 29,
-    "reach": 26,
+    "views": 31,
+    "reach": 27,
     "saved": 0,
     "shares": 0
    },
@@ -1191,6 +1191,30 @@
     "views": 0,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18087531653545080": {
+   "at": "2026-12-24T11:19:03.479Z",
+   "format": "trending",
+   "keyword": "노트북 거치대",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T11:15:09.187Z",
+ "updated": "2026-12-25T11:59:52.875Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1234,7 +1234,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -1242,8 +1242,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 94,
-    "reach": 86,
+    "views": 95,
+    "reach": 89,
     "saved": 0,
     "shares": 0
    },
@@ -1254,6 +1254,30 @@
     "views": 33,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18059673188813244": {
+   "at": "2026-12-25T11:18:50.505Z",
+   "format": "trending",
+   "keyword": "겨울 핸들 커버",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

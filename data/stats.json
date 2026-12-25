@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T12:05:35.793Z",
+ "updated": "2026-12-25T11:15:09.187Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -364,13 +364,13 @@
     "shares": 0
    },
    "youtube": {
-    "views": 116,
+    "views": 117,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 39,
      "avgSec": 8,
-     "views": 114,
+     "views": 115,
      "curve": [
       100,
       92,
@@ -411,7 +411,7 @@
     "shares": 0
    },
    "youtube": {
-    "views": 82,
+    "views": 83,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -969,7 +969,7 @@
     "retention": {
      "avgPct": 36,
      "avgSec": 12,
-     "views": 220,
+     "views": 218,
      "curve": [
       108,
       108,
@@ -1048,21 +1048,21 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 26,
-     "avgSec": 6,
-     "views": 85,
+     "avgPct": 42,
+     "avgSec": 10,
+     "views": 88,
      "curve": [
-      100,
-      100,
-      50,
-      10,
-      10,
+      120,
+      110,
+      70,
+      30,
+      30,
+      40,
       20,
-      10,
-      10,
-      10,
-      10,
-      10
+      30,
+      20,
+      20,
+      20
      ]
     }
    }
@@ -1097,7 +1097,7 @@
     "retention": {
      "avgPct": 30,
      "avgSec": 6,
-     "views": 36
+     "views": 37
     }
    }
   },
@@ -1127,7 +1127,12 @@
    "youtube": {
     "views": 59,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 35,
+     "avgSec": 8,
+     "views": 59
+    }
    }
   },
   "18114929434921806": {
@@ -1159,7 +1164,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 32,
+    "views": 31,
     "likes": 0,
     "comments": 0
    }
@@ -1179,8 +1184,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 31,
-    "reach": 27,
+    "views": 112,
+    "reach": 101,
     "saved": 0,
     "shares": 0
    },
@@ -1208,13 +1213,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 18,
+    "reach": 17,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 61,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18384636793300567": {
+   "at": "2026-12-25T03:46:33.274Z",
+   "format": "poll",
+   "keyword": "모니터암",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 94,
+    "reach": 86,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 33,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

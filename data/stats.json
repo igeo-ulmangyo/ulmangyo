@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T11:15:05.923Z",
+ "updated": "2026-12-26T11:56:27.130Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1288,6 +1288,30 @@
     "views": 41,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18194455759411828": {
+   "at": "2026-12-26T11:18:24.669Z",
+   "format": "trending",
+   "keyword": "스마트 줄넘기",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T11:15:09.565Z",
+ "updated": "2026-12-27T11:58:00.575Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1336,7 +1336,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -1356,6 +1356,30 @@
     "views": 14,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "17963192562277291": {
+   "at": "2026-12-27T11:20:47.726Z",
+   "format": "market",
+   "keyword": "부산 장바구니 물가",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 1,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 2,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

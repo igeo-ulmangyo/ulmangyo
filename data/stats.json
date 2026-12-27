@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T11:56:27.130Z",
+ "updated": "2026-12-27T11:15:09.565Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -368,18 +368,18 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 39,
+     "avgPct": 38,
      "avgSec": 8,
-     "views": 116,
+     "views": 117,
      "curve": [
       100,
       92,
       92,
-      58,
-      50,
-      17,
-      17,
-      17,
+      62,
+      54,
+      15,
+      15,
+      15,
       8,
       8,
       8
@@ -417,7 +417,7 @@
     "retention": {
      "avgPct": 76,
      "avgSec": 15,
-     "views": 82,
+     "views": 83,
      "curve": [
       146,
       123,
@@ -814,8 +814,8 @@
     "views": 0
    },
    "youtube": {
-    "views": 75,
-    "likes": 0,
+    "views": 77,
+    "likes": 1,
     "comments": 0,
     "retention": {
      "avgPct": 40,
@@ -882,7 +882,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 93,
+    "views": 94,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -1164,7 +1164,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 31,
+    "views": 32,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -1229,7 +1229,12 @@
    "youtube": {
     "views": 61,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 39,
+     "avgSec": 9,
+     "views": 61
+    }
    }
   },
   "18384636793300567": {
@@ -1258,7 +1263,12 @@
    "youtube": {
     "views": 24,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 28,
+     "avgSec": 5,
+     "views": 30
+    }
    }
   },
   "18059673188813244": {
@@ -1285,7 +1295,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 41,
+    "views": 45,
     "likes": 0,
     "comments": 0
    }
@@ -1305,13 +1315,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 1,
+    "reach": 1,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 27,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "17920745541473808": {
+   "at": "2026-12-27T02:54:49.131Z",
+   "format": "poll",
+   "keyword": "스마트폰 짐벌",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 13,
+    "reach": 12,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 14,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

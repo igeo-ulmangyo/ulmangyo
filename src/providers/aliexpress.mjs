@@ -51,8 +51,18 @@ export async function shorten(items, env) {
     .map((id) => `https://www.aliexpress.com/item/${id}.html`);
   if (!sources.length) return items;
   try {
-    const json = await request('aliexpress.affiliate.link.generate',
-      { promotion_link_type: '0', source_values: sources.join(',') }, env);
+    // 호출 빈도 제한(ApiCallLimit, 1초 차단)에 걸리면 잠깐 쉬고 다시 — 못 줄이면 1000자 넘는 긴 링크가 들어가 글이 500자 한도에 막힘 (12/28)
+    let json;
+    for (let i = 0; ; i++) {
+      try {
+        json = await request('aliexpress.affiliate.link.generate',
+          { promotion_link_type: '0', source_values: sources.join(',') }, env);
+        break;
+      } catch (e) {
+        if (i >= 3 || !/ApiCallLimit|frequency/i.test(e.message)) throw e;
+        await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      }
+    }
     const links = json.aliexpress_affiliate_link_generate_response?.resp_result?.result?.promotion_links?.promotion_link || [];
     const byId = new Map(links.map((l) => [itemId(l.source_value), l.promotion_link]));
     return items.map((it) => ({ ...it, affiliateUrl: byId.get(itemId(it.url)) || it.affiliateUrl }));

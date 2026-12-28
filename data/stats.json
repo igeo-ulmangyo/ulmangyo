@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T11:58:00.575Z",
+ "updated": "2026-12-28T11:15:07.219Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1170,7 +1170,7 @@
     "retention": {
      "avgPct": 30,
      "avgSec": 5,
-     "views": 31
+     "views": 32
     }
    }
   },
@@ -1233,7 +1233,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 9,
-     "views": 61
+     "views": 62
     }
    }
   },
@@ -1261,7 +1261,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 24,
+    "views": 25,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -1297,7 +1297,12 @@
    "youtube": {
     "views": 45,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 33,
+     "avgSec": 7,
+     "views": 42
+    }
    }
   },
   "18194455759411828": {
@@ -1324,7 +1329,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 27,
+    "views": 25,
     "likes": 0,
     "comments": 0
    }
@@ -1353,7 +1358,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 14,
+    "views": 43,
     "likes": 0,
     "comments": 0
    }
@@ -1363,9 +1368,9 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 0,
+    "views": 4,
     "likes": 0,
-    "replies": 1,
+    "replies": 2,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -1373,13 +1378,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 2,
-    "reach": 1,
+    "views": 14,
+    "reach": 12,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 41,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18118401008269037": {
+   "at": "2026-12-28T02:57:32.222Z",
+   "format": "poll",
+   "keyword": "탁상 달력",
+   "threads": {
+    "views": 2,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 4,
+    "reach": 3,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 7,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T12:11:28.889Z",
+ "updated": "2026-12-29T11:15:08.539Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -818,9 +818,9 @@
     "likes": 1,
     "comments": 0,
     "retention": {
-     "avgPct": 40,
-     "avgSec": 7,
-     "views": 75
+     "avgPct": 77,
+     "avgSec": 14,
+     "views": 77
     }
    }
   },
@@ -888,7 +888,7 @@
     "retention": {
      "avgPct": 35,
      "avgSec": 8,
-     "views": 93,
+     "views": 94,
      "curve": [
       109,
       91,
@@ -1044,7 +1044,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 88,
+    "views": 89,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -1233,7 +1233,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 9,
-     "views": 62
+     "views": 61
     }
    }
   },
@@ -1261,13 +1261,13 @@
     "views": 0
    },
    "youtube": {
-    "views": 25,
+    "views": 26,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 28,
      "avgSec": 5,
-     "views": 30
+     "views": 24
     }
    }
   },
@@ -1299,9 +1299,9 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 33,
-     "avgSec": 7,
-     "views": 42
+     "avgPct": 42,
+     "avgSec": 9,
+     "views": 45
     }
    }
   },
@@ -1331,7 +1331,12 @@
    "youtube": {
     "views": 25,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 0,
+     "avgSec": 0,
+     "views": 24
+    }
    }
   },
   "17920745541473808": {
@@ -1358,9 +1363,14 @@
     "views": 0
    },
    "youtube": {
-    "views": 43,
+    "views": 42,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 40,
+     "avgSec": 8,
+     "views": 11
+    }
    }
   },
   "17963192562277291": {
@@ -1368,7 +1378,7 @@
    "format": "market",
    "keyword": "부산 장바구니 물가",
    "threads": {
-    "views": 4,
+    "views": 5,
     "likes": 0,
     "replies": 2,
     "reposts": 0,
@@ -1387,7 +1397,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 41,
+    "views": 36,
     "likes": 0,
     "comments": 0
    }
@@ -1399,6 +1409,35 @@
    "threads": {
     "views": 2,
     "likes": 0,
+    "replies": 1,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 7,
+    "reach": 6,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 17,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18130265680706506": {
+   "at": "2026-12-28T12:13:58.703Z",
+   "format": "single",
+   "keyword": "스마트폰 짐벌",
+   "threads": {
+    "views": 0,
+    "likes": 0,
     "replies": 0,
     "reposts": 0,
     "quotes": 0,
@@ -1407,8 +1446,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 4,
-    "reach": 3,
+    "views": 1,
+    "reach": 1,
     "saved": 0,
     "shares": 0
    },
@@ -1416,7 +1455,36 @@
     "views": 0
    },
    "youtube": {
-    "views": 7,
+    "views": 37,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18129989458915214": {
+   "at": "2026-12-29T04:16:16.022Z",
+   "format": "poll",
+   "keyword": "데스크 매트",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 3,
+    "reach": 1,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 8,
     "likes": 0,
     "comments": 0
    }

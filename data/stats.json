@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T11:15:08.539Z",
+ "updated": "2026-12-29T12:06:03.397Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1467,7 +1467,7 @@
    "threads": {
     "views": 0,
     "likes": 0,
-    "replies": 0,
+    "replies": 1,
     "reposts": 0,
     "quotes": 0,
     "shares": 0
@@ -1487,6 +1487,30 @@
     "views": 8,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18106640039385678": {
+   "at": "2026-12-29T11:20:58.244Z",
+   "format": "betrayal",
+   "keyword": "요가매트",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }

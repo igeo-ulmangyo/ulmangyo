@@ -16,4 +16,4 @@ jobs:
           mkdir -p "$RUNNER_TEMP/homeong"
           openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MASCOT_KEY -in assets/homeong.tar.enc | tar -C "$RUNNER_TEMP/homeong" -xf -
           echo "MASCOT_DIR=$RUNNER_TEMP/homeong" >> "$GITHUB_ENV"
-      - run: TRIES=4 node scripts/ff-diag.mjs
+      - run: TRIES=1 node scripts/ff-diag.mjs; bash scripts/ff-bisect.sh

@@ -1,0 +1,19 @@
+# 임시 진단 (12/30): Actions 에서 ffmpeg 가 SIGSEGV 로 죽는 원인 찾기. 끝나면 지움
+name: ff-diag
+on: workflow_dispatch
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk >/dev/null
+      - run: ffmpeg -version | head -2; free -m; nproc
+      - env:
+          MASCOT_KEY: ${{ secrets.MASCOT_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/homeong"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:MASCOT_KEY -in assets/homeong.tar.enc | tar -C "$RUNNER_TEMP/homeong" -xf -
+          echo "MASCOT_DIR=$RUNNER_TEMP/homeong" >> "$GITHUB_ENV"
+      - run: TRIES=4 node scripts/ff-diag.mjs

@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   post:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # 12/30: ubuntu-latest 가 26.04(ffmpeg 8)로 바뀌며 drawtext 글자 크기 수식(pop)에서 SIGSEGV — 영상 도구는 24.04(ffmpeg 6.1)로 고정
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T12:02:19.408Z",
+ "updated": "2027-01-01T11:15:05.383Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1363,7 +1363,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 44,
+    "views": 45,
     "likes": 0,
     "comments": 0,
     "retention": {
@@ -1437,7 +1437,7 @@
     "retention": {
      "avgPct": 34,
      "avgSec": 7,
-     "views": 19
+     "views": 18
     }
    }
   },
@@ -1503,9 +1503,9 @@
     "likes": 0,
     "comments": 0,
     "retention": {
-     "avgPct": 77,
-     "avgSec": 16,
-     "views": 7
+     "avgPct": 49,
+     "avgSec": 10,
+     "views": 46
     }
    }
   },
@@ -1535,7 +1535,12 @@
    "youtube": {
     "views": 28,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 32,
+     "avgSec": 9,
+     "views": 28
+    }
    }
   },
   "18106422158533151": {
@@ -1562,7 +1567,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 54,
+    "views": 59,
     "likes": 0,
     "comments": 0
    }
@@ -1591,7 +1596,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 46,
+    "views": 51,
     "likes": 0,
     "comments": 0
    }
@@ -1620,7 +1625,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 6,
+    "views": 24,
     "likes": 0,
     "comments": 0
    }
@@ -1640,13 +1645,47 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 0,
-    "reach": 0,
+    "views": 1,
+    "reach": 1,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 30,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18021084191969273": {
+   "at": "2027-01-01T03:24:14.945Z",
+   "format": "poll",
+   "keyword": "줄넘기",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 14,
+    "reach": 12,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 10,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

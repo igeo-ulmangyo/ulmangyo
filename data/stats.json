@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-01T12:11:17.091Z",
+ "updated": "2027-01-02T11:15:05.741Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1335,7 +1335,7 @@
     "retention": {
      "avgPct": 0,
      "avgSec": 0,
-     "views": 25
+     "views": 26
     }
    }
   },
@@ -1369,7 +1369,7 @@
     "retention": {
      "avgPct": 39,
      "avgSec": 8,
-     "views": 43
+     "views": 44
     }
    }
   },
@@ -1471,7 +1471,7 @@
     "retention": {
      "avgPct": 22,
      "avgSec": 5,
-     "views": 37
+     "views": 36
     }
    }
   },
@@ -1499,13 +1499,13 @@
     "views": 0
    },
    "youtube": {
-    "views": 47,
+    "views": 46,
     "likes": 0,
     "comments": 0,
     "retention": {
      "avgPct": 49,
      "avgSec": 10,
-     "views": 46
+     "views": 49
     }
    }
   },
@@ -1569,7 +1569,12 @@
    "youtube": {
     "views": 59,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 28,
+     "avgSec": 10,
+     "views": 54
+    }
    }
   },
   "17921422272508102": {
@@ -1596,9 +1601,14 @@
     "views": 0
    },
    "youtube": {
-    "views": 51,
+    "views": 50,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 152,
+     "avgSec": 31,
+     "views": 47
+    }
    }
   },
   "18136326538856798": {
@@ -1627,7 +1637,12 @@
    "youtube": {
     "views": 24,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "retention": {
+     "avgPct": 48,
+     "avgSec": 10,
+     "views": 8
+    }
    }
   },
   "17896661457454718": {
@@ -1674,8 +1689,8 @@
    "instagram": {
     "likes": 0,
     "comments": 0,
-    "views": 15,
-    "reach": 12,
+    "views": 17,
+    "reach": 15,
     "saved": 0,
     "shares": 0
    },
@@ -1683,7 +1698,7 @@
     "views": 0
    },
    "youtube": {
-    "views": 10,
+    "views": 27,
     "likes": 0,
     "comments": 0
    }
@@ -1704,12 +1719,46 @@
     "likes": 0,
     "comments": 0,
     "views": 2,
-    "reach": 0,
+    "reach": 1,
     "saved": 0,
     "shares": 0
    },
    "facebook": {
     "views": 0
+   },
+   "youtube": {
+    "views": 37,
+    "likes": 0,
+    "comments": 0
+   }
+  },
+  "18106522244545801": {
+   "at": "2027-01-02T04:33:16.600Z",
+   "format": "recallkr",
+   "keyword": "국내 리콜",
+   "threads": {
+    "views": 1,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 6,
+    "reach": 5,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
+   },
+   "youtube": {
+    "views": 14,
+    "likes": 0,
+    "comments": 0
    }
   }
  }

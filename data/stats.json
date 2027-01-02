@@ -1,5 +1,5 @@
 {
- "updated": "2027-01-02T11:15:05.741Z",
+ "updated": "2027-01-02T11:56:29.869Z",
  "posts": {
   "18114040598189285": {
    "at": "2026-12-06T02:21:32.499Z",
@@ -1759,6 +1759,30 @@
     "views": 14,
     "likes": 0,
     "comments": 0
+   }
+  },
+  "18145334182528556": {
+   "at": "2027-01-02T11:19:40.370Z",
+   "format": "trending",
+   "keyword": "디지털 체중계",
+   "threads": {
+    "views": 0,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0,
+    "shares": 0
+   },
+   "instagram": {
+    "likes": 0,
+    "comments": 0,
+    "views": 0,
+    "reach": 0,
+    "saved": 0,
+    "shares": 0
+   },
+   "facebook": {
+    "views": 0
    }
   }
  }
